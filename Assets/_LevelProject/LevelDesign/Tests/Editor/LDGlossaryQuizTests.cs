@@ -41,6 +41,13 @@ public sealed class LDGlossaryQuizTests
         }
     }
 
+    [Test] public void TabloSatiri_TuruneGoreEtiketlenir() // bölge ve ışık satırları "Zemin" görünmesin
+    {
+        Assert.AreEqual("Işık", Ders06Okunabilirlik.Additions.First(r => r.Light).KindLabel);
+        Assert.AreEqual("Bölge: Gerilim", Ders04Tempo.Zones.First(r => r.Zone == LDZoneType.Gerilim).KindLabel);
+        Assert.AreEqual("Alçak siper", Ders01Arena.Table.First(r => r.Name == "Siper_A").KindLabel);
+    }
+
     [Test] public void Testler_CevapKaydedilir()
     {
         string id = "test-" + Guid.NewGuid();

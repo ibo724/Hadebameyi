@@ -24,8 +24,17 @@ public static class LDExampleBuilder
         foreach (LDTableRow row in rows)
         {
             string name = "Hayalet_" + row.Name;
-            if (row.Zone.HasValue || row.Light || root.transform.Find(name) != null) continue;
+            if (!row.HasGhost) continue;
             bool marker = row.Scale == Vector3.zero;
+            Transform existing = root.transform.Find(name);
+            if (existing != null)
+            {
+                // A later lesson may move or resize the same piece; follow the newest table.
+                Undo.RecordObject(existing, "LD hayalet güncelle");
+                existing.position = row.Position;
+                existing.localScale = marker ? Vector3.one * 0.5f : row.Scale;
+                continue;
+            }
             GameObject go = GameObject.CreatePrimitive(row.Role == LDRoleType.OyuncuGirisi ? PrimitiveType.Capsule : marker ? PrimitiveType.Sphere : PrimitiveType.Cube);
             Object.DestroyImmediate(go.GetComponent<Collider>());
             go.name = name;

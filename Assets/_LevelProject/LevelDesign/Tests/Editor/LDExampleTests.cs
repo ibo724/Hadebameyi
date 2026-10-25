@@ -42,6 +42,15 @@ public sealed class LDExampleTests
         Assert.AreEqual(5, root.transform.childCount);
     }
 
+    [Test] public void Hayalet_SonrakiDersteTasinanParcayiGunceller() // Ders 3 Duvar_D_3'ü uzatır
+    {
+        LDExampleBuilder.ShowGhosts(Ders01Arena.Table.Where(r => r.Name == "Duvar_D_3"));
+        GameObject root = scene.Track(LDExampleBuilder.ShowGhosts(Ders03Rotalar.Table.Where(r => r.Name == "Duvar_D_3")));
+        Transform ghost = root.transform.Find("Hayalet_Duvar_D_3");
+        Assert.AreEqual(9.5f, ghost.position.z, 1e-4f);
+        Assert.AreEqual(5f, ghost.localScale.z, 1e-4f);
+    }
+
     [Test] public void Hayalet_Temizlenir()
     {
         LDExampleBuilder.ShowGhosts(SiperSatirlari);

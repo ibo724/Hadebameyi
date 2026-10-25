@@ -13,6 +13,12 @@ public sealed class LDTableRow
     public LDZoneType? Zone;
     /// <summary>Set for lights: the row is a point light at Position (Scale is ignored).</summary>
     public bool Light;
+
+    /// <summary>What the row builds, for the lesson table: a light, a zone or a role-tagged piece.</summary>
+    public string KindLabel => Light ? "Işık" : Zone.HasValue ? "Bölge: " + LDPacing.ZoneLabel(Zone.Value) : LDRules.RoleLabel(Role);
+
+    /// <summary>Lights and zones have no ghost.</summary>
+    public bool HasGhost => !Light && !Zone.HasValue;
 }
 
 public sealed class LDStepResult

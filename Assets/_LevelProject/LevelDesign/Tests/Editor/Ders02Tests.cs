@@ -30,5 +30,8 @@ public sealed class Ders02Tests
     [Test] public void Ornek_YeniSiperlerinNoktasiVar()
         => Assert.IsFalse(Build(true).Findings.Any(f => f.Rule == 12));
 
+    [Test] public void OrnekSahneler_Ders2denItibarenSiperNoktasiUretir() // test düşmanları örnek sahnelerde siper bulsun
+        => CollectionAssert.IsEmpty(LDLessons.All.Skip(1).Where(l => l.AfterExampleBuilt == null).Select(l => l.Title));
+
     [Test] public void DersKaydi_Ders02IkinciSirada() => Assert.AreEqual(Ders02SiperNoktalari.Id, LDLessons.All[1].Id);
 }

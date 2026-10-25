@@ -149,9 +149,15 @@ public sealed class LDLessonWindow : EditorWindow
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Ölçü tablosu (Position | Scale)", EditorStyles.miniBoldLabel);
             foreach (LDTableRow row in step.Table)
-                EditorGUILayout.SelectableLabel($"{row.Name}   ({LDRules.RoleLabel(row.Role)})    {V(row.Position)}   |   {V(row.Scale)}", GUILayout.Height(EditorGUIUtility.singleLineHeight));
-            using (new EditorGUI.DisabledScope(Application.isPlaying))
-                if (GUILayout.Button("Bu adımın hayaletini göster")) LDExampleBuilder.ShowGhosts(step.Table);
+            {
+                string size = row.Light ? "" : $"   |   {V(row.Scale)}";
+                EditorGUILayout.SelectableLabel($"{row.Name}   ({row.KindLabel})    {V(row.Position)}{size}", GUILayout.Height(EditorGUIUtility.singleLineHeight));
+            }
+            if (step.Table.Any(r => r.Zone.HasValue))
+                EditorGUILayout.LabelField("Bölgelerde ikinci sayı kutunun boyutudur (LD Bölge → Size). Bölgelere rol verme.", EditorStyles.wordWrappedMiniLabel);
+            if (step.Table.Any(r => r.HasGhost))
+                using (new EditorGUI.DisabledScope(Application.isPlaying))
+                    if (GUILayout.Button("Bu adımın hayaletini göster")) LDExampleBuilder.ShowGhosts(step.Table);
         }
 
         if (step.Terms.Length > 0)
