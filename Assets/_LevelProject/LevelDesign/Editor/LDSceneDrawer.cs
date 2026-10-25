@@ -81,6 +81,15 @@ public static class LDSceneDrawer
         foreach (LDFinding f in scan.Findings)
             if (f.Rule == 4) Handles.DrawWireDisc(f.Position, Vector3.up, 0.6f, 4f);
 
+        // Cover points: green hidden from the player entrance, red exposed, grey meant for other directions.
+        foreach (LDCoverPointData point in scan.CoverPoints)
+        {
+            Handles.color = point.Protected == true ? Good : point.Protected == false ? Bad : new Color(0.6f, 0.6f, 0.6f);
+            Vector3 p = point.Position + Vector3.up * 0.05f;
+            Handles.DrawWireDisc(p, Vector3.up, point.Height == LDCoverHeight.Alcak ? 0.2f : 0.3f, 2f);
+            Handles.DrawLine(p, p + point.Facing * 0.45f, 2f);
+        }
+
         foreach (LDSightLine line in scan.SightLines)
         {
             Handles.color = line.Blocked ? Good : Warn;

@@ -52,6 +52,8 @@ public sealed class LDLesson
     public LDTableRow[] Table;
     public string ExampleScenePath;
     public LDQuestion[] Quiz = new LDQuestion[0];
+    /// <summary>Runs in the worked example scene after the pieces are built and the NavMesh is baked.</summary>
+    public Action AfterExampleBuilt;
 }
 
 /// <summary>One multiple-choice question; the explanation is shown after answering.</summary>

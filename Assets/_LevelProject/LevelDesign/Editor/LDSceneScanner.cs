@@ -28,11 +28,20 @@ public static class LDSceneScanner
             unassigned.Add(new LDPiece(mesh.name, LDRoleType.Zemin, r != null ? r.bounds : new Bounds(mesh.transform.position, Vector3.zero), mesh.gameObject));
         }
 
-        LDScanResult result = LDScanResult.FromPieces(scene.path, pieces, unassigned);
+        var coverPoints = new List<LDCoverPointData>();
+        foreach (LDCoverPoint point in Object.FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None))
+        {
+            if (!point.gameObject.activeInHierarchy || point.gameObject.scene != scene) continue;
+            coverPoints.Add(new LDCoverPointData(point.transform.position, point.transform.forward, point.height, point.gameObject));
+        }
+
+        LDScanResult result = LDScanResult.FromPieces(scene.path, pieces, unassigned, coverPoints);
         // Scenes that don't use the tool (the Villa scenes) skip the costly physics and NavMesh queries.
         if (pieces.Count == 0) return result;
         AddSightLines(result);
         AddNavigation(result);
+        AddCoverProtection(result);
+        AddCoverNavigation(result);
         return result;
     }
 
@@ -81,6 +90,42 @@ public static class LDSceneScanner
     }
 
     private static bool BelongsTo(Collider c, GameObject root) => root != null && c.transform.IsChildOf(root.transform);
+
+    public const float MinProtectedShare = 0.7f;
+
+    // Rule 14: the points meant for use against the player entrance (cover between point and player) — are they really hidden?
+    // A crouched head behind low cover, a standing head behind high cover. Points facing elsewhere stay unchecked.
+    private static void AddCoverProtection(LDScanResult result)
+    {
+        LDPiece player = result.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();
+        if (result.CoverPoints.Count == 0 || player.Source == null) return;
+        Vector3 eye = new Vector3(player.Bounds.center.x, player.Bounds.min.y + LDRules.EyeHeight, player.Bounds.center.z);
+        for (int i = 0; i < result.CoverPoints.Count; i++)
+        {
+            LDCoverPointData p = result.CoverPoints[i];
+            if (!LDCoverPoint.FacesThreat(p.Position, p.Facing, eye)) continue;
+            Vector3 head = p.Position + Vector3.up * (p.Height == LDCoverHeight.Alcak ? CrouchHead : StandHead);
+            result.CoverPoints[i] = p.WithProtection(IsBlocked(eye, head, player.Source as GameObject, p.Source as GameObject));
+        }
+        float share = result.ProtectedShare;
+        if (share < 0f) return;
+        int percent = Mathf.RoundToInt(share * 100f);
+        if (share < MinProtectedShare)
+            result.Findings.Add(new LDFinding(LDSeverity.Uyari, 14, $"Oyuncuya karşı kullanılacak siper noktalarının yalnız %{percent}'i gerçekten saklı (en az %{Mathf.RoundToInt(MinProtectedShare * 100)} olmalı): kırmızı noktaların siperi çok kısa ya da açı yanlış", eye));
+        else
+            result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 14, $"Oyuncuya karşı kullanılacak siper noktalarının %{percent}'i gerçekten saklı", eye));
+    }
+
+    public const float CrouchHead = 0.8f, StandHead = 1.5f;
+
+    // Rule 13: cover points must stand on the NavMesh, or the AI can never reach them.
+    private static void AddCoverNavigation(LDScanResult result)
+    {
+        if (result.CoverPoints.Count == 0 || NavMesh.CalculateTriangulation().vertices.Length == 0) return;
+        var off = result.CoverPoints.Where(p => !NavMesh.SamplePosition(p.Position, out _, 0.3f, NavMesh.AllAreas)).ToList();
+        if (off.Count > 0)
+            result.Findings.Add(new LDFinding(LDSeverity.Hata, 13, $"{off.Count} siper noktası NavMesh dışında (ilk: {off[0].Source?.name}): yapay zekâ oraya gidemez; bake'ten sonra noktaları yeniden üret", off[0].Position, off[0].Source));
+    }
 
     // Rule 10: the NavMesh exists and every enemy entrance can walk to the player entrance.
     private static void AddNavigation(LDScanResult result)

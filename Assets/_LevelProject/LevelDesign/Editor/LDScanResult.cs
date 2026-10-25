@@ -23,16 +23,33 @@ public sealed class LDScanResult
     public List<LDFinding> Findings = new List<LDFinding>();
     public List<LDChainLink> Links = new List<LDChainLink>();
     public List<LDSightLine> SightLines = new List<LDSightLine>();
+    public List<LDCoverPointData> CoverPoints = new List<LDCoverPointData>();
 
     public static readonly LDScanResult Empty = new LDScanResult();
 
-    public static LDScanResult FromPieces(string scenePath, List<LDPiece> pieces, List<LDPiece> unassigned) => new LDScanResult
+    public static LDScanResult FromPieces(string scenePath, List<LDPiece> pieces, List<LDPiece> unassigned, List<LDCoverPointData> coverPoints = null)
     {
-        ScenePath = scenePath ?? "",
-        Pieces = pieces,
-        Findings = LDRules.Evaluate(pieces, unassigned),
-        Links = LDRules.ChainLinks(pieces)
-    };
+        var result = new LDScanResult
+        {
+            ScenePath = scenePath ?? "",
+            Pieces = pieces,
+            Findings = LDRules.Evaluate(pieces, unassigned),
+            Links = LDRules.ChainLinks(pieces),
+            CoverPoints = coverPoints ?? new List<LDCoverPointData>()
+        };
+        result.Findings.AddRange(LDRules.EvaluateCoverPoints(pieces, result.CoverPoints));
+        return result;
+    }
+
+    /// <summary>Share of checked cover points hidden from the player entrance; -1 when none were checked.</summary>
+    public float ProtectedShare
+    {
+        get
+        {
+            int checkedCount = CoverPoints.Count(p => p.Protected.HasValue);
+            return checkedCount == 0 ? -1f : CoverPoints.Count(p => p.Protected == true) / (float)checkedCount;
+        }
+    }
 
     public int Count(LDRoleType r) => Pieces.Count(p => p.Role == r);
     public IEnumerable<LDPiece> OfRole(LDRoleType r) => Pieces.Where(p => p.Role == r);

@@ -3,5 +3,16 @@ using System.Collections.Generic;
 /// <summary>Every lesson the window offers, in teaching order.</summary>
 public static class LDLessons
 {
-    public static IReadOnlyList<LDLesson> All { get; } = new[] { Ders01Arena.Create(LDLessonSceneSetup.CreateOrOpen) };
+    public static IReadOnlyList<LDLesson> All { get; } = new[]
+    {
+        Ders01Arena.Create(LDLessonSceneSetup.CreateOrOpen),
+        Ders02SiperNoktalari.Create(LDLessonSceneSetup.CreateOrOpen, () => LDNavTools.BakeActiveScene(), GenerateCoverPoints)
+    };
+
+    private static void GenerateCoverPoints()
+    {
+        LDScanService.ScanNow();
+        LDCoverPointGenerator.Generate(LDScanService.Last.Pieces);
+        LDScanService.ScanNow();
+    }
 }

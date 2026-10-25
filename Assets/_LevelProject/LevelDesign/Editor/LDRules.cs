@@ -173,6 +173,23 @@ public static class LDRules
         return findings;
     }
 
+    /// <summary>Rule 12: once cover points exist, every cover piece should have some. Silent while there are none.</summary>
+    public static List<LDFinding> EvaluateCoverPoints(IReadOnlyList<LDPiece> pieces, IReadOnlyList<LDCoverPointData> points)
+    {
+        var findings = new List<LDFinding>();
+        if (points == null || points.Count == 0) return findings;
+        foreach (LDPiece p in pieces)
+        {
+            if (!IsCover(p.Role)) continue;
+            bool covered = false;
+            foreach (LDCoverPointData point in points)
+                if (HorizontalGap(p.Bounds, new Bounds(point.Position, Vector3.zero)) <= LDCoverPointGenerator.Offset + 0.4f) { covered = true; break; }
+            if (!covered)
+                findings.Add(new LDFinding(LDSeverity.Uyari, 12, $"{p.Name} için siper noktası yok: noktaları yeniden üret", p.Bounds.center, p.Source));
+        }
+        return findings;
+    }
+
     public static string RoleLabel(LDRoleType r)
     {
         switch (r)

@@ -106,6 +106,7 @@ public static class LDExampleBuilder
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         BuildPieces(lesson.Table);
         BakeNavMesh(scene, lesson.ExampleScenePath.Replace(".unity", "_NavMesh.asset"));
+        lesson.AfterExampleBuilt?.Invoke();
         EditorSceneManager.SaveScene(scene, lesson.ExampleScenePath);
         LDScanService.RequestScan();
     }
