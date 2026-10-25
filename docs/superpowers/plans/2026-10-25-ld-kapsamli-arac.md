@@ -41,7 +41,7 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 - [x] A Parça kiti (63 test)
 - [x] B Hayalet rehber ve örnek sahne (72 test; gerçek NavMesh ile Ders 1 doğrulandı)
 - [x] C Sözlük (50+ terim) ve bilgi testleri (79 test)
-- [ ] D Ders 2: AI siper noktaları
+- [x] D Ders 2: AI siper noktaları (99 test). Karar: kural 14 yalnız oyuncuya karşı kullanılacak noktaları sayar (tüm noktalarda oran hep ~%50 çıkıyordu); eşik %70; Ders 1 arenası %88
 - [ ] E Ders 3: rotalar ve flank
 - [ ] F Maruziyet haritası
 - [ ] G Test düşmanı
