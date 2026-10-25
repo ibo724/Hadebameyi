@@ -51,4 +51,22 @@ public sealed class LDLesson
     /// <summary>The finished layout, for ghosts and the worked example; null when the lesson has none.</summary>
     public LDTableRow[] Table;
     public string ExampleScenePath;
+    public LDQuestion[] Quiz = new LDQuestion[0];
+}
+
+/// <summary>One multiple-choice question; the explanation is shown after answering.</summary>
+public sealed class LDQuestion
+{
+    public string Text;
+    public string[] Options;
+    public int Correct;
+    public string Explanation;
+
+    public LDQuestion(string text, int correct, string explanation, params string[] options)
+    {
+        Text = text;
+        Correct = correct;
+        Explanation = explanation;
+        Options = options;
+    }
 }

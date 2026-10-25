@@ -16,6 +16,10 @@ public static class LDProgress
     public static bool GetManual(string lessonId, int step, int index) => EditorPrefs.GetBool(Key($"{lessonId}.{step}.manual.{index}"), false);
     public static void SetManual(string lessonId, int step, int index, bool value) => EditorPrefs.SetBool(Key($"{lessonId}.{step}.manual.{index}"), value);
 
+    /// <summary>The chosen option of a quiz question; -1 when not answered.</summary>
+    public static int GetAnswer(string lessonId, int question) => EditorPrefs.GetInt(Key($"{lessonId}.quiz.{question}"), -1);
+    public static void SetAnswer(string lessonId, int question, int option) => EditorPrefs.SetInt(Key($"{lessonId}.quiz.{question}"), option);
+
     /// <summary>EditorPrefs are machine-wide, so keys carry a hash of this project's path.</summary>
     public static string Key(string suffix) => "LD." + Hash128.Compute(Application.dataPath) + "." + suffix;
 }

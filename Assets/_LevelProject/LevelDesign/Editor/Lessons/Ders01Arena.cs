@@ -46,6 +46,30 @@ public static class Ders01Arena
         Title = "Ders 1: Çatışma arenası",
         Table = Table,
         ExampleScenePath = "Assets/_LevelProject/LevelDesign/Scenes/LD_Ders01_Ornek.unity",
+        Quiz = new[]
+        {
+            new LDQuestion("Alçak siper ne kadar yüksek olmalı?", 1,
+                "Bel hizası (0,9–1,2 m): hem oyuncu hem düşman üstünden ateş edebilir. 0,5 m'de üstünden atlanır, 2 m'de üstünden ateş edilemez.",
+                "0,5 m", "1 m", "2 m"),
+            new LDQuestion("Arenanın ortasındaki blok ne işe yarar?", 1,
+                "Blok, etrafında tur atılan bir döngü kurar. Düşman bir yandan seni oyalarken öbür yandan dolanabilir; ayrıca girişten bütün arenanın görünmesini engeller.",
+                "Sadece görüntü için", "Etrafında döngü kurar, flank'i mümkün kılar ve görüşü keser", "NavMesh'in çalışması için zorunludur"),
+            new LDQuestion("Siperler arasında ideal mesafe nedir?", 1,
+                "3–6 m arayla dizilen siperler zincir olur; düşman siperden sipere sıçrayarak ilerler. Çok yakın siperler tek siper gibi, çok uzaklar ise açık alan gibi davranır.",
+                "1 m", "3–6 m", "10–15 m"),
+            new LDQuestion("Düşmanın neden en az iki girişi olmalı?", 2,
+                "Tek girişte düşman hep aynı yerden gelir ve oyuncu orayı bekler. İkinci giriş, birinin oyaladığı sırada öbürünün yandan gelmesini (flank) sağlar.",
+                "Daha çok düşman sığsın diye", "NavMesh tek girişte bake edilmez", "Biri oyalarken öbürü yandan dolanabilsin diye"),
+            new LDQuestion("'Kapı (lento)' rolü hangi parçaya verilir?", 0,
+                "Kapı bir boşluktur, ölçülecek bir nesnesi yoktur. Lento, kapının genişliğini (uzunluğu) ve yüksekliğini (alt kenarı) taşır.",
+                "Kapı boşluğunun üstündeki lentoya", "Kapının yanındaki duvara", "Zemine"),
+            new LDQuestion("NavMesh'te mavi görünen alan neyi gösterir?", 2,
+                "Mavi alan, yapay zekânın yürüyebildiği yerlerdir. Siperle duvar arasında mavi kesiliyorsa geçit, düşmanın sığamayacağı kadar dardır.",
+                "Oyuncunun görebildiği yerleri", "Işık alan yerleri", "Yapay zekânın yürüyebildiği yerleri"),
+            new LDQuestion("Unity'de yükseklik hangi eksendedir?", 1,
+                "Unity'de Y yukarıdır. Kağıttaki planda 'yukarı' dediğin yön Unity'de Z eksenine denk gelir.",
+                "X", "Y", "Z")
+        },
         Steps = new[]
         {
             new LDStep

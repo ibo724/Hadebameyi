@@ -6,12 +6,13 @@ using UnityEngine;
 /// <summary>Teaches lessons step by step, builds greybox pieces and shows what the scene scan found.</summary>
 public sealed class LDLessonWindow : EditorWindow
 {
-    private enum Tab { Ders, Denetim, Kit }
-    private static readonly string[] TabNames = { "Ders", "Denetim", "Kit" };
+    private enum Tab { Ders, Denetim, Kit, Sozluk }
+    private static readonly string[] TabNames = { "Ders", "Denetim", "Kit", "Sözlük" };
     private static GUIStyle stepStyle, currentStepStyle, richWrap;
 
     private Tab tab;
     private Vector2 scroll;
+    private string glossarySearch = "";
 
     [MenuItem("Tools/Level Design/Ders Penceresi")]
     private static void OpenLesson() => Open(Tab.Ders);
@@ -60,6 +61,7 @@ public sealed class LDLessonWindow : EditorWindow
             case Tab.Ders: DrawLesson(scan); break;
             case Tab.Denetim: DrawFindings(scan.Findings.OrderBy(f => f.Severity).ToList()); break;
             case Tab.Kit: DrawKit(); break;
+            case Tab.Sozluk: DrawGlossary(); break;
         }
         EditorGUILayout.EndScrollView();
 
@@ -99,7 +101,8 @@ public sealed class LDLessonWindow : EditorWindow
                 EditorApplication.delayCall += () => LDExampleBuilder.BuildExampleScene(lesson);
         }
 
-        int current = Mathf.Clamp(LDProgress.GetStep(lesson.Id), 0, lesson.Steps.Length - 1);
+        int last = lesson.Quiz.Length > 0 ? lesson.Steps.Length : lesson.Steps.Length - 1;
+        int current = Mathf.Clamp(LDProgress.GetStep(lesson.Id), 0, last);
         EditorGUILayout.Space();
         for (int i = 0; i < lesson.Steps.Length; i++)
         {
@@ -116,7 +119,18 @@ public sealed class LDLessonWindow : EditorWindow
             }
         }
 
-        DrawStep(lesson, current, scan);
+        if (lesson.Quiz.Length > 0)
+        {
+            int correct = Enumerable.Range(0, lesson.Quiz.Length).Count(q => LDProgress.GetAnswer(lesson.Id, q) == lesson.Quiz[q].Correct);
+            if (GUILayout.Button($"?  Bilgi testi ({correct}/{lesson.Quiz.Length} doğru)", current == lesson.Steps.Length ? currentStepStyle : stepStyle))
+            {
+                LDProgress.SetStep(lesson.Id, lesson.Steps.Length);
+                GUIUtility.ExitGUI();
+            }
+        }
+
+        if (current == lesson.Steps.Length) DrawQuiz(lesson);
+        else DrawStep(lesson, current, scan);
     }
 
     private void DrawStep(LDLesson lesson, int index, LDScanResult scan)
@@ -166,6 +180,50 @@ public sealed class LDLessonWindow : EditorWindow
                 EditorGUILayout.HelpBox(problem, MessageType.Warning);
 
         DrawFindings(scan.ForRules(step.Rules).OrderBy(f => f.Severity).ToList());
+    }
+
+    private static void DrawQuiz(LDLesson lesson)
+    {
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Bilgi testi", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Her soruda bir seçeneğe tıkla; cevabın ve açıklaması hemen görünür.", EditorStyles.wordWrappedMiniLabel);
+        for (int q = 0; q < lesson.Quiz.Length; q++)
+        {
+            LDQuestion question = lesson.Quiz[q];
+            int answer = LDProgress.GetAnswer(lesson.Id, q);
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField($"{q + 1}. {question.Text}", richWrap);
+            for (int o = 0; o < question.Options.Length; o++)
+                if (EditorGUILayout.ToggleLeft(question.Options[o], answer == o) && answer != o)
+                {
+                    LDProgress.SetAnswer(lesson.Id, q, o);
+                    GUIUtility.ExitGUI();
+                }
+            if (answer < 0) continue;
+            bool right = answer == question.Correct;
+            string verdict = right ? "Doğru." : $"Yanlış. Doğru cevap: {question.Options[question.Correct]}.";
+            EditorGUILayout.HelpBox($"{verdict} {question.Explanation}", right ? MessageType.Info : MessageType.Warning);
+        }
+        EditorGUILayout.Space();
+        if (GUILayout.Button("Testi sıfırla"))
+        {
+            for (int q = 0; q < lesson.Quiz.Length; q++) LDProgress.SetAnswer(lesson.Id, q, -1);
+            GUIUtility.ExitGUI();
+        }
+    }
+
+    private void DrawGlossary()
+    {
+        glossarySearch = EditorGUILayout.TextField("Ara", glossarySearch);
+        var entries = LDGlossary.Search(glossarySearch).ToList();
+        if (entries.Count == 0) EditorGUILayout.HelpBox("Bu kelimeyle eşleşen terim yok.", MessageType.None);
+        foreach (var group in entries.GroupBy(e => e.Category))
+        {
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField(group.Key, EditorStyles.boldLabel);
+            foreach (LDGlossaryEntry e in group)
+                EditorGUILayout.LabelField($"<b>{e.Term}:</b> {e.Meaning}", richWrap);
+        }
     }
 
     private static void DrawKit()
