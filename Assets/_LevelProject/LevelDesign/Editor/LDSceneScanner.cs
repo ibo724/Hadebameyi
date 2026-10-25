@@ -151,13 +151,31 @@ public static class LDSceneScanner
         result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 16, $"Kritik yol {LDRules.M(LDRoutes.Length(path.corners))} m (yürüyerek ~{Mathf.CeilToInt(LDRoutes.Length(path.corners) / 4f)} sn)", start.Bounds.center, start.Source));
     }
 
-    // Kit stairs rise along their local +Z, so their run is the mesh depth times the Z scale. Other pieces: unknown.
+    // The rising direction comes from the geometry: the highest vertices sit at the top end, the lowest spread along the
+    // whole base. Their centres differ along the run. A box (no clear direction) returns 0 and the rule uses its bounds.
     private static float StairRunOf(LDRole marker)
     {
         if (marker.role != LDRoleType.Merdiven) return 0f;
         MeshFilter filter = marker.GetComponent<MeshFilter>();
         if (filter == null || filter.sharedMesh == null) return 0f;
-        return filter.sharedMesh.bounds.size.z * Mathf.Abs(marker.transform.lossyScale.z);
+        Vector3[] world = filter.sharedMesh.vertices;
+        if (world.Length == 0) return 0f;
+        for (int i = 0; i < world.Length; i++) world[i] = marker.transform.TransformPoint(world[i]);
+        float top = world.Max(v => v.y), bottom = world.Min(v => v.y);
+        Vector3 high = Centre(world.Where(v => v.y > top - 0.05f)), low = Centre(world.Where(v => v.y < bottom + 0.05f));
+        Vector3 dir = high - low;
+        dir.y = 0f;
+        Bounds b = MeasureBounds(marker);
+        float run = Mathf.Abs(dir.x) > Mathf.Abs(dir.z) ? b.size.x : b.size.z;
+        return dir.magnitude < 0.1f * run ? 0f : run;
+    }
+
+    private static Vector3 Centre(IEnumerable<Vector3> points)
+    {
+        Vector3 sum = Vector3.zero;
+        int n = 0;
+        foreach (Vector3 p in points) { sum += p; n++; }
+        return n == 0 ? Vector3.zero : sum / n;
     }
 
     /// <summary>Renderers of the piece and its children (stopping at children with their own role), else colliders, else a point.</summary>

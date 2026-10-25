@@ -66,6 +66,25 @@ public sealed class LDVerticalitySceneTests
         Assert.AreEqual(1, LDSceneScanner.Scan().Findings.Count(f => f.Rule == 18 && f.Severity == LDSeverity.Uyari));
     }
 
+    [Test] public void MerdivenRoluVerilmisKutuYanlisHataVermez() // 4 geniş, 2 yüksek, 1 derin kutu: yükseliş yönü belirsiz
+    {
+        GameObject box = scene.Track(LDKit.Box("Basamak", new Vector3(4, 2, 1), LDRoleType.Merdiven, LDMaterials.Gri));
+        box.transform.position = new Vector3(0, 1, 0);
+        Assert.IsFalse(LDSceneScanner.Scan().HasError(18));
+    }
+
+    [Test] public void DondurulmusMerdivenDogruOlculur() // Freeze Transform sonrası gibi: dönüş köşelere işlenmiş
+    {
+        GameObject stair = scene.Track(LDKit.Stairs("Donmus", new Vector3(2, 2, 3.5f)));
+        Mesh mesh = stair.GetComponent<MeshFilter>().sharedMesh;
+        var rotated = mesh.vertices.Select(v => Quaternion.Euler(0, 90, 0) * v).ToArray();
+        var copy = Object.Instantiate(mesh);
+        copy.vertices = rotated;
+        copy.RecalculateBounds();
+        stair.GetComponent<MeshFilter>().sharedMesh = copy;
+        Assert.IsFalse(LDSceneScanner.Scan().Findings.Any(f => f.Rule == 18 && f.Severity != LDSeverity.Bilgi));
+    }
+
     [Test] public void YuksekteKurulanLevelinZeminiPlatformSayilmaz() // altında başka zemin yoksa platform değildir
     {
         LDTableRow[] lifted = Ders01Arena.Table.Select(r => new LDTableRow { Name = r.Name, Role = r.Role, Position = r.Position + Vector3.up * 10f, Scale = r.Scale }).ToArray();
