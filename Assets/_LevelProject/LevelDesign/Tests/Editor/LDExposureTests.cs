@@ -36,6 +36,34 @@ public sealed class LDExposureTests
         Assert.That(LDExposure.VisibleShare(samples), Is.InRange(0.2f, 0.9f));
     }
 
+    [Test] public void Harita_PlatformluLeveldaZeminDeOrneklenir()
+    {
+        scene.Track(LDExampleBuilder.BuildPieces(Ders05Dikeylik.Table));
+        LDNavTools.BakeActiveScene(false);
+        var samples = LDExposure.Compute(LDSceneScanner.Scan().Pieces, new Vector3(-6, LDRules.EyeHeight, -22.5f), null);
+        Assert.Greater(samples.Count(s => s.Position.y < 0.5f), 200, "zemin");
+        Assert.Greater(samples.Count(s => s.Position.y > 1.5f), 3, "platform");
+    }
+
+    [Test] public void Goz_PlatformSecilinceUstundenBakar()
+    {
+        GameObject platform = scene.Track(LDKit.Create(LDKit.Parts.Single(p => p.Id == "platform-2m"), Vector3.zero, 0f));
+        Assert.AreEqual(2f + LDRules.EyeHeight, LDExposure.EyeFor(platform).y, 0.01f);
+    }
+
+    [Test] public void Goz_ScaleRefAyakUstuneGoreHesaplanir()
+    {
+        GameObject scaleRef = scene.Track(LDKit.PlayerCapsule(new Vector3(0, 1, 0)));
+        Assert.AreEqual(LDRules.EyeHeight, LDExposure.EyeFor(scaleRef).y, 0.01f);
+    }
+
+    [Test] public void Goz_AlcakSiperNoktasindaEgilir()
+    {
+        GameObject point = scene.Track(new GameObject("SN"));
+        point.AddComponent<LDCoverPoint>().height = LDCoverHeight.Alcak;
+        Assert.AreEqual(1f, LDExposure.EyeFor(point).y, 0.01f);
+    }
+
     [Test] public void Harita_BakeYoksaBos()
     {
         scene.Track(LDExampleBuilder.BuildPieces(Ders01Arena.Table));

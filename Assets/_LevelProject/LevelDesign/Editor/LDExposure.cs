@@ -41,15 +41,40 @@ public static class LDExposure
         if (!any) return samples;
 
         Physics.SyncTransforms();
+        var cellHeights = new List<float>();
         for (float x = area.min.x + Cell / 2f; x < area.max.x; x += Cell)
         for (float z = area.min.z + Cell / 2f; z < area.max.z; z += Cell)
         {
-            var probe = new Vector3(x, area.max.y, z);
-            if (!NavMesh.SamplePosition(probe, out NavMeshHit hit, Cell * 0.5f, NavMesh.AllAreas)) continue;
-            bool visible = !LDSceneScanner.IsBlocked(eye, hit.position + Vector3.up * Body, ignore, null);
-            samples.Add(new LDExposureSample(hit.position, visible));
+            // Probe on top of every floor piece over this cell, so platforms don't hide the ground below them.
+            cellHeights.Clear();
+            foreach (LDPiece p in pieces)
+            {
+                if (p.Role != LDRoleType.Zemin) continue;
+                Bounds f = p.Bounds;
+                if (x < f.min.x || x > f.max.x || z < f.min.z || z > f.max.z) continue;
+                if (!NavMesh.SamplePosition(new Vector3(x, f.max.y, z), out NavMeshHit hit, Cell * 0.5f, NavMesh.AllAreas)) continue;
+                if (cellHeights.Exists(h => Mathf.Abs(h - hit.position.y) < 0.3f)) continue;
+                cellHeights.Add(hit.position.y);
+                bool visible = !LDSceneScanner.IsBlocked(eye, hit.position + Vector3.up * Body, ignore, null);
+                samples.Add(new LDExposureSample(hit.position, visible));
+            }
         }
         return samples;
+    }
+
+    /// <summary>Where someone would look from when standing at this object: on top of a floor, crouched at a low cover point,
+    /// otherwise eye height above the object's feet.</summary>
+    public static Vector3 EyeFor(GameObject go)
+    {
+        LDCoverPoint point = go.GetComponent<LDCoverPoint>();
+        if (point != null)
+            return go.transform.position + Vector3.up * (point.height == LDCoverHeight.Alcak ? 1f : LDRules.EyeHeight);
+        Renderer renderer = go.GetComponentInChildren<Renderer>();
+        if (renderer == null) return go.transform.position + Vector3.up * LDRules.EyeHeight;
+        Bounds b = renderer.bounds;
+        LDRole role = go.GetComponent<LDRole>();
+        float feet = role != null && role.role == LDRoleType.Zemin ? b.max.y : b.min.y;
+        return new Vector3(b.center.x, feet + LDRules.EyeHeight, b.center.z);
     }
 
     public static float VisibleShare(List<LDExposureSample> samples)

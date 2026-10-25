@@ -237,11 +237,7 @@ public sealed class LDLessonWindow : EditorWindow
             GameObject selected = Selection.activeGameObject;
             using (new EditorGUI.DisabledScope(selected == null))
                 if (GUILayout.Button("Seçili nesneden") && selected != null)
-                {
-                    LDCoverPoint point = selected.GetComponent<LDCoverPoint>();
-                    float eye = point != null && point.height == LDCoverHeight.Alcak ? 1.0f : LDRules.EyeHeight;
-                    RunExposure(scan, selected.transform.position + Vector3.up * eye, selected, selected.name);
-                }
+                    RunExposure(scan, LDExposure.EyeFor(selected), selected, selected.name);
             if (GUILayout.Button("Temizle"))
             {
                 LDExposure.Last.Clear();
@@ -286,6 +282,8 @@ public sealed class LDLessonWindow : EditorWindow
         LDExposure.LastViewpointName = name;
         if (LDExposure.Last.Count == 0) EditorUtility.DisplayDialog("Maruziyet haritası", "Hesaplanacak alan bulunamadı. Zemine rol verip NavMesh'i bake et.", "Tamam");
         SceneView.RepaintAll();
+        // A modal dialog (or the long computation) breaks this event's layout; stop and redraw.
+        GUIUtility.ExitGUI();
     }
 
     private void DrawGlossary()
