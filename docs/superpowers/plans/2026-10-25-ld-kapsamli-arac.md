@@ -48,3 +48,39 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 - [x] H Ders 4 tempo (kural 16–17), Ders 5 dikeylik (kural 18–19), Ders 6 okunabilirlik (kural 20–22) — 165 EditMode testi. Bulgu: örnek kurucu merdivenleri kutu kuruyordu, düzeltildi
 - [x] Ertelenen küçük düzeltmeler (overlay görünür, Undo adı, önbellek, Göster gizleme)
 - [ ] Son gözden geçirme
+
+## Son gözden geçirme (bağımsız inceleyici) ve düzeltmeler
+
+İnceleyici sonucu: 1 kritik, 3 önemli, 9 küçük bulgu; "düzeltmelerle birleştirilebilir". Düzeltilenlerin her biri önce başarısız olan bir testle doğrulandı (IMGUI hariç).
+
+| Bulgu | Durum | Test |
+|---|---|---|
+| (Kritik) Maruziyet haritası platform olan level'da zemini örneklemiyordu; "Seçili nesneden" göz yüksekliği yanlıştı | Düzeltildi | `Harita_PlatformluLeveldaZeminDeOrneklenir`, `Goz_*` |
+| Hayaletler sonraki derslerde taşınan parçayı güncellemiyordu | Düzeltildi | `Hayalet_SonrakiDersteTasinanParcayiGunceller` |
+| Ders 3–6 örnek sahnelerinde siper noktası yoktu | Düzeltildi | `OrnekSahneler_Ders2denItibarenSiperNoktasiUretir` |
+| Bölge ve ışık satırları "(Zemin)" görünüyordu | Düzeltildi | `TabloSatiri_TuruneGoreEtiketlenir` |
+| Test düşmanı alçak siperin arkasında ayakta duruyordu (küçükten önemliye çekildi: yanlış öğretiyordu) | Düzeltildi: eğilir, ateşte doğrulur | PlayMode `AlcakSiperde_Egilir` |
+| Ders 4 adımları sabit duvar sayısı istiyordu (küçükten önemliye çekildi: öğrenci takılırdı) | Düzeltildi | `Ders4_DahaAzDuvarParcasiylaDaGecer` |
+| Analiz'de diyalog sonrası IMGUI hatası | Düzeltildi (`ExitGUI`) | Otomatik test yok, elle denenmeli |
+
+Düzeltme sırasında bulunan ek hata: gövdeyi `Renderer` ile aramak, kökteki `LineRenderer`'ı seçiyordu ve eğilme kodu düşmanı (0, 1, 0)'a ışınlıyordu. PlayMode testleri yakaladı, düzeltildi.
+
+### Ertelenen küçük bulgular
+
+- Geniş merdivenlerde (genişlik > derinlik) kural 18 eğimi düşük ölçer; kit merdivenleri etkilenmez.
+- y = 0'da kurulmamış level'larda zeminler yanlışlıkla "platform" sayılabilir (kural 19).
+- Maruziyet haritası çizimi büyük level'da yavaş (~1100 dikdörtgen); harita sahne değişince temizlenmiyor.
+- `NavMesh.CalculateTriangulation()` her taramada birkaç kez çağrılıyor.
+- Test düşmanı: NavMesh yokken `SetDestination` hata yazar; oyuncu bir "Gameplay" nesnesinin altındaysa o nesnenin altındaki her şey görüşü engellemiyor sayılır; yüksek siper arkasında ateş etmez; `OnGUI` sonunda `GUI.color` sıfırlanmıyor.
+- Pencere: Play'deki düşman listesi kendiliğinden yenilenmiyor; "Şimdi düşman çıkar" her basışta yeni bir set ekliyor.
+- Boş sahnede bake, `CreateAsset(null)` hatası verebilir.
+- `LDTestEnemy` oyun build'ine girer (zararsız); test düşmanı anahtarı açık kalırsa her Play'de sessizce düşman çıkar.
+- Ders 3'e Ders 4'ten sonra dönülürse 3. adım (oyuncu girişi taşındığı için) ✗ görünür.
+
+### Kararlar (özet)
+
+- Kural 14 yalnız oyuncuya karşı kullanılacak noktaları sayar; eşik %70.
+- Kural 15 uyarısı Ders 1 arenasında bilinçli olarak çıkar (Ders 3'ün konusu).
+- Ders 4'te oyuncu girişi koridorun dibine taşındığı için kural 15 uyarı verebilir; ders metni açıklıyor.
+- Test betiği: `Tools/Run-LD-Tests.sh` (Unity kapalıyken; `PlayMode` argümanıyla oyun testleri).
+- Son durum: EditMode 173/173, PlayMode 4/4. Pencere ve Scene çizimleri hiç elle tıklanmadı (NOT RUN).

@@ -74,7 +74,9 @@ Düşmanların çalışması için iki şey gerekir: siper noktaları (Ders 2'de
 ## Testler (geliştirici notu)
 
 Testler Unity kapalıyken batch modda çalıştırılır. Unity açıkken **Window → General → Test Runner**'dan çalıştırılabilir:
-- EditMode: `LevelDesign.Tests` (165 test)
-- PlayMode: `LevelDesign.PlayTests` (3 test)
+- EditMode: `LevelDesign.Tests` (173 test)
+- PlayMode: `LevelDesign.PlayTests` (4 test)
+
+Komut satırından (Unity kapalıyken): `./Tools/Run-LD-Tests.sh` ve `./Tools/Run-LD-Tests.sh PlayMode`.
 
 Tasarım ve kararlar: `docs/superpowers/plans/2026-10-25-ld-kapsamli-arac.md`.
