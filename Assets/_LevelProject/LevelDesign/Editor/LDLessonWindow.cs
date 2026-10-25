@@ -286,6 +286,12 @@ public sealed class LDLessonWindow : EditorWindow
             if (count > 0) EditorGUILayout.LabelField(LDRules.RoleLabel(role), count.ToString());
         }
         EditorGUILayout.LabelField("Bulgular", $"{scan.Findings.Count(f => f.Severity == LDSeverity.Hata)} hata, {scan.Findings.Count(f => f.Severity == LDSeverity.Uyari)} uyarı, {scan.Findings.Count(f => f.Severity == LDSeverity.Bilgi)} bilgi");
+        if (GUILayout.Button(new GUIContent("Level karnesini kaydet", "Bu taramanın özetini Documents/Karneler altına Markdown olarak yazar; ilerlemeni karşılaştırmak için.")))
+        {
+            string path = LDReport.Save(scan);
+            EditorUtility.RevealInFinder(path);
+            GUIUtility.ExitGUI();
+        }
     }
 
     private static void RunExposure(LDScanResult scan, Vector3 eye, GameObject ignore, string name)
