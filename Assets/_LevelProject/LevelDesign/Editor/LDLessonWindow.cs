@@ -6,8 +6,8 @@ using UnityEngine;
 /// <summary>Teaches lessons step by step, builds greybox pieces and shows what the scene scan found.</summary>
 public sealed class LDLessonWindow : EditorWindow
 {
-    private enum Tab { Ders, Denetim, Kit, Sozluk }
-    private static readonly string[] TabNames = { "Ders", "Denetim", "Kit", "Sözlük" };
+    private enum Tab { Ders, Denetim, Kit, Analiz, Sozluk }
+    private static readonly string[] TabNames = { "Ders", "Denetim", "Kit", "Analiz", "Sözlük" };
     private static GUIStyle stepStyle, currentStepStyle, richWrap;
 
     private Tab tab;
@@ -61,6 +61,7 @@ public sealed class LDLessonWindow : EditorWindow
             case Tab.Ders: DrawLesson(scan); break;
             case Tab.Denetim: DrawFindings(scan.Findings.OrderBy(f => f.Severity).ToList()); break;
             case Tab.Kit: DrawKit(); break;
+            case Tab.Analiz: DrawAnalysis(scan); break;
             case Tab.Sozluk: DrawGlossary(); break;
         }
         EditorGUILayout.EndScrollView();
@@ -210,6 +211,70 @@ public sealed class LDLessonWindow : EditorWindow
             for (int q = 0; q < lesson.Quiz.Length; q++) LDProgress.SetAnswer(lesson.Id, q, -1);
             GUIUtility.ExitGUI();
         }
+    }
+
+    private static void DrawAnalysis(LDScanResult scan)
+    {
+        EditorGUILayout.LabelField("Maruziyet haritası", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Bir bakış noktasından NavMesh'in her metresine bakar: kırmızı kareler görünen (açık), yeşiller saklı yerlerdir. Önce NavMesh bake edilmiş olmalı.", EditorStyles.wordWrappedMiniLabel);
+        LDPiece player = scan.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            using (new EditorGUI.DisabledScope(player.Source == null))
+                if (GUILayout.Button("Oyuncu girişinden"))
+                    RunExposure(scan, new Vector3(player.Bounds.center.x, player.Bounds.min.y + LDRules.EyeHeight, player.Bounds.center.z), player.Source as GameObject, "Oyuncu girişi");
+            GameObject selected = Selection.activeGameObject;
+            using (new EditorGUI.DisabledScope(selected == null))
+                if (GUILayout.Button("Seçili nesneden") && selected != null)
+                {
+                    LDCoverPoint point = selected.GetComponent<LDCoverPoint>();
+                    float eye = point != null && point.height == LDCoverHeight.Alcak ? 1.0f : LDRules.EyeHeight;
+                    RunExposure(scan, selected.transform.position + Vector3.up * eye, selected, selected.name);
+                }
+            if (GUILayout.Button("Temizle"))
+            {
+                LDExposure.Last.Clear();
+                SceneView.RepaintAll();
+            }
+        }
+        if (LDExposure.Last.Count > 0)
+            EditorGUILayout.HelpBox($"{LDExposure.LastViewpointName}: yürünebilir alanın %{Mathf.RoundToInt(LDExposure.VisibleShare(LDExposure.Last) * 100)}'i görünüyor ({LDExposure.Last.Count} nokta). Çok kırmızı = saklanacak yer az; çok yeşil = bakış noktası işe yaramıyor.", MessageType.None);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Düşman rotaları", EditorStyles.boldLabel);
+        if (scan.Routes.Count == 0)
+            EditorGUILayout.LabelField("Rota yok: düşman girişi ekle ve NavMesh'i bake et.", EditorStyles.wordWrappedMiniLabel);
+        foreach (LDRoute route in scan.Routes)
+            EditorGUILayout.LabelField($"{route.Name}: {LDRules.M(route.Length)} m, sana {LDRoutes.CompassFrom(route.Approach)} yönünden geliyor", EditorStyles.wordWrappedLabel);
+        if (scan.Routes.Count >= 2)
+        {
+            float spread = LDRoutes.MaxSpread(scan.Routes.Select(r => r.Approach).ToList());
+            EditorGUILayout.LabelField($"Rotalar arası en büyük açı: {Mathf.RoundToInt(spread)}° ({(spread >= LDRoutes.MinFlankAngle ? "flank mümkün" : "hepsi aynı yönden")})", EditorStyles.wordWrappedLabel);
+        }
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Siper noktaları", EditorStyles.boldLabel);
+        float share = scan.ProtectedShare;
+        EditorGUILayout.LabelField(scan.CoverPoints.Count == 0
+            ? "Siper noktası yok (Ders 2)."
+            : $"{scan.CoverPoints.Count} nokta; oyuncuya karşı olanların {(share < 0 ? "kontrolü için oyuncu girişi gerekli" : $"%{Mathf.RoundToInt(share * 100)}'i saklı")}.", EditorStyles.wordWrappedLabel);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Level özeti", EditorStyles.boldLabel);
+        foreach (LDRoleType role in (LDRoleType[])System.Enum.GetValues(typeof(LDRoleType)))
+        {
+            int count = scan.Count(role);
+            if (count > 0) EditorGUILayout.LabelField(LDRules.RoleLabel(role), count.ToString());
+        }
+        EditorGUILayout.LabelField("Bulgular", $"{scan.Findings.Count(f => f.Severity == LDSeverity.Hata)} hata, {scan.Findings.Count(f => f.Severity == LDSeverity.Uyari)} uyarı, {scan.Findings.Count(f => f.Severity == LDSeverity.Bilgi)} bilgi");
+    }
+
+    private static void RunExposure(LDScanResult scan, Vector3 eye, GameObject ignore, string name)
+    {
+        LDExposure.Last = LDExposure.Compute(scan.Pieces, eye, ignore);
+        LDExposure.LastViewpointName = name;
+        if (LDExposure.Last.Count == 0) EditorUtility.DisplayDialog("Maruziyet haritası", "Hesaplanacak alan bulunamadı. Zemine rol verip NavMesh'i bake et.", "Tamam");
+        SceneView.RepaintAll();
     }
 
     private void DrawGlossary()

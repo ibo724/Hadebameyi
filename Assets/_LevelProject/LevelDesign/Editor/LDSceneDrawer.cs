@@ -91,6 +91,18 @@ public static class LDSceneDrawer
             Handles.DrawLine(p, p + point.Facing * 0.45f, 2f);
         }
 
+        // Exposure map: translucent squares on the floor, red where the viewpoint sees you.
+        float half = LDExposure.Cell * 0.45f;
+        foreach (LDExposureSample s in LDExposure.Last)
+        {
+            Vector3 c = s.Position + Vector3.up * 0.03f;
+            Color fill = s.Visible ? new Color(Bad.r, Bad.g, Bad.b, 0.25f) : new Color(Good.r, Good.g, Good.b, 0.25f);
+            Handles.DrawSolidRectangleWithOutline(new[]
+            {
+                c + new Vector3(-half, 0, -half), c + new Vector3(-half, 0, half), c + new Vector3(half, 0, half), c + new Vector3(half, 0, -half)
+            }, fill, Color.clear);
+        }
+
         // Enemy routes, with an arrow where each one finally reaches the player.
         Handles.color = Route;
         foreach (LDRoute route in scan.Routes)

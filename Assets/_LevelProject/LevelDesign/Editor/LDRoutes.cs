@@ -64,6 +64,17 @@ public static class LDRoutes
         return total;
     }
 
+    private static readonly string[] Compass = { "kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı" };
+
+    /// <summary>The compass side an enemy comes from, given its direction of travel (+Z is north).</summary>
+    public static string CompassFrom(Vector3 approach)
+    {
+        Vector3 from = -Flat(approach);
+        float angle = Mathf.Atan2(from.x, from.z) * Mathf.Rad2Deg;
+        int index = ((Mathf.RoundToInt(angle / 45f) % 8) + 8) % 8;
+        return Compass[index];
+    }
+
     private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
     private static Vector3 Direction(Vector3 from, Vector3 to)

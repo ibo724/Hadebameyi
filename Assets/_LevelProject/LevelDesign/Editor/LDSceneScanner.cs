@@ -82,7 +82,7 @@ public static class LDSceneScanner
         }
     }
 
-    private static bool IsBlocked(Vector3 from, Vector3 to, GameObject self, GameObject target)
+    public static bool IsBlocked(Vector3 from, Vector3 to, GameObject self, GameObject target)
     {
         Vector3 dir = to - from;
         RaycastHit[] hits = Physics.RaycastAll(from, dir.normalized, dir.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
