@@ -84,3 +84,26 @@ Düzeltme sırasında bulunan ek hata: gövdeyi `Renderer` ile aramak, kökteki 
 - Ders 4'te oyuncu girişi koridorun dibine taşındığı için kural 15 uyarı verebilir; ders metni açıklıyor.
 - Test betiği: `Tools/Run-LD-Tests.sh` (Unity kapalıyken; `PlayMode` argümanıyla oyun testleri).
 - Son durum: EditMode 173/173, PlayMode 4/4. Pencere ve Scene çizimleri hiç elle tıklanmadı (NOT RUN).
+
+## 25 Ekim akşamı: ek çalışma (kullanıcı yine bilgisayar başında değil)
+
+Ertelenen küçük bulgulardan düzeltilenler (her biri önce başarısız olan bir testle):
+
+| Bulgu | Test |
+|---|---|
+| "Şimdi düşman çıkar" her basışta yeni set ekliyordu | `IkiKezCikarmakCiftlemez` |
+| Yüksek siper ve kolon arkasında düşman hiç ateş edemiyordu: artık yandan 1,3 m eğilip bakıyor | PlayMode `YuksekSiperde_YandanBakipAtesEder` |
+| y = 0'da kurulmamış level'larda ana zemin "platform" sayılıyordu (kural 19) | `YuksekteKurulanLevelinZeminiPlatformSayilmaz` |
+| Geniş merdivenlerde eğim düşük ölçülüyordu (kural 18): kit merdiveni için yerel Z derinliği kullanılıyor | `GenisMerdivenGercekEgimleOlculur` |
+
+Testle kanıtlanamayan ama eklenen korumalar (karar):
+- NavMesh yokken test düşmanı `SetDestination` çağırmıyor, "NavMesh yok: bake et" deyip bekliyor. İnceleyicinin bahsettiği hata batch PlayMode'da oluşmadı; koruma ucuz olduğu için yine de eklendi. Test `NavMeshYokkenHataYazmadanBekler` regresyon olarak duruyor.
+- Görüş kontrolü yalnız oyuncunun kendisini ve üst zincirini (kamera → CharacterController gövdesi) yok sayıyor; "Gameplay" gibi ortak bir kökün altındaki her şeyi değil.
+- `OnGUI` sonunda `GUI.color` sıfırlanıyor.
+- Analiz sekmesi Play'de `OnInspectorUpdate` ile yenileniyor.
+- Boş bake'te asset yazılmıyor; sahne açılınca maruziyet haritası temizleniyor.
+- Tarama başına `CalculateTriangulation` bir kez; maruziyet çiziminde bellek ayırma yok.
+
+Yeni özellik: **Level karnesi** (`LDReport`): Analiz sekmesinden `Documents/Karneler/Karne_<sahne>_<tarih>.md`. Testler: `LDReportTests` (5).
+
+Son durum: EditMode 182/182, PlayMode 6/6. Hâlâ ertelenenler: maruziyet haritasının çok büyük level'larda yavaşlığı (çağrı sayısı), `LDTestEnemy`'nin oyun build'ine girmesi (zararsız), Ders 3'e Ders 4'ten sonra dönülünce 3. adımın ✗ görünmesi.
