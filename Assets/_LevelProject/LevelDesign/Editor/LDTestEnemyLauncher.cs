@@ -30,6 +30,8 @@ public static class LDTestEnemyLauncher
             Debug.Log("Test düşmanı: sahnede düşman girişi yok.");
             return 0;
         }
+        if (UnityEngine.AI.NavMesh.CalculateTriangulation().vertices.Length == 0)
+            Debug.LogWarning("Test düşmanı: NavMesh yüklü değil. Önce bake et; düşmanlar yerinde bekleyecek.");
         if (Object.FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None).Length == 0)
             Debug.LogWarning("Test düşmanı: siper noktası yok. Ders 2'deki 'Siper noktalarını üret' ile ekle; düşmanlar siper bulamayıp bekleyecek.");
 

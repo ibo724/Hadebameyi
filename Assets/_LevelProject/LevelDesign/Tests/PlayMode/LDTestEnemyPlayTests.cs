@@ -115,8 +115,10 @@ public sealed class LDTestEnemyPlayTests
         yield return null;   // let the previous test's NavMesh finish unloading
         LowCover(new Vector3(0, 0, 5));
         LDTestEnemy enemy = Enemy(new Vector3(0, 0, 18), false, 1);
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(4f);   // past the 2 s bark: the reason must still be on screen
         Assert.AreNotEqual(LDTestEnemy.Durum.Siperde, enemy.State);
+        Assert.IsTrue(enemy.BarkVisible, "bark");
+        StringAssert.Contains("NavMesh", enemy.Bark);
     }
 
     [UnityTest] public IEnumerator Kusatici_FarkliAcidanSipereGecer()

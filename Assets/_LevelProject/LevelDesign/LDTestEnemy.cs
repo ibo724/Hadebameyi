@@ -27,6 +27,8 @@ public sealed class LDTestEnemy : MonoBehaviour
     public LDCoverPoint CurrentCover { get; private set; }
     public string Bark { get; private set; } = "";
     public int ShotsFired { get; private set; }
+    /// <summary>Whether the bark is still shown above the head.</summary>
+    public bool BarkVisible => Time.time < barkUntil;
 
     private NavMeshAgent agent;
     private LineRenderer shot;
@@ -83,7 +85,13 @@ public sealed class LDTestEnemy : MonoBehaviour
     private void Update()
     {
         if (player == null && Camera.main != null) player = Camera.main.transform;
-        if (player == null || agent == null || !agent.isOnNavMesh) return;
+        if (player == null || agent == null) return;
+        if (!agent.isOnNavMesh)
+        {
+            // Keep saying why, and keep retrying: the NavMesh may be baked or the entrance moved meanwhile.
+            if (Time.time > retryAt) WaitAndRetry(NotOnNavMesh);
+            return;
+        }
         stateTime += Time.deltaTime;
         if (shot.enabled && Time.time > shotUntil) shot.enabled = false;
 
@@ -124,7 +132,7 @@ public sealed class LDTestEnemy : MonoBehaviour
     {
         if (player == null && Camera.main != null) player = Camera.main.transform;
         if (player == null) { WaitAndRetry("Oyuncuyu bulamıyorum"); return; }
-        if (agent == null || !agent.isOnNavMesh) { WaitAndRetry("NavMesh yok: bake et"); return; }
+        if (agent == null || !agent.isOnNavMesh) { WaitAndRetry(NotOnNavMesh); return; }
 
         LDCoverPoint[] points = FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None);
         var candidates = new List<LDCoverCandidate>(points.Length);
@@ -166,6 +174,7 @@ public sealed class LDTestEnemy : MonoBehaviour
     }
 
     public const float LeanDistance = 1.3f;
+    private const string NotOnNavMesh = "NavMesh'in üstünde değilim: bake et ya da girişi taşı";
 
     // Over the top first (low cover), then out of either side (high cover and columns), the way F.E.A.R. enemies peek.
     private void Peek()

@@ -232,7 +232,12 @@ public sealed class LDLessonWindow : EditorWindow
         bool launch = EditorGUILayout.ToggleLeft("Play'e basınca test düşmanlarını çıkar", LDTestEnemyLauncher.Enabled);
         if (launch != LDTestEnemyLauncher.Enabled) LDTestEnemyLauncher.Enabled = launch;
         using (new EditorGUI.DisabledScope(!Application.isPlaying))
-            if (GUILayout.Button("Şimdi düşman çıkar (Play'de)")) LDTestEnemyLauncher.SpawnAll();
+            if (GUILayout.Button("Şimdi düşman çıkar (Play'de)"))
+            {
+                LDTestEnemyLauncher.SpawnAll();
+                // The enemy list below changes size mid-event (old enemies are destroyed at frame end); redraw.
+                GUIUtility.ExitGUI();
+            }
         if (Application.isPlaying)
             foreach (LDTestEnemy enemy in LDTestEnemy.All)
                 EditorGUILayout.LabelField(enemy.name, $"{LDTestEnemy.Label(enemy.State)}{(enemy.CurrentCover != null ? " → " + enemy.CurrentCover.name : "")}");
