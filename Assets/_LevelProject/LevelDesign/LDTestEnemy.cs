@@ -236,6 +236,9 @@ public sealed class LDTestEnemy : MonoBehaviour
     {
         State = state;
         stateTime = 0f;
+        // A lean from the previous cover must not carry over to the next one.
+        standUntil = 0f;
+        leanOffset = Vector3.zero;
     }
 
     private void Say(string text)

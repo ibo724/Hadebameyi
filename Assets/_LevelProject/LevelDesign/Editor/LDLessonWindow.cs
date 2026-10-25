@@ -294,8 +294,9 @@ public sealed class LDLessonWindow : EditorWindow
         if (GUILayout.Button(new GUIContent("Level karnesini kaydet", "Bu taramanın özetini Documents/Karneler altına Markdown olarak yazar; ilerlemeni karşılaştırmak için.")))
         {
             LDScanService.ScanNow();
-            string path = LDReport.Save(LDScanService.Last);
-            EditorUtility.RevealInFinder(path);
+            try { EditorUtility.RevealInFinder(LDReport.Save(LDScanService.Last)); }
+            catch (System.IO.IOException e) { EditorUtility.DisplayDialog("Level karnesi", "Karne kaydedilemedi: " + e.Message, "Tamam"); }
+            catch (System.UnauthorizedAccessException e) { EditorUtility.DisplayDialog("Level karnesi", "Karne kaydedilemedi: " + e.Message, "Tamam"); }
             GUIUtility.ExitGUI();
         }
     }
