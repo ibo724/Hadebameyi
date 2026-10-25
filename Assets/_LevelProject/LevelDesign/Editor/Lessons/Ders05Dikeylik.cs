@@ -42,7 +42,7 @@ public static class Ders05Dikeylik
                 Why = "2 m, bir insanın başının üstüdür: aşağıdaki biri platformdakini ancak kenara yaklaşınca görür. Duvara dayalı olması arkadan saldırıyı keser.",
                 Table = Additions.Where(r => r.Role == LDRoleType.Zemin).ToArray(),
                 Check = s => new LDStepResult().Require(
-                    s.OfRole(LDRoleType.Zemin).Any(p => LDRules.HeightAboveFloor(s.Pieces, p.Bounds) >= 1.5f),
+                    s.OfRole(LDRoleType.Zemin).Any(p => LDRules.HasFloorUnder(s.Pieces, p.Bounds) && LDRules.HeightAboveFloor(s.Pieces, p.Bounds) >= 1.5f),
                     "En az 1,5 m yüksek bir zemin (platform) gerekli.")
             },
             new LDStep
