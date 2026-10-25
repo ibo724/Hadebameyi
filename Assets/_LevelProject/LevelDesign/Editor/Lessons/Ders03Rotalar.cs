@@ -79,6 +79,17 @@ public static class Ders03Rotalar
                     ("Bastırma ateşi", "Oyuncuyu siperde tutmak için atılan ateş; bu sırada başka düşman pozisyon değiştirir.")
                 },
                 ManualChecks = new[] { "Güney ağzının bir boğaz olduğunu ve hangi siperden tutulabileceğini buldum" }
+            },
+            new LDStep
+            {
+                Title = "5. Test düşmanlarıyla dene",
+                What = "Analiz sekmesinde 'Play'e basınca test düşmanlarını çıkar' kutusunu işaretle ve Play'e bas. Kırmızı düşman kapıdan gelip siperden seni tutar; turuncu kuşatıcı koridordan dolanıp farklı bir açıdan saklanır. Siperin öbür yanına geçince düşmanların yer değiştirdiğini izle.",
+                Why = "Kurallar ve çizgiler ne olacağını tahmin eder; test düşmanı gerçekten olanı gösterir. FEAR hissi, düşmanın level'ı senin tasarladığın gibi kullanmasıyla oluşur.",
+                ManualChecks = new[]
+                {
+                    "Kuşatıcının koridordan dolandığını gördüm",
+                    "Siperin arkasına geçince düşmanın yer değiştirdiğini gördüm"
+                }
             }
         },
         Quiz = new[]

@@ -215,6 +215,17 @@ public sealed class LDLessonWindow : EditorWindow
 
     private static void DrawAnalysis(LDScanResult scan)
     {
+        EditorGUILayout.LabelField("Test düşmanı", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Açıkken Play'e basınca her düşman girişinde bir test düşmanı çıkar. Kırmızı olan siperden seni tutar, turuncular yandan dolanır. Hasar vermezler; ne yaptıklarını başlarının üstünde yazarlar. Siper noktaları (Ders 2) ve bake edilmiş NavMesh gerekir.", EditorStyles.wordWrappedMiniLabel);
+        bool launch = EditorGUILayout.ToggleLeft("Play'e basınca test düşmanlarını çıkar", LDTestEnemyLauncher.Enabled);
+        if (launch != LDTestEnemyLauncher.Enabled) LDTestEnemyLauncher.Enabled = launch;
+        using (new EditorGUI.DisabledScope(!Application.isPlaying))
+            if (GUILayout.Button("Şimdi düşman çıkar (Play'de)")) LDTestEnemyLauncher.SpawnAll();
+        if (Application.isPlaying)
+            foreach (LDTestEnemy enemy in LDTestEnemy.All)
+                EditorGUILayout.LabelField(enemy.name, $"{LDTestEnemy.Label(enemy.State)}{(enemy.CurrentCover != null ? " → " + enemy.CurrentCover.name : "")}");
+
+        EditorGUILayout.Space();
         EditorGUILayout.LabelField("Maruziyet haritası", EditorStyles.boldLabel);
         EditorGUILayout.LabelField("Bir bakış noktasından NavMesh'in her metresine bakar: kırmızı kareler görünen (açık), yeşiller saklı yerlerdir. Önce NavMesh bake edilmiş olmalı.", EditorStyles.wordWrappedMiniLabel);
         LDPiece player = scan.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();

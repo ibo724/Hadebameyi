@@ -101,7 +101,7 @@ public static class Ders02SiperNoktalari
                 Title = "6. Düşman gözüyle bak",
                 What = "Bir siper noktasını seç, Scene kamerasını o noktanın arkasına, yaklaşık 1 m (alçak) ya da 1,6 m (yüksek) yüksekliğe getir ve oyuncu girişine doğru bak. Sonra Analiz sekmesindeki maruziyet haritasını aç.",
                 Why = "Level'ı hep oyuncu gözüyle test ederiz; FEAR tarzı bir oyunda düşmanın gözünden de bakmak gerekir. İyi bir arena, düşmana da oyuncuya da seçenek verir.",
-                ManualChecks = new[] { "Bir siper noktasından oyuncu girişine baktım", "Kendi eklediğim siperin noktalarını kontrol ettim" }
+                ManualChecks = new[] { "Bir siper noktasından oyuncu girişine baktım", "Kendi eklediğim siperin noktalarını kontrol ettim", "Analiz sekmesinden test düşmanlarını açıp Play'de izledim" }
             }
         },
         Quiz = new[]
