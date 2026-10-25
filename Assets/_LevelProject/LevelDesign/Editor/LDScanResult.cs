@@ -25,6 +25,13 @@ public sealed class LDScanResult
     public List<LDSightLine> SightLines = new List<LDSightLine>();
     public List<LDCoverPointData> CoverPoints = new List<LDCoverPointData>();
     public List<LDRoute> Routes = new List<LDRoute>();
+    public List<LDZoneData> Zones = new List<LDZoneData>();
+    /// <summary>NavMesh path from the start zone to the exit zone; empty when either is missing or unreachable.</summary>
+    public Vector3[] CriticalPath = new Vector3[0];
+    /// <summary>Zones the critical path passes through, in order.</summary>
+    public List<LDZoneType> ZoneOrder = new List<LDZoneType>();
+
+    public bool HasZone(LDZoneType t) => Zones.Any(z => z.Type == t);
 
     public static readonly LDScanResult Empty = new LDScanResult();
 

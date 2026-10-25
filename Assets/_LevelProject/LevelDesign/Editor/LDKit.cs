@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.ProBuilder;
 using UnityEngine.SceneManagement;
 
-public enum LDKitShape { Kutu, KapiliDuvar, Merdiven, OyuncuGirisi, DusmanGirisi }
+public enum LDKitShape { Kutu, KapiliDuvar, Merdiven, OyuncuGirisi, DusmanGirisi, Bolge }
 
 /// <summary>A ready-made greybox piece at lesson metrics.</summary>
 public sealed class LDKitPart
@@ -15,6 +15,8 @@ public sealed class LDKitPart
     public string Material = LDMaterials.Gri;
     /// <summary>Floors sit with their top at floor level; everything else stands on it.</summary>
     public bool TopAtFloor;
+    /// <summary>For pacing zones: the LDZone type created instead of a role-tagged piece.</summary>
+    public LDZoneType? Zone;
 }
 
 /// <summary>Creates metric-correct, role-tagged ProBuilder pieces where the Scene view is looking.</summary>
@@ -36,7 +38,12 @@ public static class LDKit
         new LDKitPart { Id = "platform", Label = "Platform 1 m", Description = "4 × 4 m, 1 m yüksek. Yükseklik avantajı için.", Shape = LDKitShape.Kutu, Size = new Vector3(4, 1, 4), Role = LDRoleType.Zemin },
         new LDKitPart { Id = "merdiven", Label = "Merdiven 2 m", Description = "2 m genişlik, 2 m çıkış, 3,5 m derinlik (~30°).", Shape = LDKitShape.Merdiven, Size = new Vector3(2, 2, 3.5f), Role = LDRoleType.Merdiven },
         new LDKitPart { Id = "oyuncu-girisi", Label = "Oyuncu girişi", Description = "ScaleRef kapsülü. Play'de oyuncu burada başlar; sahnede tek olur.", Shape = LDKitShape.OyuncuGirisi, Size = new Vector3(1, 2, 1), Role = LDRoleType.OyuncuGirisi, Material = LDMaterials.Kirmizi },
-        new LDKitPart { Id = "dusman-girisi", Label = "Düşman girişi", Description = "Düşmanın geleceği boş işaret.", Shape = LDKitShape.DusmanGirisi, Size = Vector3.zero, Role = LDRoleType.DusmanGirisi }
+        new LDKitPart { Id = "dusman-girisi", Label = "Düşman girişi", Description = "Düşmanın geleceği boş işaret.", Shape = LDKitShape.DusmanGirisi, Size = Vector3.zero, Role = LDRoleType.DusmanGirisi },
+        new LDKitPart { Id = "bolge-baslangic", Label = "Bölge: Başlangıç", Description = "Kritik yolun başladığı yer (Ders 4).", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 2), Zone = LDZoneType.Baslangic },
+        new LDKitPart { Id = "bolge-gerilim", Label = "Bölge: Gerilim", Description = "Koridor, sesler, ipuçları: çatışmadan önceki gerginlik.", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 8), Zone = LDZoneType.Gerilim },
+        new LDKitPart { Id = "bolge-catisma", Label = "Bölge: Çatışma", Description = "Arena. Kutuyu Inspector'da (LD Bölge → Size) arenaya göre büyüt.", Shape = LDKitShape.Bolge, Size = new Vector3(12, 4, 12), Zone = LDZoneType.Catisma },
+        new LDKitPart { Id = "bolge-dinlenme", Label = "Bölge: Dinlenme", Description = "Nefes, ödül ve hikâye alanı.", Shape = LDKitShape.Bolge, Size = new Vector3(6, 3, 6), Zone = LDZoneType.Dinlenme },
+        new LDKitPart { Id = "bolge-cikis", Label = "Bölge: Çıkış", Description = "Kritik yolun bittiği yer.", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 2), Zone = LDZoneType.Cikis }
     };
 
     public static float Snap(float v) => Mathf.Round(v / Grid) * Grid;
@@ -69,6 +76,12 @@ public static class LDKit
             case LDKitShape.DusmanGirisi:
                 go = new GameObject("Dusman_Girisi");
                 go.AddComponent<LDRole>().role = part.Role;
+                break;
+            case LDKitShape.Bolge:
+                go = new GameObject(part.Id);
+                var zone = go.AddComponent<LDZone>();
+                zone.type = part.Zone ?? LDZoneType.Gerilim;
+                zone.size = part.Size;
                 break;
             default: go = Box(part.Id, part.Size, part.Role, part.Material); break;
         }

@@ -83,6 +83,19 @@ public sealed class LDKitTests
         Assert.AreEqual(arena.transform, go.transform.parent);
     }
 
+    [Test] public void Olustur_BolgeTurVeBoyut()
+    {
+        GameObject go = scene.Track(LDKit.Create(Part("bolge-gerilim"), new Vector3(2, 0, 2), 0f));
+        LDZone zone = go.GetComponent<LDZone>();
+        Assert.AreEqual(LDZoneType.Gerilim, zone.type);
+        AssertVector(Part("bolge-gerilim").Size, zone.size);
+        Assert.AreEqual(Part("bolge-gerilim").Size.y / 2f, go.transform.position.y, 1e-4f);
+        Assert.IsNull(go.GetComponent<LDRole>());
+    }
+
+    [Test] public void Kit_BesBolgeTuruVar()
+        => Assert.AreEqual(5, LDKit.Parts.Where(p => p.Zone.HasValue).Select(p => p.Zone.Value).Distinct().Count());
+
     [Test] public void Secilen_GrideOturur()
     {
         GameObject go = scene.Track(new GameObject("x"));

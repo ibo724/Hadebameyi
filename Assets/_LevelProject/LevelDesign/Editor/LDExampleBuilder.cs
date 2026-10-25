@@ -24,7 +24,7 @@ public static class LDExampleBuilder
         foreach (LDTableRow row in rows)
         {
             string name = "Hayalet_" + row.Name;
-            if (root.transform.Find(name) != null) continue;
+            if (row.Zone.HasValue || root.transform.Find(name) != null) continue;
             bool marker = row.Scale == Vector3.zero;
             GameObject go = GameObject.CreatePrimitive(row.Role == LDRoleType.OyuncuGirisi ? PrimitiveType.Capsule : marker ? PrimitiveType.Sphere : PrimitiveType.Cube);
             Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -53,7 +53,14 @@ public static class LDExampleBuilder
         foreach (LDTableRow row in table)
         {
             GameObject go;
-            if (row.Role == LDRoleType.OyuncuGirisi) go = LDKit.PlayerCapsule(row.Position);
+            if (row.Zone.HasValue)
+            {
+                go = new GameObject(row.Name);
+                var zone = go.AddComponent<LDZone>();
+                zone.type = row.Zone.Value;
+                zone.size = row.Scale;
+            }
+            else if (row.Role == LDRoleType.OyuncuGirisi) go = LDKit.PlayerCapsule(row.Position);
             else if (row.Scale == Vector3.zero)
             {
                 go = new GameObject(row.Name);

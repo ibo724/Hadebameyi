@@ -36,13 +36,50 @@ public static class LDSceneScanner
         }
 
         LDScanResult result = LDScanResult.FromPieces(scene.path, pieces, unassigned, coverPoints);
+        foreach (LDZone zone in Object.FindObjectsByType<LDZone>(FindObjectsSortMode.None))
+            if (zone.gameObject.activeInHierarchy && zone.gameObject.scene == scene)
+                result.Zones.Add(new LDZoneData(zone.type, zone.Bounds, zone.name, zone.gameObject));
+        result.Findings.AddRange(LDPacing.EvaluateZones(result.Zones));
+
         // Scenes that don't use the tool (the Villa scenes) skip the costly physics and NavMesh queries.
         if (pieces.Count == 0) return result;
         AddSightLines(result);
         AddNavigation(result);
         AddCoverProtection(result);
         AddCoverNavigation(result);
+        AddCriticalPath(result);
         return result;
+    }
+
+    // Rules 16–17: walk from the start zone to the exit zone and read the zones in the order the path meets them.
+    private static void AddCriticalPath(LDScanResult result)
+    {
+        if (!result.HasZone(LDZoneType.Baslangic) || !result.HasZone(LDZoneType.Cikis)) return;
+        if (NavMesh.CalculateTriangulation().vertices.Length == 0) return;
+        LDZoneData start = result.Zones.First(z => z.Type == LDZoneType.Baslangic);
+        LDZoneData exit = result.Zones.First(z => z.Type == LDZoneType.Cikis);
+        var path = new NavMeshPath();
+        if (!NavMesh.SamplePosition(start.Bounds.center, out NavMeshHit from, LDRules.NavSampleRadius, NavMesh.AllAreas)
+            || !NavMesh.SamplePosition(exit.Bounds.center, out NavMeshHit to, LDRules.NavSampleRadius, NavMesh.AllAreas)
+            || !NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+        {
+            result.Findings.Add(new LDFinding(LDSeverity.Hata, 16, "Başlangıçtan çıkışa yürünemiyor: kritik yol kopuk (kapı, boşluk ya da bake eksik)", start.Bounds.center, start.Source));
+            return;
+        }
+        result.CriticalPath = path.corners;
+
+        var onPath = new List<(float along, LDZoneType type)>();
+        foreach (LDZoneData zone in result.Zones)
+        {
+            float reach = Mathf.Max(zone.Bounds.extents.x, zone.Bounds.extents.z) + 1f;
+            if (LDPacing.DistanceToPath(path.corners, zone.Bounds.center) <= reach)
+                onPath.Add((LDPacing.AlongPath(path.corners, zone.Bounds.center), zone.Type));
+            else
+                result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 17, $"{zone.Name} kritik yolun dışında: yan alan (keşif, ödül) olarak kalır", zone.Bounds.center, zone.Source));
+        }
+        result.ZoneOrder = onPath.OrderBy(z => z.along).Select(z => z.type).ToList();
+        result.Findings.AddRange(LDPacing.EvaluateOrder(result.ZoneOrder));
+        result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 16, $"Kritik yol {LDRules.M(LDRoutes.Length(path.corners))} m (yürüyerek ~{Mathf.CeilToInt(LDRoutes.Length(path.corners) / 4f)} sn)", start.Bounds.center, start.Source));
     }
 
     /// <summary>Renderers of the piece and its children (stopping at children with their own role), else colliders, else a point.</summary>

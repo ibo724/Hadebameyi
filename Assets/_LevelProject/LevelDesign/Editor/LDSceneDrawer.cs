@@ -103,6 +103,21 @@ public static class LDSceneDrawer
             }, fill, Color.clear);
         }
 
+        // Pacing zones and the critical path through them.
+        foreach (LDZoneData zone in scan.Zones)
+        {
+            Handles.color = LDZone.ColorOf(zone.Type);
+            Handles.DrawWireCube(zone.Bounds.center, zone.Bounds.size);
+            Handles.Label(new Vector3(zone.Bounds.center.x, zone.Bounds.max.y + 0.3f, zone.Bounds.center.z), "Bölge: " + LDPacing.ZoneLabel(zone.Type));
+        }
+        if (scan.CriticalPath.Length > 1)
+        {
+            Handles.color = new Color(0.35f, 0.65f, 1f);
+            var lifted = new Vector3[scan.CriticalPath.Length];
+            for (int i = 0; i < lifted.Length; i++) lifted[i] = scan.CriticalPath[i] + Vector3.up * 0.25f;
+            Handles.DrawAAPolyLine(6f, lifted);
+        }
+
         // Enemy routes, with an arrow where each one finally reaches the player.
         Handles.color = Route;
         foreach (LDRoute route in scan.Routes)

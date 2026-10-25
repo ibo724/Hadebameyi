@@ -9,6 +9,8 @@ public sealed class LDTableRow
     public LDRoleType Role;
     public Vector3 Position;
     public Vector3 Scale;
+    /// <summary>Set for pacing zones: the row is an LDZone of this type and size, not a role-tagged piece.</summary>
+    public LDZoneType? Zone;
 }
 
 public sealed class LDStepResult
