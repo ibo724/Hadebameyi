@@ -15,7 +15,7 @@ public static class LDSceneScanner
         foreach (LDRole marker in Object.FindObjectsByType<LDRole>(FindObjectsSortMode.None))
         {
             if (!marker.gameObject.activeInHierarchy || marker.gameObject.scene != scene) continue;
-            pieces.Add(new LDPiece(marker.name, marker.role, MeasureBounds(marker), marker.gameObject));
+            pieces.Add(new LDPiece(marker.name, marker.role, MeasureBounds(marker), marker.gameObject, StairRunOf(marker)));
         }
         pieces.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
 
@@ -145,6 +145,15 @@ public static class LDSceneScanner
         result.ZoneOrder = onPath.OrderBy(z => z.along).Select(z => z.type).ToList();
         result.Findings.AddRange(LDPacing.EvaluateOrder(result.ZoneOrder));
         result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 16, $"Kritik yol {LDRules.M(LDRoutes.Length(path.corners))} m (yürüyerek ~{Mathf.CeilToInt(LDRoutes.Length(path.corners) / 4f)} sn)", start.Bounds.center, start.Source));
+    }
+
+    // Kit stairs rise along their local +Z, so their run is the mesh depth times the Z scale. Other pieces: unknown.
+    private static float StairRunOf(LDRole marker)
+    {
+        if (marker.role != LDRoleType.Merdiven) return 0f;
+        MeshFilter filter = marker.GetComponent<MeshFilter>();
+        if (filter == null || filter.sharedMesh == null) return 0f;
+        return filter.sharedMesh.bounds.size.z * Mathf.Abs(marker.transform.lossyScale.z);
     }
 
     /// <summary>Renderers of the piece and its children (stopping at children with their own role), else colliders, else a point.</summary>

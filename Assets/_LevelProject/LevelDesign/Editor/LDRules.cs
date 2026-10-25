@@ -136,7 +136,7 @@ public static class LDRules
                 }
                 case LDRoleType.Merdiven:
                 {
-                    float slope = StairSlope(b);
+                    float slope = p.StairRun > 0f ? Mathf.Atan2(b.size.y, p.StairRun) * Mathf.Rad2Deg : StairSlope(b);
                     if (slope > StairMaxSlope + Epsilon)
                         findings.Add(new LDFinding(LDSeverity.Hata, 18, $"{p.Name} {Mathf.RoundToInt(slope)}° dik: NavMesh {Mathf.RoundToInt(StairMaxSlope)}°'den dik yüzeyde yürüyemez; merdiveni uzat", b.center, p.Source));
                     else if (slope > StairComfortSlope + Epsilon)

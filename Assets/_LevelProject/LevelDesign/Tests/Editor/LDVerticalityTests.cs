@@ -59,6 +59,13 @@ public sealed class LDVerticalitySceneTests
         CollectionAssert.IsEmpty(scan.Findings.Where(f => f.Severity == LDSeverity.Hata || f.Rule == 4).Select(f => f.Message));
     }
 
+    [Test] public void GenisMerdivenGercekEgimleOlculur() // 4 m geniş, 2 m derin, 2 m yüksek = 45°
+    {
+        GameObject stair = scene.Track(LDKit.Stairs("Genis", new Vector3(2, 2, 3.5f)));
+        stair.transform.localScale = new Vector3(2f, 1f, 2f / 3.5f);
+        Assert.AreEqual(1, LDSceneScanner.Scan().Findings.Count(f => f.Rule == 18 && f.Severity == LDSeverity.Uyari));
+    }
+
     [Test] public void YuksekteKurulanLevelinZeminiPlatformSayilmaz() // altında başka zemin yoksa platform değildir
     {
         LDTableRow[] lifted = Ders01Arena.Table.Select(r => new LDTableRow { Name = r.Name, Role = r.Role, Position = r.Position + Vector3.up * 10f, Scale = r.Scale }).ToArray();
