@@ -72,6 +72,15 @@ public sealed class LDExampleTests
         Assert.AreEqual(1, scan.Findings.Count(f => f.Rule == 9 && f.Message.Contains("Dusman_Kapi")));
     }
 
+    [Test] public void Ornek_MerdivenSatiriGercekBasamakKurar() // bir kutu kurulursa platforma çıkılamıyordu
+    {
+        var row = new LDTableRow { Name = "M", Role = LDRoleType.Merdiven, Position = new Vector3(0, 1, 0), Scale = new Vector3(2, 2, 3.5f) };
+        GameObject arena = scene.Track(LDExampleBuilder.BuildPieces(new[] { row }));
+        Mesh mesh = arena.GetComponentInChildren<MeshFilter>().sharedMesh;
+        Assert.Greater(mesh.normals.Count(n => n.y > 0.5f), 10);
+        Assert.AreEqual(LDRoleType.Merdiven, arena.GetComponentInChildren<LDRole>().role);
+    }
+
     [Test] public void Ornek_OyuncuGirisiBakeHaric()
     {
         GameObject arena = scene.Track(LDExampleBuilder.BuildPieces(Ders01Arena.Table));

@@ -61,6 +61,7 @@ public static class LDExampleBuilder
                 zone.size = row.Scale;
             }
             else if (row.Role == LDRoleType.OyuncuGirisi) go = LDKit.PlayerCapsule(row.Position);
+            else if (row.Role == LDRoleType.Merdiven) go = LDKit.Stairs(row.Name, row.Scale);
             else if (row.Scale == Vector3.zero)
             {
                 go = new GameObject(row.Name);

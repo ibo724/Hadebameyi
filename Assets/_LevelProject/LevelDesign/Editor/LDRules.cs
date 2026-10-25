@@ -56,6 +56,14 @@ public static class LDRules
 
     public static float HeightAboveFloor(IReadOnlyList<LDPiece> pieces, Bounds b) => b.max.y - FloorTopUnder(pieces, b);
 
+    public const float StairComfortSlope = 35f;
+    public const float StairMaxSlope = 45f;
+    /// <summary>A floor piece whose top is at least this much above the floor under it is a platform (rule 19).</summary>
+    public const float PlatformMinHeight = 0.5f;
+
+    /// <summary>Stair angle in degrees: rise over the longer horizontal side (the run).</summary>
+    public static float StairSlope(Bounds b) => Mathf.Atan2(b.size.y, Mathf.Max(b.size.x, b.size.z)) * Mathf.Rad2Deg;
+
     public static bool IsObstacle(LDRoleType r) => r == LDRoleType.Duvar || IsCover(r);
     public static bool IsCover(LDRoleType r) => r == LDRoleType.AlcakSiper || r == LDRoleType.YuksekSiper || r == LDRoleType.Blok;
 
@@ -115,6 +123,15 @@ public static class LDRules
                     float clearance = b.min.y - FloorTopUnder(pieces, b);
                     if (clearance < DoorHeightMin - Epsilon)
                         findings.Add(new LDFinding(LDSeverity.Hata, 3, $"Kapı {M(clearance)} m yüksekliğinde: lentonun altı en az {M(DoorHeightMin)} m olmalı ({p.Name})", b.center, p.Source));
+                    break;
+                }
+                case LDRoleType.Merdiven:
+                {
+                    float slope = StairSlope(b);
+                    if (slope > StairMaxSlope + Epsilon)
+                        findings.Add(new LDFinding(LDSeverity.Hata, 18, $"{p.Name} {Mathf.RoundToInt(slope)}° dik: NavMesh {Mathf.RoundToInt(StairMaxSlope)}°'den dik yüzeyde yürüyemez; merdiveni uzat", b.center, p.Source));
+                    else if (slope > StairComfortSlope + Epsilon)
+                        findings.Add(new LDFinding(LDSeverity.Uyari, 18, $"{p.Name} {Mathf.RoundToInt(slope)}° dik: rahat çıkış için en fazla {Mathf.RoundToInt(StairComfortSlope)}° önerilir", b.center, p.Source));
                     break;
                 }
                 case LDRoleType.OyuncuGirisi: players++; break;

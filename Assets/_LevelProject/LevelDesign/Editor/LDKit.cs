@@ -36,7 +36,8 @@ public static class LDKit
         new LDKitPart { Id = "kolon", Label = "Kolon", Description = "1 × 1 m, tavana kadar. Küçük döngüler ve yan siper için.", Shape = LDKitShape.Kutu, Size = new Vector3(1, 4, 1), Role = LDRoleType.Blok },
         new LDKitPart { Id = "orta-blok", Label = "Orta blok", Description = "5 × 6 m: etrafında döngü kurulan arena kalbi.", Shape = LDKitShape.Kutu, Size = new Vector3(5, 4, 6), Role = LDRoleType.Blok },
         new LDKitPart { Id = "platform", Label = "Platform 1 m", Description = "4 × 4 m, 1 m yüksek. Yükseklik avantajı için.", Shape = LDKitShape.Kutu, Size = new Vector3(4, 1, 4), Role = LDRoleType.Zemin },
-        new LDKitPart { Id = "merdiven", Label = "Merdiven 2 m", Description = "2 m genişlik, 2 m çıkış, 3,5 m derinlik (~30°).", Shape = LDKitShape.Merdiven, Size = new Vector3(2, 2, 3.5f), Role = LDRoleType.Merdiven },
+        new LDKitPart { Id = "platform-2m", Label = "Platform 2 m", Description = "3,5 × 4 m balkon; 2 m merdivenle çıkılır (Ders 5).", Shape = LDKitShape.Kutu, Size = new Vector3(3.5f, 2, 4), Role = LDRoleType.Zemin },
+        new LDKitPart { Id = "merdiven",Label = "Merdiven 2 m", Description = "2 m genişlik, 2 m çıkış, 3,5 m derinlik (~30°).", Shape = LDKitShape.Merdiven, Size = new Vector3(2, 2, 3.5f), Role = LDRoleType.Merdiven },
         new LDKitPart { Id = "oyuncu-girisi", Label = "Oyuncu girişi", Description = "ScaleRef kapsülü. Play'de oyuncu burada başlar; sahnede tek olur.", Shape = LDKitShape.OyuncuGirisi, Size = new Vector3(1, 2, 1), Role = LDRoleType.OyuncuGirisi, Material = LDMaterials.Kirmizi },
         new LDKitPart { Id = "dusman-girisi", Label = "Düşman girişi", Description = "Düşmanın geleceği boş işaret.", Shape = LDKitShape.DusmanGirisi, Size = Vector3.zero, Role = LDRoleType.DusmanGirisi },
         new LDKitPart { Id = "bolge-baslangic", Label = "Bölge: Başlangıç", Description = "Kritik yolun başladığı yer (Ders 4).", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 2), Zone = LDZoneType.Baslangic },
@@ -118,11 +119,14 @@ public static class LDKit
         return Finish(pb, name, role, material);
     }
 
-    private static GameObject Stair(LDKitPart part)
+    private static GameObject Stair(LDKitPart part) => Stairs(part.Id, part.Size, part.Material);
+
+    /// <summary>ProBuilder stairs with 0.2 m steps, rising towards +Z.</summary>
+    public static GameObject Stairs(string name, Vector3 size, string material = LDMaterials.Gri)
     {
-        int steps = Mathf.Max(1, Mathf.RoundToInt(part.Size.y / 0.2f));
-        ProBuilderMesh pb = ShapeGenerator.GenerateStair(PivotLocation.Center, part.Size, steps, true);
-        return Finish(pb, part.Id, part.Role, part.Material);
+        int steps = Mathf.Max(1, Mathf.RoundToInt(size.y / 0.2f));
+        ProBuilderMesh pb = ShapeGenerator.GenerateStair(PivotLocation.Center, size, steps, true);
+        return Finish(pb, name, LDRoleType.Merdiven, material);
     }
 
     private static GameObject Finish(ProBuilderMesh pb, string name, LDRoleType role, string material)

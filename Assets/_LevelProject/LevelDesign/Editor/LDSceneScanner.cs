@@ -48,7 +48,30 @@ public static class LDSceneScanner
         AddCoverProtection(result);
         AddCoverNavigation(result);
         AddCriticalPath(result);
+        AddPlatforms(result);
         return result;
+    }
+
+    // Rule 19: high ground only counts if someone can get up there.
+    private static void AddPlatforms(LDScanResult result)
+    {
+        LDPiece player = result.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();
+        if (player.Source == null || NavMesh.CalculateTriangulation().vertices.Length == 0) return;
+        if (!NavMesh.SamplePosition(player.Bounds.center, out NavMeshHit start, LDRules.NavSampleRadius, NavMesh.AllAreas)) return;
+        foreach (LDPiece floor in result.OfRole(LDRoleType.Zemin))
+        {
+            float height = LDRules.HeightAboveFloor(result.Pieces, floor.Bounds);
+            if (height < LDRules.PlatformMinHeight) continue;
+            Vector3 top = new Vector3(floor.Bounds.center.x, floor.Bounds.max.y, floor.Bounds.center.z);
+            var path = new NavMeshPath();
+            bool reachable = NavMesh.SamplePosition(top, out NavMeshHit onTop, 1f, NavMesh.AllAreas)
+                && Mathf.Abs(onTop.position.y - floor.Bounds.max.y) < 0.5f
+                && NavMesh.CalculatePath(start.position, onTop.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+            if (reachable)
+                result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 19, $"{floor.Name} {LDRules.M(height)} m yüksek ve çıkılabiliyor (yol {LDRules.M(LDRoutes.Length(path.corners))} m)", top, floor.Source));
+            else
+                result.Findings.Add(new LDFinding(LDSeverity.Uyari, 19, $"{floor.Name} ({LDRules.M(height)} m) üstüne çıkılamıyor: merdiven ya da rampa ekle, sonra yeniden bake et", top, floor.Source));
+        }
     }
 
     // Rules 16–17: walk from the start zone to the exit zone and read the zones in the order the path meets them.

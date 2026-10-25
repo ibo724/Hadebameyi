@@ -8,7 +8,8 @@ public static class LDLessons
         Ders01Arena.Create(LDLessonSceneSetup.CreateOrOpen),
         Ders02SiperNoktalari.Create(LDLessonSceneSetup.CreateOrOpen, () => LDNavTools.BakeActiveScene(), GenerateCoverPoints),
         Ders03Rotalar.Create(LDLessonSceneSetup.CreateOrOpen, () => LDNavTools.BakeActiveScene()),
-        Ders04Tempo.Create(() => LDNavTools.BakeActiveScene())
+        Ders04Tempo.Create(() => LDNavTools.BakeActiveScene()),
+        Ders05Dikeylik.Create(() => LDNavTools.BakeActiveScene())
     };
 
     private static void GenerateCoverPoints()
