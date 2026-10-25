@@ -8,6 +8,9 @@ using UnityEngine.SceneManagement;
 /// <summary>Collects role-tagged pieces from the active scene and adds the rules that need physics and the NavMesh.</summary>
 public static class LDSceneScanner
 {
+    // Whether a NavMesh is loaded, read once per scan: CalculateTriangulation copies the whole mesh.
+    private static bool baked;
+
     public static LDScanResult Scan()
     {
         Scene scene = SceneManager.GetActiveScene();
@@ -47,6 +50,7 @@ public static class LDSceneScanner
 
         // Scenes that don't use the tool (the Villa scenes) skip the costly physics and NavMesh queries.
         if (pieces.Count == 0) return result;
+        baked = NavMesh.CalculateTriangulation().vertices.Length > 0;
         AddSightLines(result);
         AddNavigation(result);
         AddCoverProtection(result);
@@ -96,7 +100,7 @@ public static class LDSceneScanner
     private static void AddPlatforms(LDScanResult result)
     {
         LDPiece player = result.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();
-        if (player.Source == null || NavMesh.CalculateTriangulation().vertices.Length == 0) return;
+        if (player.Source == null || !baked) return;
         if (!NavMesh.SamplePosition(player.Bounds.center, out NavMeshHit start, LDRules.NavSampleRadius, NavMesh.AllAreas)) return;
         foreach (LDPiece floor in result.OfRole(LDRoleType.Zemin))
         {
@@ -120,7 +124,7 @@ public static class LDSceneScanner
     private static void AddCriticalPath(LDScanResult result)
     {
         if (!result.HasZone(LDZoneType.Baslangic) || !result.HasZone(LDZoneType.Cikis)) return;
-        if (NavMesh.CalculateTriangulation().vertices.Length == 0) return;
+        if (!baked) return;
         LDZoneData start = result.Zones.First(z => z.Type == LDZoneType.Baslangic);
         LDZoneData exit = result.Zones.First(z => z.Type == LDZoneType.Cikis);
         var path = new NavMeshPath();
@@ -232,7 +236,7 @@ public static class LDSceneScanner
     // Rule 13: cover points must stand on the NavMesh, or the AI can never reach them.
     private static void AddCoverNavigation(LDScanResult result)
     {
-        if (result.CoverPoints.Count == 0 || NavMesh.CalculateTriangulation().vertices.Length == 0) return;
+        if (result.CoverPoints.Count == 0 || !baked) return;
         var off = result.CoverPoints.Where(p => !NavMesh.SamplePosition(p.Position, out _, 0.3f, NavMesh.AllAreas)).ToList();
         if (off.Count > 0)
             result.Findings.Add(new LDFinding(LDSeverity.Hata, 13, $"{off.Count} siper noktası NavMesh dışında (ilk: {off[0].Source?.name}): yapay zekâ oraya gidemez; bake'ten sonra noktaları yeniden üret", off[0].Position, off[0].Source));
@@ -241,7 +245,7 @@ public static class LDSceneScanner
     // Rule 10: the NavMesh exists and every enemy entrance can walk to the player entrance.
     private static void AddNavigation(LDScanResult result)
     {
-        if (NavMesh.CalculateTriangulation().vertices.Length == 0)
+        if (!baked)
         {
             result.Findings.Add(new LDFinding(LDSeverity.Hata, 10, "NavMesh bake edilmemiş: NavMesh Surface ekleyip Bake'e bas", Vector3.zero));
             return;
