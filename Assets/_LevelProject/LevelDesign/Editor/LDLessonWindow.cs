@@ -293,7 +293,8 @@ public sealed class LDLessonWindow : EditorWindow
         EditorGUILayout.LabelField("Bulgular", $"{scan.Findings.Count(f => f.Severity == LDSeverity.Hata)} hata, {scan.Findings.Count(f => f.Severity == LDSeverity.Uyari)} uyarı, {scan.Findings.Count(f => f.Severity == LDSeverity.Bilgi)} bilgi");
         if (GUILayout.Button(new GUIContent("Level karnesini kaydet", "Bu taramanın özetini Documents/Karneler altına Markdown olarak yazar; ilerlemeni karşılaştırmak için.")))
         {
-            string path = LDReport.Save(scan);
+            LDScanService.ScanNow();
+            string path = LDReport.Save(LDScanService.Last);
             EditorUtility.RevealInFinder(path);
             GUIUtility.ExitGUI();
         }

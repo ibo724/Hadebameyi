@@ -23,6 +23,7 @@ public static class LDScanService
         // Saving an untitled scene gives it a path but raises none of the change events above.
         EditorSceneManager.sceneSaved += _ => RequestScan();
         EditorSceneManager.sceneOpened += (_, __) => { LDExposure.Last.Clear(); RequestScan(); };
+        EditorSceneManager.newSceneCreated += (_, __, ___) => { LDExposure.Last.Clear(); RequestScan(); };
         EditorApplication.playModeStateChanged += _ => RequestScan();
         EditorApplication.update += Update;
         RequestScan();

@@ -38,7 +38,7 @@ public sealed class LDReportTests
     }
 
     [Test] public void Karne_DosyaAdiSahnedenGelir()
-        => Assert.AreEqual("Karne_LD_Ders01_Arena_2026-10-25_2345.md", LDReport.FileName(Ders1(), When));
+        => Assert.AreEqual("Karne_LD_Ders01_Arena_2026-10-25_234500.md", LDReport.FileName(Ders1(), When)); // saniyeli: aynı dakikadaki kayıtlar çakışmasın
 
     [Test] public void Karne_KaydedilmemisSahne()
         => StringAssert.StartsWith("Karne_Adsiz_", LDReport.FileName(LDScanResult.FromPieces("", new List<LDPiece>(), new List<LDPiece>()), When));

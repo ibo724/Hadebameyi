@@ -12,7 +12,7 @@ public static class LDReport
 
     public static string SceneName(LDScanResult scan) => string.IsNullOrEmpty(scan.ScenePath) ? "Adsiz" : Path.GetFileNameWithoutExtension(scan.ScenePath);
 
-    public static string FileName(LDScanResult scan, DateTime when) => $"Karne_{SceneName(scan)}_{when:yyyy-MM-dd_HHmm}.md";
+    public static string FileName(LDScanResult scan, DateTime when) => $"Karne_{SceneName(scan)}_{when.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture)}.md";
 
     public static string Build(LDScanResult scan, DateTime when)
     {
