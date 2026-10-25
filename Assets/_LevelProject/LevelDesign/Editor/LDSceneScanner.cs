@@ -100,6 +100,8 @@ public static class LDSceneScanner
         if (!NavMesh.SamplePosition(player.Bounds.center, out NavMeshHit start, LDRules.NavSampleRadius, NavMesh.AllAreas)) return;
         foreach (LDPiece floor in result.OfRole(LDRoleType.Zemin))
         {
+            // Only a floor standing on another floor is a platform; the level's ground may sit at any height.
+            if (!LDRules.HasFloorUnder(result.Pieces, floor.Bounds)) continue;
             float height = LDRules.HeightAboveFloor(result.Pieces, floor.Bounds);
             if (height < LDRules.PlatformMinHeight) continue;
             Vector3 top = new Vector3(floor.Bounds.center.x, floor.Bounds.max.y, floor.Bounds.center.z);

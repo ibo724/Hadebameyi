@@ -59,5 +59,12 @@ public sealed class LDVerticalitySceneTests
         CollectionAssert.IsEmpty(scan.Findings.Where(f => f.Severity == LDSeverity.Hata || f.Rule == 4).Select(f => f.Message));
     }
 
+    [Test] public void YuksekteKurulanLevelinZeminiPlatformSayilmaz() // altında başka zemin yoksa platform değildir
+    {
+        LDTableRow[] lifted = Ders01Arena.Table.Select(r => new LDTableRow { Name = r.Name, Role = r.Role, Position = r.Position + Vector3.up * 10f, Scale = r.Scale }).ToArray();
+        LDScanResult scan = Build(lifted);
+        CollectionAssert.IsEmpty(scan.Findings.Where(f => f.Rule == 19).Select(f => f.Message));
+    }
+
     [Test] public void DersKaydi_Ders05BesinciSirada() => Assert.AreEqual(Ders05Dikeylik.Id, LDLessons.All[4].Id);
 }

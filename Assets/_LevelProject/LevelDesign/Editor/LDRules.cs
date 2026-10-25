@@ -30,8 +30,17 @@ public static class LDRules
     /// <summary>Top of the highest floor under this box that the box still rises above; 0 when there is none.</summary>
     public static float FloorTopUnder(IReadOnlyList<LDPiece> pieces, Bounds b)
     {
+        TryFloorTopUnder(pieces, b, out float top);
+        return top;
+    }
+
+    /// <summary>True when some floor piece lies under the box (so a raised floor is a platform, not the level's ground).</summary>
+    public static bool HasFloorUnder(IReadOnlyList<LDPiece> pieces, Bounds b) => TryFloorTopUnder(pieces, b, out _);
+
+    private static bool TryFloorTopUnder(IReadOnlyList<LDPiece> pieces, Bounds b, out float top)
+    {
         bool found = false;
-        float top = 0f;
+        top = 0f;
         foreach (LDPiece piece in pieces)
         {
             if (piece.Role != LDRoleType.Zemin || !IsUnder(piece.Bounds, b)) continue;
@@ -41,7 +50,7 @@ public static class LDRules
             if (!found || floorTop > top) top = floorTop;
             found = true;
         }
-        return top;
+        return found;
     }
 
     // The floor holds the piece's centre, or really overlaps it from above (merely touching edges does not count).
