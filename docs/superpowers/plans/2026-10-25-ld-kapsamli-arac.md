@@ -39,7 +39,7 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 ## İlerleme
 
 - [x] A Parça kiti (63 test)
-- [ ] B Hayalet rehber ve örnek sahne
+- [x] B Hayalet rehber ve örnek sahne (72 test; gerçek NavMesh ile Ders 1 doğrulandı)
 - [ ] C Sözlük ve bilgi testleri
 - [ ] D Ders 2: AI siper noktaları
 - [ ] E Ders 3: rotalar ve flank
