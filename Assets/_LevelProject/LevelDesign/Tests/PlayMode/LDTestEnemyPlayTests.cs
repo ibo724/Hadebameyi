@@ -82,6 +82,17 @@ public sealed class LDTestEnemyPlayTests
         Assert.Less(Vector2.Distance(new Vector2(feet.x, feet.z), new Vector2(north.transform.position.x, north.transform.position.z)), 0.6f);
     }
 
+    // Standing 2 m tall behind 1 m cover looked exposed although the logic counts it as hidden; it must crouch.
+    [UnityTest] public IEnumerator AlcakSiperde_Egilir()
+    {
+        LowCover(new Vector3(0, 0, 5));
+        Bake();
+        LDTestEnemy enemy = Enemy(new Vector3(0, 0, 18), false, 1);
+        yield return Until(() => enemy.State == LDTestEnemy.Durum.Siperde, 10f);
+        Assert.AreEqual(LDTestEnemy.Durum.Siperde, enemy.State);
+        Assert.LessOrEqual(enemy.GetComponentInChildren<MeshRenderer>().bounds.max.y, 1.0f);
+    }
+
     [UnityTest] public IEnumerator Kusatici_FarkliAcidanSipereGecer()
     {
         LowCover(new Vector3(0, 0, 5));

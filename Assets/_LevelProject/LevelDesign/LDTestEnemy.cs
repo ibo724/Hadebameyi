@@ -29,27 +29,33 @@ public sealed class LDTestEnemy : MonoBehaviour
 
     private NavMeshAgent agent;
     private LineRenderer shot;
-    private float stateTime, nextPeek, barkUntil, shotUntil, retryAt;
+    private float stateTime, nextPeek, barkUntil, shotUntil, retryAt, standUntil;
+    private Transform body;
 
-    /// <summary>Creates a red capsule enemy on the NavMesh near the position.</summary>
+    /// <summary>Creates a red capsule enemy on the NavMesh near the position. The agent sits on the root at the feet;
+    /// the capsule body is a child so it can crouch.</summary>
     public static LDTestEnemy Spawn(Vector3 position, bool flanker, Material material, int index)
     {
         if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas)) position = hit.position;
+        var root = new GameObject($"TestDusmani_{index}{(flanker ? "_Kusatici" : "")}");
+        root.transform.position = position;
         GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        body.name = $"TestDusmani_{index}{(flanker ? "_Kusatici" : "")}";
-        body.transform.position = position + Vector3.up;
+        body.name = "Govde";
+        body.transform.SetParent(root.transform, false);
+        body.transform.localPosition = Vector3.up;
         if (material != null) body.GetComponent<Renderer>().sharedMaterial = material;
-        var navAgent = body.AddComponent<NavMeshAgent>();
+        var navAgent = root.AddComponent<NavMeshAgent>();
         navAgent.radius = 0.4f;
         navAgent.height = 2f;
         navAgent.speed = 3.5f;
         navAgent.angularSpeed = 360f;
         navAgent.acceleration = 12f;
-        navAgent.baseOffset = 1f;
-        var enemy = body.AddComponent<LDTestEnemy>();
+        var enemy = root.AddComponent<LDTestEnemy>();
         enemy.flanker = flanker;
         return enemy;
     }
+
+    public const float CrouchScale = 0.45f, StandUpSeconds = 0.4f;
 
     private void OnEnable() => All.Add(this);
 
@@ -65,7 +71,10 @@ public sealed class LDTestEnemy : MonoBehaviour
         shot = gameObject.AddComponent<LineRenderer>();
         shot.positionCount = 2;
         shot.startWidth = shot.endWidth = 0.04f;
-        shot.sharedMaterial = GetComponent<Renderer>() != null ? GetComponent<Renderer>().sharedMaterial : null;
+        // MeshRenderer, not Renderer: the LineRenderer added above sits on the root.
+        MeshRenderer bodyRenderer = GetComponentInChildren<MeshRenderer>();
+        body = bodyRenderer != null ? bodyRenderer.transform : null;
+        shot.sharedMaterial = bodyRenderer != null ? bodyRenderer.sharedMaterial : null;
         shot.enabled = false;
         ChooseAndGo();
     }
@@ -106,6 +115,8 @@ public sealed class LDTestEnemy : MonoBehaviour
                 }
                 break;
         }
+        // After the state switch, so the body matches the state in the same frame.
+        UpdatePosture();
     }
 
     private void ChooseAndGo(bool relocating = false)
@@ -154,12 +165,13 @@ public sealed class LDTestEnemy : MonoBehaviour
 
     private void Peek()
     {
-        Vector3 eye = transform.position + Vector3.up * (StandHead - agent.baseOffset);
+        Vector3 eye = transform.position + Vector3.up * StandHead;
         if (Blocked(eye, player.position)) return;
         shot.SetPosition(0, eye);
         shot.SetPosition(1, player.position);
         shot.enabled = true;
         shotUntil = Time.time + 0.12f;
+        standUntil = Time.time + StandUpSeconds;
         Say("Ateş!");
     }
 
@@ -181,6 +193,16 @@ public sealed class LDTestEnemy : MonoBehaviour
         Vector3 d = player.position - transform.position;
         d.y = 0f;
         if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 6f);
+    }
+
+    // Crouch behind low cover so what you see matches what the logic assumes; stand briefly to fire.
+    private void UpdatePosture()
+    {
+        if (body == null) return;
+        bool crouch = State == Durum.Siperde && CurrentCover != null && CurrentCover.height == LDCoverHeight.Alcak && Time.time > standUntil;
+        float scale = crouch ? CrouchScale : 1f;
+        body.localScale = new Vector3(1f, scale, 1f);
+        body.localPosition = Vector3.up * scale;
     }
 
     private void SetState(Durum state)
@@ -211,7 +233,7 @@ public sealed class LDTestEnemy : MonoBehaviour
     {
         Camera cam = Camera.main;
         if (cam == null) return;
-        Vector3 screen = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.6f);
+        Vector3 screen = cam.WorldToScreenPoint(transform.position + Vector3.up * 2.3f);
         if (screen.z <= 0f) return;
         string text = Label(State) + (Time.time < barkUntil ? $"\n\"{Bark}\"" : "");
         var rect = new Rect(screen.x - 90f, Screen.height - screen.y - 40f, 180f, 40f);
