@@ -1,45 +1,22 @@
-using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public sealed class LDSceneScannerTests
 {
-    private readonly List<GameObject> created = new List<GameObject>();
+    private readonly LDTestScene scene = new LDTestScene();
+
+    [SetUp] public void SetUp() => scene.Open();
+    [TearDown] public void TearDown() => scene.Close();
 
     private GameObject Piece(string name, LDRoleType role, Vector3 position, Vector3 size, bool collider)
     {
-        var go = collider ? GameObject.CreatePrimitive(PrimitiveType.Cube) : new GameObject();
+        var go = scene.Track(collider ? GameObject.CreatePrimitive(PrimitiveType.Cube) : new GameObject());
         go.name = name;
         go.transform.position = position;
         go.transform.localScale = size;
         go.AddComponent<LDRole>().role = role;
-        created.Add(go);
         return go;
-    }
-
-    private Scene previous, scratch;
-
-    // The scanner reads the active scene, so tests run in an empty extra scene and leave a saved user scene alone.
-    // Unity can't add a scene next to an unsaved untitled one (as in batch runs); that scene is used as is.
-    [SetUp] public void SetUp()
-    {
-        previous = SceneManager.GetActiveScene();
-        if (string.IsNullOrEmpty(previous.path)) return;
-        scratch = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-        SceneManager.SetActiveScene(scratch);
-    }
-
-    [TearDown] public void TearDown()
-    {
-        foreach (GameObject go in created)
-            if (go != null) Object.DestroyImmediate(go);
-        created.Clear();
-        if (!scratch.IsValid()) return;
-        SceneManager.SetActiveScene(previous);
-        EditorSceneManager.CloseScene(scratch, true);
     }
 
     private void Entrances()

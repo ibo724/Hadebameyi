@@ -1,21 +1,28 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Teaches a lesson step by step and shows what the scene scan found.</summary>
+/// <summary>Teaches lessons step by step, builds greybox pieces and shows what the scene scan found.</summary>
 public sealed class LDLessonWindow : EditorWindow
 {
-    private static readonly string[] Tabs = { "Ders", "Denetim" };
-    private int tab;
+    private enum Tab { Ders, Denetim, Kit }
+    private static readonly string[] TabNames = { "Ders", "Denetim", "Kit" };
+    private static GUIStyle stepStyle, currentStepStyle, richWrap;
+
+    private Tab tab;
     private Vector2 scroll;
 
     [MenuItem("Tools/Level Design/Ders Penceresi")]
-    private static void OpenLesson() => Open(0);
+    private static void OpenLesson() => Open(Tab.Ders);
 
     [MenuItem("Tools/Level Design/Sahneyi Denetle")]
-    private static void OpenAudit() => Open(1);
+    private static void OpenAudit() => Open(Tab.Denetim);
 
-    private static void Open(int tab)
+    [MenuItem("Tools/Level Design/Parça Kiti")]
+    private static void OpenKit() => Open(Tab.Kit);
+
+    private static void Open(Tab tab)
     {
         var window = GetWindow<LDLessonWindow>();
         window.titleContent = new GUIContent("Level Design");
@@ -35,20 +42,25 @@ public sealed class LDLessonWindow : EditorWindow
 
     private void OnGUI()
     {
+        InitStyles();
         LDScanResult scan = LDScanService.Last;
-        int newTab = GUILayout.Toolbar(tab, Tabs);
+        var newTab = (Tab)GUILayout.Toolbar((int)tab, TabNames);
         if (newTab != tab)
         {
             // The rest of this event was laid out for the old tab; stop here and redraw.
             tab = newTab;
             GUIUtility.ExitGUI();
         }
-        if (scan.Pieces.Count == 0)
-            EditorGUILayout.HelpBox("Sahnede rolü olan parça yok. Önce parçalara rol ver (aşağıdaki 'Rol ata' bölümü).", MessageType.Info);
+        if (scan.Pieces.Count == 0 && tab != Tab.Kit)
+            EditorGUILayout.HelpBox("Sahnede rolü olan parça yok. Kit sekmesinden hazır parça ekle ya da kendi parçalarına aşağıdan rol ver.", MessageType.Info);
 
         scroll = EditorGUILayout.BeginScrollView(scroll);
-        if (tab == 0) DrawLesson(scan);
-        else DrawFindings(scan.Findings.OrderBy(f => f.Severity).ToList());
+        switch (tab)
+        {
+            case Tab.Ders: DrawLesson(scan); break;
+            case Tab.Denetim: DrawFindings(scan.Findings.OrderBy(f => f.Severity).ToList()); break;
+            case Tab.Kit: DrawKit(); break;
+        }
         EditorGUILayout.EndScrollView();
 
         DrawRoleButtons();
@@ -57,13 +69,25 @@ public sealed class LDLessonWindow : EditorWindow
         EditorGUILayout.LabelField("Not: eğik açıyla döndürülmüş parçalar yaklaşık ölçülür.", EditorStyles.miniLabel);
     }
 
+    private static void InitStyles()
+    {
+        if (stepStyle != null) return;
+        stepStyle = new GUIStyle(EditorStyles.label);
+        currentStepStyle = new GUIStyle(EditorStyles.label) { fontStyle = FontStyle.Bold };
+        richWrap = new GUIStyle(EditorStyles.wordWrappedLabel) { richText = true };
+    }
+
     private void DrawLesson(LDScanResult scan)
     {
         var lessons = LDLessons.All;
         int lessonIndex = Mathf.Max(0, lessons.ToList().FindIndex(l => l.Id == LDProgress.LessonId));
         int chosen = EditorGUILayout.Popup("Ders", lessonIndex, lessons.Select(l => l.Title).ToArray());
         LDLesson lesson = lessons[chosen];
-        if (LDProgress.LessonId != lesson.Id) LDProgress.LessonId = lesson.Id;
+        if (LDProgress.LessonId != lesson.Id)
+        {
+            LDProgress.LessonId = lesson.Id;
+            GUIUtility.ExitGUI();
+        }
 
         int current = Mathf.Clamp(LDProgress.GetStep(lesson.Id), 0, lesson.Steps.Length - 1);
         EditorGUILayout.Space();
@@ -71,10 +95,11 @@ public sealed class LDLessonWindow : EditorWindow
         {
             int stepIndex = i;
             LDStep step = lesson.Steps[i];
-            bool autoOk = step.Check == null || step.Check(scan).Passed;
-            string mark = step.IsPassed(scan, m => LDProgress.GetManual(lesson.Id, stepIndex, m)) ? "✓" : autoOk ? "•" : "✗";
-            var style = new GUIStyle(EditorStyles.label) { fontStyle = i == current ? FontStyle.Bold : FontStyle.Normal };
-            if (GUILayout.Button($"{mark}  {step.Title}", style))
+            LDStepResult result = step.Check?.Invoke(scan);
+            bool autoOk = result == null || result.Passed;
+            bool passed = autoOk && Enumerable.Range(0, step.ManualChecks.Length).All(m => LDProgress.GetManual(lesson.Id, stepIndex, m));
+            string mark = passed ? "✓" : autoOk ? "•" : "✗";
+            if (GUILayout.Button($"{mark}  {step.Title}", i == current ? currentStepStyle : stepStyle))
             {
                 LDProgress.SetStep(lesson.Id, i);
                 GUIUtility.ExitGUI();
@@ -107,7 +132,7 @@ public sealed class LDLessonWindow : EditorWindow
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Terimler", EditorStyles.miniBoldLabel);
             foreach (var (term, meaning) in step.Terms)
-                EditorGUILayout.LabelField($"<b>{term}:</b> {meaning}", new GUIStyle(EditorStyles.wordWrappedLabel) { richText = true });
+                EditorGUILayout.LabelField($"<b>{term}:</b> {meaning}", richWrap);
         }
 
         if (step.Action != null)
@@ -131,7 +156,37 @@ public sealed class LDLessonWindow : EditorWindow
         DrawFindings(scan.ForRules(step.Rules).OrderBy(f => f.Severity).ToList());
     }
 
-    private static void DrawFindings(System.Collections.Generic.List<LDFinding> findings)
+    private static void DrawKit()
+    {
+        EditorGUILayout.HelpBox("Parça, Scene penceresinin ortasındaki noktaya eklenir, 0,5 m grid'e oturur ve altındaki zemine konur. Önce Scene'de yerine bak, sonra düğmeye bas. Rolü ve rengi hazır gelir.", MessageType.Info);
+        using (new EditorGUI.DisabledScope(Application.isPlaying))
+        {
+            foreach (LDKitPart part in LDKit.Parts)
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button(part.Label, GUILayout.Width(140), GUILayout.Height(22)))
+                {
+                    Vector3 pivot = SceneView.lastActiveSceneView != null ? SceneView.lastActiveSceneView.pivot : Vector3.zero;
+                    GameObject go = LDKit.Create(part, pivot, LDKit.FloorTopAt(pivot));
+                    Selection.activeGameObject = go;
+                    LDScanService.RequestScan();
+                }
+                GUILayout.Label(part.Description, EditorStyles.wordWrappedMiniLabel);
+            }
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Seçili parçalar", EditorStyles.boldLabel);
+            GameObject[] selected = Selection.gameObjects;
+            using (new EditorGUI.DisabledScope(selected.Length == 0))
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("90° döndür")) LDKit.Rotate90(selected);
+                if (GUILayout.Button("Grid'e oturt")) LDKit.SnapToGrid(selected);
+            }
+        }
+    }
+
+    private static void DrawFindings(List<LDFinding> findings)
     {
         if (findings.Count == 0) return;
         EditorGUILayout.Space();
@@ -142,7 +197,8 @@ public sealed class LDLessonWindow : EditorWindow
             {
                 GUILayout.Label(Icon(f.Severity), GUILayout.Width(18), GUILayout.Height(18));
                 GUILayout.Label($"Kural {f.Rule}: {f.Message}", EditorStyles.wordWrappedLabel);
-                if (GUILayout.Button("Göster", GUILayout.Width(60))) Show(f);
+                bool hasPlace = f.Target != null || f.Position != Vector3.zero;
+                if (hasPlace && GUILayout.Button("Göster", GUILayout.Width(60))) Show(f);
             }
         }
     }

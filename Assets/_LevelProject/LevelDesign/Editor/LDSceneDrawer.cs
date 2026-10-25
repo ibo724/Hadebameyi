@@ -15,11 +15,14 @@ public static class LDSceneDrawer
         LDScanService.Changed += SceneView.RepaintAll;
     }
 
+    private static bool? enabled;
+
     public static bool Enabled
     {
-        get => EditorPrefs.GetBool(LDProgress.Key("overlay"), true);
+        get => enabled ?? (enabled = EditorPrefs.GetBool(LDProgress.Key("overlay"), true)).Value;
         set
         {
+            enabled = value;
             EditorPrefs.SetBool(LDProgress.Key("overlay"), value);
             SceneView.RepaintAll();
         }
@@ -36,13 +39,14 @@ public static class LDSceneDrawer
             case LDRoleType.Blok: return new Color(0.45f, 0.55f, 0.7f);
             case LDRoleType.Kapi: return new Color(0.2f, 0.8f, 0.9f);
             case LDRoleType.OyuncuGirisi: return new Color(0.2f, 0.8f, 0.4f);
+            case LDRoleType.Merdiven: return new Color(0.7f, 0.5f, 0.9f);
             default: return new Color(0.9f, 0.25f, 0.2f);
         }
     }
 
     private static void Draw(SceneView view)
     {
-        if (!Enabled || Event.current.type != EventType.Repaint) return;
+        if (Event.current.type != EventType.Repaint || !Enabled) return;
         LDScanResult scan = LDScanService.Last;
 
         foreach (LDPiece piece in scan.Pieces)

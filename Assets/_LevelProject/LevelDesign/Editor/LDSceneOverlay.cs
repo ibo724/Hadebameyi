@@ -3,7 +3,7 @@ using UnityEditor.Overlays;
 using UnityEngine.UIElements;
 
 /// <summary>Scene view switch for the level design measurements drawn by LDSceneDrawer.</summary>
-[Overlay(typeof(SceneView), "ld-gorunumu", "LD Görünümü")]
+[Overlay(typeof(SceneView), "ld-gorunumu", "LD Görünümü", defaultDisplay = true)]
 public sealed class LDSceneOverlay : Overlay
 {
     public override VisualElement CreatePanelContent()

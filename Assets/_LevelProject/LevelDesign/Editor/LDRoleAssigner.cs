@@ -17,6 +17,7 @@ public static class LDRoleAssigner
             EditorUtility.SetDirty(marker);
             count++;
         }
+        Undo.SetCurrentGroupName("LD rol ata");
         return count;
     }
 }

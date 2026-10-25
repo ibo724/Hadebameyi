@@ -10,7 +10,8 @@ public enum LDRoleType
     [InspectorName("Blok / kolon")] Blok,
     [InspectorName("Kapı (lento)")] Kapi,
     [InspectorName("Oyuncu girişi")] OyuncuGirisi,
-    [InspectorName("Düşman girişi")] DusmanGirisi
+    [InspectorName("Düşman girişi")] DusmanGirisi,
+    [InspectorName("Merdiven / rampa")] Merdiven
 }
 
 /// <summary>Marks a greybox piece with its level design role. Data only; it has no runtime behaviour.</summary>

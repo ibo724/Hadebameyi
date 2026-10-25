@@ -184,6 +184,7 @@ public static class LDRules
             case LDRoleType.Blok: return "Blok / kolon";
             case LDRoleType.Kapi: return "Kapı (lento)";
             case LDRoleType.OyuncuGirisi: return "Oyuncu girişi";
+            case LDRoleType.Merdiven: return "Merdiven / rampa";
             default: return "Düşman girişi";
         }
     }
