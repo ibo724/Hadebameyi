@@ -85,9 +85,9 @@ public static class Ders04Tempo
                 Why = "Dar ve uzun koridor oyuncuyu yavaşlatır, ileride ne olduğunu göstermez. Arenaya girmeden önceki bu sıkışıklık, açılan arenayı daha büyük ve tehlikeli hissettirir.",
                 Table = Corridor,
                 Rules = new[] { 4 },
+                // Wall counts differ between learners' arenas; the critical path in step 4 proves the corridor connects.
                 Check = s => new LDStepResult()
-                    .Require(s.Count(LDRoleType.Zemin) >= 2, "Koridorun zemini eksik.")
-                    .Require(s.Count(LDRoleType.Duvar) >= 13, $"Koridor duvarları eksik (şu an {s.Count(LDRoleType.Duvar)} duvar, en az 13).")
+                    .Require(s.Count(LDRoleType.Zemin) >= 2, "Koridorun zemini eksik (arena zemini + koridor zemini).")
             },
             new LDStep
             {
@@ -97,8 +97,7 @@ public static class Ders04Tempo
                 Table = RestRoom,
                 Rules = new[] { 4 },
                 Check = s => new LDStepResult()
-                    .Require(s.Count(LDRoleType.Zemin) >= 3, "Odanın zemini eksik.")
-                    .Require(s.Count(LDRoleType.Duvar) >= 16, $"Oda duvarları eksik (şu an {s.Count(LDRoleType.Duvar)} duvar, en az 16).")
+                    .Require(s.Count(LDRoleType.Zemin) >= 3, "Odanın zemini eksik (arena + koridor + oda zemini).")
             },
             new LDStep
             {

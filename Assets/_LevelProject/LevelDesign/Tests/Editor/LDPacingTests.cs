@@ -34,6 +34,18 @@ public sealed class LDPacingTests
         Assert.AreEqual(2, LDPacing.EvaluateZones(zones).Count(f => f.Rule == 16 && f.Severity == LDSeverity.Hata));
     }
 
+    // A learner whose own arena uses fewer, longer wall pieces must still pass the corridor and room steps.
+    [Test] public void Ders4_DahaAzDuvarParcasiylaDaGecer()
+    {
+        string[] merged = { "Duvar_D_1", "Duvar_D_3", "Koridor_Kapak_G", "Koridor_Dis" };
+        var pieces = Ders04Tempo.Table.Where(r => !r.Zone.HasValue && !merged.Contains(r.Name))
+            .Select(r => new LDPiece(r.Name, r.Role, new Bounds(r.Position, r.Name == "ScaleRef" ? new Vector3(1, 2, 1) : r.Scale))).ToList();
+        LDScanResult scan = LDScanResult.FromPieces("x.unity", pieces, new List<LDPiece>());
+        LDLesson lesson = Ders04Tempo.Create();
+        Assert.IsTrue(lesson.Steps[2].Check(scan).Passed, string.Join(" / ", lesson.Steps[2].Check(scan).Problems));
+        Assert.IsTrue(lesson.Steps[3].Check(scan).Passed, string.Join(" / ", lesson.Steps[3].Check(scan).Problems));
+    }
+
     [Test] public void Kural16_BolgeYoksaSessiz() => Assert.AreEqual(0, LDPacing.EvaluateZones(new List<LDZoneData>()).Count);
 }
 
