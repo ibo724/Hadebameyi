@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.ProBuilder;
 using UnityEngine.SceneManagement;
 
-public enum LDKitShape { Kutu, KapiliDuvar, Merdiven, OyuncuGirisi, DusmanGirisi, Bolge }
+public enum LDKitShape { Kutu, KapiliDuvar, Merdiven, OyuncuGirisi, DusmanGirisi, Bolge, Isik }
 
 /// <summary>A ready-made greybox piece at lesson metrics.</summary>
 public sealed class LDKitPart
@@ -40,7 +40,9 @@ public static class LDKit
         new LDKitPart { Id = "merdiven",Label = "Merdiven 2 m", Description = "2 m genişlik, 2 m çıkış, 3,5 m derinlik (~30°).", Shape = LDKitShape.Merdiven, Size = new Vector3(2, 2, 3.5f), Role = LDRoleType.Merdiven },
         new LDKitPart { Id = "oyuncu-girisi", Label = "Oyuncu girişi", Description = "ScaleRef kapsülü. Play'de oyuncu burada başlar; sahnede tek olur.", Shape = LDKitShape.OyuncuGirisi, Size = new Vector3(1, 2, 1), Role = LDRoleType.OyuncuGirisi, Material = LDMaterials.Kirmizi },
         new LDKitPart { Id = "dusman-girisi", Label = "Düşman girişi", Description = "Düşmanın geleceği boş işaret.", Shape = LDKitShape.DusmanGirisi, Size = Vector3.zero, Role = LDRoleType.DusmanGirisi },
-        new LDKitPart { Id = "bolge-baslangic", Label = "Bölge: Başlangıç", Description = "Kritik yolun başladığı yer (Ders 4).", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 2), Zone = LDZoneType.Baslangic },
+        new LDKitPart { Id = "isik", Label = "Işık", Description = "3 m yükseklikte nokta ışık (8 m menzil). Kapıların ve çıkışın yanına koy.", Shape = LDKitShape.Isik, Size = new Vector3(0, 6, 0) },
+        new LDKitPart { Id = "yer-isareti", Label = "Yer işareti (kule)", Description = "1 × 6 × 1 m kırmızı kule: duvarların üstünden görünür, oyuncu yönünü bulur.", Shape = LDKitShape.Kutu, Size = new Vector3(1, 6, 1), Role = LDRoleType.YerIsareti, Material = LDMaterials.Kirmizi },
+        new LDKitPart { Id = "bolge-baslangic",Label = "Bölge: Başlangıç", Description = "Kritik yolun başladığı yer (Ders 4).", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 2), Zone = LDZoneType.Baslangic },
         new LDKitPart { Id = "bolge-gerilim", Label = "Bölge: Gerilim", Description = "Koridor, sesler, ipuçları: çatışmadan önceki gerginlik.", Shape = LDKitShape.Bolge, Size = new Vector3(2, 3, 8), Zone = LDZoneType.Gerilim },
         new LDKitPart { Id = "bolge-catisma", Label = "Bölge: Çatışma", Description = "Arena. Kutuyu Inspector'da (LD Bölge → Size) arenaya göre büyüt.", Shape = LDKitShape.Bolge, Size = new Vector3(12, 4, 12), Zone = LDZoneType.Catisma },
         new LDKitPart { Id = "bolge-dinlenme", Label = "Bölge: Dinlenme", Description = "Nefes, ödül ve hikâye alanı.", Shape = LDKitShape.Bolge, Size = new Vector3(6, 3, 6), Zone = LDZoneType.Dinlenme },
@@ -78,6 +80,7 @@ public static class LDKit
                 go = new GameObject("Dusman_Girisi");
                 go.AddComponent<LDRole>().role = part.Role;
                 break;
+            case LDKitShape.Isik: go = PointLight(part.Id); break;
             case LDKitShape.Bolge:
                 go = new GameObject(part.Id);
                 var zone = go.AddComponent<LDZone>();
@@ -120,6 +123,18 @@ public static class LDKit
     }
 
     private static GameObject Stair(LDKitPart part) => Stairs(part.Id, part.Size, part.Material);
+
+    /// <summary>A warm point light for doors and exits.</summary>
+    public static GameObject PointLight(string name)
+    {
+        var go = new GameObject(name);
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 8f;
+        light.intensity = 2f;
+        light.color = new Color(1f, 0.85f, 0.6f);
+        return go;
+    }
 
     /// <summary>ProBuilder stairs with 0.2 m steps, rising towards +Z.</summary>
     public static GameObject Stairs(string name, Vector3 size, string material = LDMaterials.Gri)

@@ -207,6 +207,36 @@ public static class LDRules
         return findings;
     }
 
+    public const float DoorLightDistance = 4f;
+    public const float ExitLightDistance = 5f;
+
+    /// <summary>Rules 20–21: doors and the exit should be lit. Silent until the level has its first light.</summary>
+    public static List<LDFinding> EvaluateLighting(IReadOnlyList<LDPiece> pieces, IReadOnlyList<LDZoneData> zones, IReadOnlyList<LDLightData> lights)
+    {
+        var findings = new List<LDFinding>();
+        if (lights.Count == 0) return findings;
+        foreach (LDPiece door in pieces)
+        {
+            if (door.Role != LDRoleType.Kapi) continue;
+            if (NearestLight(lights, door.Bounds.center) > DoorLightDistance + Epsilon)
+                findings.Add(new LDFinding(LDSeverity.Uyari, 20, $"{door.Name} karanlıkta: kapının {M(DoorLightDistance)} m yakınına ışık koy ki oyuncu yolu görsün", door.Bounds.center, door.Source));
+        }
+        foreach (LDZoneData zone in zones)
+        {
+            if (zone.Type != LDZoneType.Cikis) continue;
+            if (NearestLight(lights, zone.Bounds.center) > ExitLightDistance + Epsilon)
+                findings.Add(new LDFinding(LDSeverity.Uyari, 21, $"Çıkış karanlıkta: {M(ExitLightDistance)} m yakınına belirgin bir ışık koy; oyuncu nereye gideceğini ışıktan anlar", zone.Bounds.center, zone.Source));
+        }
+        return findings;
+    }
+
+    private static float NearestLight(IReadOnlyList<LDLightData> lights, Vector3 p)
+    {
+        float best = float.MaxValue;
+        foreach (LDLightData l in lights) best = Mathf.Min(best, Vector3.Distance(l.Position, p));
+        return best;
+    }
+
     public static string RoleLabel(LDRoleType r)
     {
         switch (r)
@@ -219,6 +249,7 @@ public static class LDRules
             case LDRoleType.Kapi: return "Kapı (lento)";
             case LDRoleType.OyuncuGirisi: return "Oyuncu girişi";
             case LDRoleType.Merdiven: return "Merdiven / rampa";
+            case LDRoleType.YerIsareti: return "Yer işareti";
             default: return "Düşman girişi";
         }
     }

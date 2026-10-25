@@ -11,6 +11,8 @@ public sealed class LDTableRow
     public Vector3 Scale;
     /// <summary>Set for pacing zones: the row is an LDZone of this type and size, not a role-tagged piece.</summary>
     public LDZoneType? Zone;
+    /// <summary>Set for lights: the row is a point light at Position (Scale is ignored).</summary>
+    public bool Light;
 }
 
 public sealed class LDStepResult

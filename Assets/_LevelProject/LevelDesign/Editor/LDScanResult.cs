@@ -2,6 +2,20 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+public readonly struct LDLightData
+{
+    public readonly Vector3 Position;
+    public readonly string Name;
+    public readonly Object Source;
+
+    public LDLightData(Vector3 position, string name, Object source = null)
+    {
+        Position = position;
+        Name = name;
+        Source = source;
+    }
+}
+
 public readonly struct LDSightLine
 {
     public readonly Vector3 From, To;
@@ -26,6 +40,8 @@ public sealed class LDScanResult
     public List<LDCoverPointData> CoverPoints = new List<LDCoverPointData>();
     public List<LDRoute> Routes = new List<LDRoute>();
     public List<LDZoneData> Zones = new List<LDZoneData>();
+    /// <summary>Point and spot lights; directional light lights everything and is left out.</summary>
+    public List<LDLightData> Lights = new List<LDLightData>();
     /// <summary>NavMesh path from the start zone to the exit zone; empty when either is missing or unreachable.</summary>
     public Vector3[] CriticalPath = new Vector3[0];
     /// <summary>Zones the critical path passes through, in order.</summary>

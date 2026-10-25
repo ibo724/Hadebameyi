@@ -41,6 +41,7 @@ public static class LDSceneDrawer
             case LDRoleType.Kapi: return new Color(0.2f, 0.8f, 0.9f);
             case LDRoleType.OyuncuGirisi: return new Color(0.2f, 0.8f, 0.4f);
             case LDRoleType.Merdiven: return new Color(0.7f, 0.5f, 0.9f);
+            case LDRoleType.YerIsareti: return new Color(1f, 0.35f, 0.6f);
             default: return new Color(0.9f, 0.25f, 0.2f);
         }
     }

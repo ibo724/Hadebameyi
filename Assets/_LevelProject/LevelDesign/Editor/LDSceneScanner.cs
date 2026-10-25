@@ -40,6 +40,10 @@ public static class LDSceneScanner
             if (zone.gameObject.activeInHierarchy && zone.gameObject.scene == scene)
                 result.Zones.Add(new LDZoneData(zone.type, zone.Bounds, zone.name, zone.gameObject));
         result.Findings.AddRange(LDPacing.EvaluateZones(result.Zones));
+        foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            if (light.enabled && light.intensity > 0f && light.type != LightType.Directional && light.gameObject.activeInHierarchy && light.gameObject.scene == scene)
+                result.Lights.Add(new LDLightData(light.transform.position, light.name, light.gameObject));
+        result.Findings.AddRange(LDRules.EvaluateLighting(result.Pieces, result.Zones, result.Lights));
 
         // Scenes that don't use the tool (the Villa scenes) skip the costly physics and NavMesh queries.
         if (pieces.Count == 0) return result;
@@ -49,7 +53,43 @@ public static class LDSceneScanner
         AddCoverNavigation(result);
         AddCriticalPath(result);
         AddPlatforms(result);
+        AddLandmarks(result);
         return result;
+    }
+
+    // Rule 22: from where the player starts, at least one landmark should be in view to steer by.
+    private static void AddLandmarks(LDScanResult result)
+    {
+        var landmarks = result.OfRole(LDRoleType.YerIsareti).ToList();
+        if (landmarks.Count == 0) return;
+        Vector3 eye;
+        GameObject ignore = null;
+        if (result.HasZone(LDZoneType.Baslangic))
+        {
+            Bounds start = result.Zones.First(z => z.Type == LDZoneType.Baslangic).Bounds;
+            eye = new Vector3(start.center.x, start.min.y + LDRules.EyeHeight, start.center.z);
+        }
+        else
+        {
+            LDPiece player = result.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();
+            if (player.Source == null) return;
+            eye = new Vector3(player.Bounds.center.x, player.Bounds.min.y + LDRules.EyeHeight, player.Bounds.center.z);
+            ignore = player.Source as GameObject;
+        }
+        var seen = landmarks.Where(l => CanSee(eye, l, ignore)).ToList();
+        if (seen.Count > 0)
+            result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 22, $"Başlangıçtan görünen yer işareti: {string.Join(", ", seen.Select(l => l.Name))}", eye));
+        else
+            result.Findings.Add(new LDFinding(LDSeverity.Uyari, 22, "Başlangıçtan hiçbir yer işareti görünmüyor: yer işaretini yükselt ya da görüş hattına taşı", landmarks[0].Bounds.center, landmarks[0].Source));
+    }
+
+    // Any part of the landmark, sampled every half metre up its height.
+    private static bool CanSee(Vector3 eye, LDPiece landmark, GameObject ignore)
+    {
+        Bounds b = landmark.Bounds;
+        for (float y = b.min.y + 0.5f; y < b.max.y; y += 0.5f)
+            if (!IsBlocked(eye, new Vector3(b.center.x, y, b.center.z), ignore, landmark.Source as GameObject)) return true;
+        return false;
     }
 
     // Rule 19: high ground only counts if someone can get up there.
