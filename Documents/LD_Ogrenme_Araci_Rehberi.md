@@ -41,12 +41,16 @@ Her ders bir öncekinin üstüne kurulur. Takılırsan:
 ## Test düşmanı
 
 Analiz sekmesinde **"Play'e basınca test düşmanlarını çıkar"** kutusunu işaretle. Play'e basınca her düşman girişinde bir düşman çıkar:
-- **Kırmızı düşman** oyuncudan saklı bir siper noktasına koşar, oradan bakar ve "ateş eder". Hasar vermez, sadece bir çizgi görünür.
+- **Kırmızı düşman** oyuncudan saklı bir siper noktasına koşar. Alçak siperde eğilir ve üstünden bakar; yüksek siperde ve kolonda yandan eğilip bakar. "Ateş ederken" kısa bir an görünür olur. Hasar vermez, sadece bir çizgi görünür.
 - **Turuncu kuşatıcı** oyuncunun etrafında ilk düşmandan en az 60° farklı bir açıdan saklanmayı seçer.
 - Oyuncu siperin öbür tarafına geçerse düşman açığa çıktığını anlar ve yer değiştirir.
 - Ne yaptıklarını başlarının üstünde yazarlar ("Yandan dolanıyorum!").
 
 Düşmanların çalışması için iki şey gerekir: siper noktaları (Ders 2'deki düğmeyle üretilir) ve bake edilmiş NavMesh.
+
+## Level karnesi
+
+Analiz sekmesinin en altındaki **Level karnesini kaydet** düğmesi, sahnenin o anki özetini `Documents/Karneler` altına tarihli bir Markdown dosyası olarak yazar: yapı, siper, rotalar, tempo, okunabilirlik ve bütün bulgular. Aynı level'ın farklı günlerdeki karnelerini karşılaştırarak neyi düzelttiğini görebilirsin.
 
 ## Kurallar (kısa liste)
 
@@ -74,8 +78,8 @@ Düşmanların çalışması için iki şey gerekir: siper noktaları (Ders 2'de
 ## Testler (geliştirici notu)
 
 Testler Unity kapalıyken batch modda çalıştırılır. Unity açıkken **Window → General → Test Runner**'dan çalıştırılabilir:
-- EditMode: `LevelDesign.Tests` (173 test)
-- PlayMode: `LevelDesign.PlayTests` (4 test)
+- EditMode: `LevelDesign.Tests` (182 test)
+- PlayMode: `LevelDesign.PlayTests` (6 test)
 
 Komut satırından (Unity kapalıyken): `./Tools/Run-LD-Tests.sh` ve `./Tools/Run-LD-Tests.sh PlayMode`.
 
