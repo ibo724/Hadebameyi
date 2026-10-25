@@ -9,6 +9,8 @@ public static class LDSceneDrawer
     private static readonly Color Warn = new Color(0.95f, 0.8f, 0.2f);
     private static readonly Color Bad = new Color(0.95f, 0.25f, 0.2f);
     private static readonly Color Route = new Color(1f, 0.55f, 0.2f);
+    // Reused for every exposure square: the map can hold a thousand of them per repaint.
+    private static readonly Vector3[] Quad = new Vector3[4];
 
     static LDSceneDrawer()
     {
@@ -98,10 +100,11 @@ public static class LDSceneDrawer
         {
             Vector3 c = s.Position + Vector3.up * 0.03f;
             Color fill = s.Visible ? new Color(Bad.r, Bad.g, Bad.b, 0.25f) : new Color(Good.r, Good.g, Good.b, 0.25f);
-            Handles.DrawSolidRectangleWithOutline(new[]
-            {
-                c + new Vector3(-half, 0, -half), c + new Vector3(-half, 0, half), c + new Vector3(half, 0, half), c + new Vector3(half, 0, -half)
-            }, fill, Color.clear);
+            Quad[0] = c + new Vector3(-half, 0, -half);
+            Quad[1] = c + new Vector3(-half, 0, half);
+            Quad[2] = c + new Vector3(half, 0, half);
+            Quad[3] = c + new Vector3(half, 0, -half);
+            Handles.DrawSolidRectangleWithOutline(Quad, fill, Color.clear);
         }
 
         // Pacing zones and the critical path through them.

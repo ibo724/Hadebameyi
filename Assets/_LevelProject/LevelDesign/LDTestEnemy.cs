@@ -26,6 +26,7 @@ public sealed class LDTestEnemy : MonoBehaviour
     public Durum State { get; private set; }
     public LDCoverPoint CurrentCover { get; private set; }
     public string Bark { get; private set; } = "";
+    public int ShotsFired { get; private set; }
 
     private NavMeshAgent agent;
     private LineRenderer shot;
@@ -164,17 +165,31 @@ public sealed class LDTestEnemy : MonoBehaviour
         return !Blocked(player.position, head);
     }
 
+    public const float LeanDistance = 1.3f;
+
+    // Over the top first (low cover), then out of either side (high cover and columns), the way F.E.A.R. enemies peek.
     private void Peek()
     {
-        Vector3 eye = transform.position + Vector3.up * StandHead;
-        if (Blocked(eye, player.position)) return;
-        shot.SetPosition(0, eye);
-        shot.SetPosition(1, player.position);
-        shot.enabled = true;
-        shotUntil = Time.time + 0.12f;
-        standUntil = Time.time + StandUpSeconds;
-        Say("Ateş!");
+        Vector3 up = transform.position + Vector3.up * StandHead;
+        Vector3 side = CurrentCover != null ? CurrentCover.transform.right : transform.right;
+        foreach (Vector3 offset in new[] { Vector3.zero, side * LeanDistance, -side * LeanDistance })
+        {
+            Vector3 eye = up + offset;
+            if (offset != Vector3.zero && Blocked(up, eye)) continue;   // a wall in the way of leaning out
+            if (Blocked(eye, player.position)) continue;
+            shot.SetPosition(0, eye);
+            shot.SetPosition(1, player.position);
+            shot.enabled = true;
+            shotUntil = Time.time + 0.12f;
+            standUntil = Time.time + StandUpSeconds;
+            leanOffset = offset;
+            ShotsFired++;
+            Say(offset == Vector3.zero ? "Ateş!" : "Yandan ateş!");
+            return;
+        }
     }
+
+    private Vector3 leanOffset;
 
     // Line of sight, ignoring triggers, every test enemy and the player (its hierarchy or its character body).
     private bool Blocked(Vector3 from, Vector3 to)
@@ -204,7 +219,8 @@ public sealed class LDTestEnemy : MonoBehaviour
         bool crouch = State == Durum.Siperde && CurrentCover != null && CurrentCover.height == LDCoverHeight.Alcak && Time.time > standUntil;
         float scale = crouch ? CrouchScale : 1f;
         body.localScale = new Vector3(1f, scale, 1f);
-        body.localPosition = Vector3.up * scale;
+        bool leaning = State == Durum.Siperde && Time.time <= standUntil;
+        body.position = transform.position + Vector3.up * scale + (leaning ? leanOffset : Vector3.zero);
     }
 
     private void SetState(Durum state)

@@ -93,6 +93,22 @@ public sealed class LDTestEnemyPlayTests
         Assert.LessOrEqual(enemy.GetComponentInChildren<MeshRenderer>().bounds.max.y, 1.0f);
     }
 
+    // Behind 2 m cover the standing eye never clears the top; the enemy must lean out of the side to fire.
+    [UnityTest] public IEnumerator YuksekSiperde_YandanBakipAtesEder()
+    {
+        GameObject cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cover.transform.SetParent(world.transform);
+        cover.transform.position = new Vector3(0, 1, 5);
+        cover.transform.localScale = new Vector3(2, 2, 0.5f);
+        Point(new Vector3(0, 0, 5.85f), Vector3.back).height = LDCoverHeight.Yuksek;
+        Bake();
+        LDTestEnemy enemy = Enemy(new Vector3(0, 0, 18), false, 1);
+        yield return Until(() => enemy.State == LDTestEnemy.Durum.Siperde, 10f);
+        Assert.AreEqual(LDTestEnemy.Durum.Siperde, enemy.State);
+        yield return Until(() => enemy.ShotsFired > 0, 6f);
+        Assert.Greater(enemy.ShotsFired, 0);
+    }
+
     // Without a baked NavMesh the enemy must wait quietly; an error log fails this test.
     [UnityTest] public IEnumerator NavMeshYokkenHataYazmadanBekler()
     {
