@@ -107,3 +107,19 @@ Testle kanıtlanamayan ama eklenen korumalar (karar):
 Yeni özellik: **Level karnesi** (`LDReport`): Analiz sekmesinden `Documents/Karneler/Karne_<sahne>_<tarih>.md`. Testler: `LDReportTests` (5).
 
 Son durum: EditMode 182/182, PlayMode 6/6. Hâlâ ertelenenler: maruziyet haritasının çok büyük level'larda yavaşlığı (çağrı sayısı), `LDTestEnemy`'nin oyun build'ine girmesi (zararsız), Ders 3'e Ders 4'ten sonra dönülünce 3. adımın ✗ görünmesi.
+
+### Akşam gözden geçirmesi (bağımsız inceleyici, gece yarısından önce)
+
+Kritik bulgu yok. Düzeltilenler (önce başarısız olan testlerle):
+- Kural 18, bu akşam eklenen "yerel Z derinliği" yüzünden rol verilmiş kutuda ve döndürülmüş merdivende yanlış hata verip Ders 5'i kilitleyebiliyordu. Yükseliş yönü artık geometriden (en üst ve en alt köşelerin merkezleri) bulunuyor; yön belirsizse eski kutu ölçüsü kullanılıyor. Testler: `MerdivenRoluVerilmisKutuYanlisHataVermez`, `DondurulmusMerdivenDogruOlculur`.
+- Test düşmanı NavMesh dışındayken hiç yeniden denemiyordu ve sebep 2 sn sonra kayboluyordu. Artık saniyede bir deniyor ve sebebi gösteriyor. Test: `NavMeshYokkenHataYazmadanBekler` (genişletildi).
+- "Şimdi düşman çıkar" sonrası IMGUI hatası: `ExitGUI` eklendi (küçükten önemliye çekildi; elle denenmeli).
+
+Ertelenen küçük bulgular:
+- Platform kenarında yana eğilen düşman havada durabilir (eğilme noktasının altında zemin kontrol edilmiyor).
+- Yer değiştirdikten sonraki 0,4 sn içinde eski eğilme ofseti kalabilir.
+- Karne: 0,5 sn eski taramayı kaydedebilir; aynı dakikadaki ikinci kayıt öncekinin üstüne yazar; dosya hatası yakalanmıyor.
+- Maruziyet haritası `NewScene` ile açılan sahnede temizlenmiyor (yalnız `sceneOpened`'da).
+- Rolsüz bir ProBuilder zemini ya da Terrain üstündeki platform kural 19'da hiç görünmüyor; Ders 5'in 1. adımı hâlâ `HeightAboveFloor` kullanıyor.
+
+Son durum (26 Ekim 00:00 öncesi): EditMode 184/184, PlayMode 6/6. Pencere, Scene çizimleri ve Play'deki gerçek oyuncu kontrolcüsüyle test düşmanı hiç elle denenmedi.
