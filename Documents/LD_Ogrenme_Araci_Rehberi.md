@@ -78,7 +78,7 @@ Analiz sekmesinin en altındaki **Level karnesini kaydet** düğmesi, sahnenin o
 ## Testler (geliştirici notu)
 
 Testler Unity kapalıyken batch modda çalıştırılır. Unity açıkken **Window → General → Test Runner**'dan çalıştırılabilir:
-- EditMode: `LevelDesign.Tests` (182 test)
+- EditMode: `LevelDesign.Tests` (184 test)
 - PlayMode: `LevelDesign.PlayTests` (6 test)
 
 Komut satırından (Unity kapalıyken): `./Tools/Run-LD-Tests.sh` ve `./Tools/Run-LD-Tests.sh PlayMode`.
