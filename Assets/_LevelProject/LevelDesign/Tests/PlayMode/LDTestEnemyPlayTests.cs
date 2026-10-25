@@ -93,6 +93,16 @@ public sealed class LDTestEnemyPlayTests
         Assert.LessOrEqual(enemy.GetComponentInChildren<MeshRenderer>().bounds.max.y, 1.0f);
     }
 
+    // Without a baked NavMesh the enemy must wait quietly; an error log fails this test.
+    [UnityTest] public IEnumerator NavMeshYokkenHataYazmadanBekler()
+    {
+        yield return null;   // let the previous test's NavMesh finish unloading
+        LowCover(new Vector3(0, 0, 5));
+        LDTestEnemy enemy = Enemy(new Vector3(0, 0, 18), false, 1);
+        yield return new WaitForSeconds(1f);
+        Assert.AreNotEqual(LDTestEnemy.Durum.Siperde, enemy.State);
+    }
+
     [UnityTest] public IEnumerator Kusatici_FarkliAcidanSipereGecer()
     {
         LowCover(new Vector3(0, 0, 5));

@@ -123,6 +123,7 @@ public sealed class LDTestEnemy : MonoBehaviour
     {
         if (player == null && Camera.main != null) player = Camera.main.transform;
         if (player == null) { WaitAndRetry("Oyuncuyu bulamıyorum"); return; }
+        if (agent == null || !agent.isOnNavMesh) { WaitAndRetry("NavMesh yok: bake et"); return; }
 
         LDCoverPoint[] points = FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None);
         var candidates = new List<LDCoverCandidate>(points.Length);
@@ -182,7 +183,8 @@ public sealed class LDTestEnemy : MonoBehaviour
         foreach (RaycastHit hit in Physics.RaycastAll(from, dir.normalized, dir.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             if (hit.collider.GetComponentInParent<LDTestEnemy>() != null || hit.collider is CharacterController) continue;
-            if (player != null && hit.transform.root == player.root) continue;
+            // The player itself and its body above the camera; not every object sharing the player's scene root.
+            if (player != null && (hit.transform.IsChildOf(player) || player.IsChildOf(hit.transform))) continue;
             return true;
         }
         return false;
@@ -241,6 +243,7 @@ public sealed class LDTestEnemy : MonoBehaviour
         GUI.Label(new Rect(rect.x + 1, rect.y + 1, rect.width, rect.height), text, Centered);
         GUI.color = flanker ? new Color(1f, 0.6f, 0.2f) : new Color(1f, 0.3f, 0.3f);
         GUI.Label(rect, text, Centered);
+        GUI.color = Color.white;
     }
 
     private static GUIStyle centered;

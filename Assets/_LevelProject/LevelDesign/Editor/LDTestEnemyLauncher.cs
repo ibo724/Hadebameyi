@@ -33,9 +33,14 @@ public static class LDTestEnemyLauncher
         if (Object.FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None).Length == 0)
             Debug.LogWarning("Test düşmanı: siper noktası yok. Ders 2'deki 'Siper noktalarını üret' ile ekle; düşmanlar siper bulamayıp bekleyecek.");
 
+        // A fresh set each time: the old enemies go first, so there is always one holder and the rest flank.
+        foreach (LDTestEnemy old in Object.FindObjectsByType<LDTestEnemy>(FindObjectsSortMode.None))
+            if (Application.isPlaying) Object.Destroy(old.gameObject); else Object.DestroyImmediate(old.gameObject);
+
         var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/_LevelProject/LevelDesign/Materials/LD_Kirmizi.mat");
         for (int i = 0; i < entrances.Count; i++)
             LDTestEnemy.Spawn(entrances[i].transform.position, i > 0, material, i + 1);
+        Debug.Log($"Test düşmanı: {entrances.Count} düşman çıktı (Analiz sekmesinden kapatabilirsin).");
         return entrances.Count;
     }
 }
