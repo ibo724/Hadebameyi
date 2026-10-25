@@ -43,7 +43,7 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 - [x] C Sözlük (50+ terim) ve bilgi testleri (79 test)
 - [x] D Ders 2: AI siper noktaları (99 test). Karar: kural 14 yalnız oyuncuya karşı kullanılacak noktaları sayar (tüm noktalarda oran hep ~%50 çıkıyordu); eşik %70; Ders 1 arenası %88
 - [x] E Ders 3: rotalar ve flank (112 test). Bulgu: Ders 1 arenasında rotalar ~38° — koridor kuzey ağzı flank vermiyor; Ders 3 bunu öğretir
-- [ ] F Maruziyet haritası
+- [x] F Maruziyet haritası ve Analiz sekmesi (120 test)
 - [ ] G Test düşmanı
 - [ ] H Ders 4–6
 - [x] Ertelenen küçük düzeltmeler (overlay görünür, Undo adı, önbellek, Göster gizleme)
