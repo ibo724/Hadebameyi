@@ -24,6 +24,7 @@ public sealed class LDScanResult
     public List<LDChainLink> Links = new List<LDChainLink>();
     public List<LDSightLine> SightLines = new List<LDSightLine>();
     public List<LDCoverPointData> CoverPoints = new List<LDCoverPointData>();
+    public List<LDRoute> Routes = new List<LDRoute>();
 
     public static readonly LDScanResult Empty = new LDScanResult();
 

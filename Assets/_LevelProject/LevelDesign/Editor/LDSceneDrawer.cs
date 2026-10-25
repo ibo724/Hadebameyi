@@ -8,6 +8,7 @@ public static class LDSceneDrawer
     private static readonly Color Good = new Color(0.3f, 0.85f, 0.4f);
     private static readonly Color Warn = new Color(0.95f, 0.8f, 0.2f);
     private static readonly Color Bad = new Color(0.95f, 0.25f, 0.2f);
+    private static readonly Color Route = new Color(1f, 0.55f, 0.2f);
 
     static LDSceneDrawer()
     {
@@ -88,6 +89,20 @@ public static class LDSceneDrawer
             Vector3 p = point.Position + Vector3.up * 0.05f;
             Handles.DrawWireDisc(p, Vector3.up, point.Height == LDCoverHeight.Alcak ? 0.2f : 0.3f, 2f);
             Handles.DrawLine(p, p + point.Facing * 0.45f, 2f);
+        }
+
+        // Enemy routes, with an arrow where each one finally reaches the player.
+        Handles.color = Route;
+        foreach (LDRoute route in scan.Routes)
+        {
+            var lifted = new Vector3[route.Corners.Length];
+            for (int i = 0; i < lifted.Length; i++) lifted[i] = route.Corners[i] + Vector3.up * 0.15f;
+            Handles.DrawAAPolyLine(4f, lifted);
+            if (lifted.Length == 0 || route.Approach == Vector3.zero) continue;
+            Vector3 end = lifted[lifted.Length - 1];
+            Vector3 tail = end - route.Approach * 2.5f;
+            Handles.DrawAAPolyLine(6f, tail, end - route.Approach * 0.6f);
+            Handles.ConeHandleCap(0, end - route.Approach * 0.6f, Quaternion.LookRotation(route.Approach), 0.5f, EventType.Repaint);
         }
 
         foreach (LDSightLine line in scan.SightLines)

@@ -152,7 +152,22 @@ public static class LDSceneScanner
                 var path = new NavMeshPath();
                 if (!NavMesh.CalculatePath(end.position, start.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
                     result.Findings.Add(new LDFinding(LDSeverity.Hata, 10, $"{enemy.Name} oyuncu girişine yürüyemiyor", enemy.Bounds.center, enemy.Source));
+                else
+                    result.Routes.Add(new LDRoute(enemy.Name, path.corners, LDRoutes.ApproachDirection(path.corners, start.position), enemy.Source));
             }
         }
+        AddFlank(result);
+    }
+
+    // Rule 15: enemies should reach the player from clearly different directions, or flanking is impossible.
+    private static void AddFlank(LDScanResult result)
+    {
+        if (result.Routes.Count < 2) return;
+        float spread = LDRoutes.MaxSpread(result.Routes.Select(r => r.Approach).ToList());
+        LDPiece player = result.OfRole(LDRoleType.OyuncuGirisi).FirstOrDefault();
+        if (spread < LDRoutes.MinFlankAngle)
+            result.Findings.Add(new LDFinding(LDSeverity.Uyari, 15, $"Düşmanlar oyuncuya hep aynı yönden geliyor (rotalar arası en büyük açı {Mathf.RoundToInt(spread)}°, en az {Mathf.RoundToInt(LDRoutes.MinFlankAngle)}° olmalı): ikinci bir yol aç ya da bir girişi taşı", player.Bounds.center, player.Source));
+        else
+            result.Findings.Add(new LDFinding(LDSeverity.Bilgi, 15, $"Düşmanlar oyuncuya {Mathf.RoundToInt(spread)}° farklı yönlerden yaklaşabiliyor: flank mümkün", player.Bounds.center, player.Source));
     }
 }

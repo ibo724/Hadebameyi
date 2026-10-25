@@ -6,7 +6,8 @@ public static class LDLessons
     public static IReadOnlyList<LDLesson> All { get; } = new[]
     {
         Ders01Arena.Create(LDLessonSceneSetup.CreateOrOpen),
-        Ders02SiperNoktalari.Create(LDLessonSceneSetup.CreateOrOpen, () => LDNavTools.BakeActiveScene(), GenerateCoverPoints)
+        Ders02SiperNoktalari.Create(LDLessonSceneSetup.CreateOrOpen, () => LDNavTools.BakeActiveScene(), GenerateCoverPoints),
+        Ders03Rotalar.Create(LDLessonSceneSetup.CreateOrOpen, () => LDNavTools.BakeActiveScene())
     };
 
     private static void GenerateCoverPoints()
