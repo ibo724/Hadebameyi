@@ -118,8 +118,8 @@ Kritik bulgu yok. Düzeltilenler (önce başarısız olan testlerle):
 Ertelenen küçük bulgular:
 - Platform kenarında yana eğilen düşman havada durabilir (eğilme noktasının altında zemin kontrol edilmiyor).
 - Yer değiştirdikten sonraki 0,4 sn içinde eski eğilme ofseti kalabilir.
-- Karne: 0,5 sn eski taramayı kaydedebilir; aynı dakikadaki ikinci kayıt öncekinin üstüne yazar; dosya hatası yakalanmıyor.
-- Maruziyet haritası `NewScene` ile açılan sahnede temizlenmiyor (yalnız `sceneOpened`'da).
+- Karne: dosya yazma hatası yakalanmıyor. (Eski tarama ve aynı dakikada üzerine yazma 26 Ekim 00:00 civarı düzeltildi.)
+- (Düzeltildi) Maruziyet haritası artık yeni sahnede de temizleniyor.
 - Rolsüz bir ProBuilder zemini ya da Terrain üstündeki platform kural 19'da hiç görünmüyor; Ders 5'in 1. adımı hâlâ `HeightAboveFloor` kullanıyor.
 
 Son durum (26 Ekim 00:00 öncesi): EditMode 184/184, PlayMode 6/6. Pencere, Scene çizimleri ve Play'deki gerçek oyuncu kontrolcüsüyle test düşmanı hiç elle denenmedi.
