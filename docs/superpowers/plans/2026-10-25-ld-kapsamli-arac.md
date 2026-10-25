@@ -38,7 +38,7 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 
 ## İlerleme
 
-- [ ] A Parça kiti
+- [x] A Parça kiti (63 test)
 - [ ] B Hayalet rehber ve örnek sahne
 - [ ] C Sözlük ve bilgi testleri
 - [ ] D Ders 2: AI siper noktaları
@@ -46,5 +46,5 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 - [ ] F Maruziyet haritası
 - [ ] G Test düşmanı
 - [ ] H Ders 4–6
-- [ ] Ertelenen küçük düzeltmeler
+- [x] Ertelenen küçük düzeltmeler (overlay görünür, Undo adı, önbellek, Göster gizleme)
 - [ ] Son gözden geçirme
