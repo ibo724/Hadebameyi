@@ -89,6 +89,16 @@ public sealed class LDLessonWindow : EditorWindow
             GUIUtility.ExitGUI();
         }
 
+        if (lesson.Table != null)
+        using (new EditorGUI.DisabledScope(Application.isPlaying))
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button(new GUIContent("Tüm hayaletler", "Dersin bitmiş hâlini yarı saydam gösterir; üstünden geçerek kur."))) LDExampleBuilder.ShowGhosts(lesson.Table);
+            if (GUILayout.Button("Hayaletleri kaldır")) LDExampleBuilder.ClearGhosts();
+            if (GUILayout.Button(new GUIContent("Örnek sahneyi aç", "Dersin bitmiş hâlini ayrı bir sahnede kurar ve NavMesh'i bake eder.")))
+                EditorApplication.delayCall += () => LDExampleBuilder.BuildExampleScene(lesson);
+        }
+
         int current = Mathf.Clamp(LDProgress.GetStep(lesson.Id), 0, lesson.Steps.Length - 1);
         EditorGUILayout.Space();
         for (int i = 0; i < lesson.Steps.Length; i++)
@@ -125,6 +135,8 @@ public sealed class LDLessonWindow : EditorWindow
             EditorGUILayout.LabelField("Ölçü tablosu (Position | Scale)", EditorStyles.miniBoldLabel);
             foreach (LDTableRow row in step.Table)
                 EditorGUILayout.SelectableLabel($"{row.Name}   ({LDRules.RoleLabel(row.Role)})    {V(row.Position)}   |   {V(row.Scale)}", GUILayout.Height(EditorGUIUtility.singleLineHeight));
+            using (new EditorGUI.DisabledScope(Application.isPlaying))
+                if (GUILayout.Button("Bu adımın hayaletini göster")) LDExampleBuilder.ShowGhosts(step.Table);
         }
 
         if (step.Terms.Length > 0)

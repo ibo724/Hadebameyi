@@ -48,4 +48,7 @@ public sealed class LDLesson
 {
     public string Id, Title;
     public LDStep[] Steps;
+    /// <summary>The finished layout, for ghosts and the worked example; null when the lesson has none.</summary>
+    public LDTableRow[] Table;
+    public string ExampleScenePath;
 }

@@ -99,7 +99,7 @@ public static class LDKit
         }
     }
 
-    private static GameObject Box(string name, Vector3 size, LDRoleType role, string material)
+    public static GameObject Box(string name, Vector3 size, LDRoleType role, string material)
     {
         ProBuilderMesh pb = ShapeGenerator.GenerateCube(PivotLocation.Center, size);
         return Finish(pb, name, role, material);
@@ -155,14 +155,22 @@ public static class LDKit
             if (existing.GetComponent<LDRole>() == null) Undo.AddComponent<LDRole>(existing).role = part.Role;
             return existing;
         }
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        go.name = "ScaleRef";
-        go.transform.position = center;
-        go.GetComponent<MeshRenderer>().sharedMaterial = LDMaterials.Get(part.Material);
-        go.AddComponent<LDRole>().role = part.Role;
+        GameObject go = PlayerCapsule(center);
         Transform arena = ArenaRoot();
         if (arena != null) go.transform.SetParent(arena, true);
         Undo.RegisterCreatedObjectUndo(go, "LD oyuncu girişi");
+        return go;
+    }
+
+    /// <summary>The ScaleRef capsule, left out of NavMesh bakes so it doesn't punch a hole at the spawn.</summary>
+    public static GameObject PlayerCapsule(Vector3 center)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        go.name = "ScaleRef";
+        go.transform.position = center;
+        go.GetComponent<MeshRenderer>().sharedMaterial = LDMaterials.Get(LDMaterials.Kirmizi);
+        go.AddComponent<LDRole>().role = LDRoleType.OyuncuGirisi;
+        go.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
         return go;
     }
 

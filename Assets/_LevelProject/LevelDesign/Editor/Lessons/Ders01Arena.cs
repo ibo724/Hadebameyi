@@ -44,6 +44,8 @@ public static class Ders01Arena
     {
         Id = Id,
         Title = "Ders 1: Çatışma arenası",
+        Table = Table,
+        ExampleScenePath = "Assets/_LevelProject/LevelDesign/Scenes/LD_Ders01_Ornek.unity",
         Steps = new[]
         {
             new LDStep
