@@ -41,6 +41,12 @@ public sealed class LDLessonWindow : EditorWindow
 
     private void OnSelectionChange() => Repaint();
 
+    // The Analysis tab lists live test enemies while playing.
+    private void OnInspectorUpdate()
+    {
+        if (Application.isPlaying && tab == Tab.Analiz) Repaint();
+    }
+
     private void OnGUI()
     {
         InitStyles();

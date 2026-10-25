@@ -26,6 +26,7 @@ public static class LDNavTools
             {
                 string path = $"{folder}/{scene.name}_NavMesh{(i == 0 ? "" : i.ToString())}.asset";
                 AssetDatabase.DeleteAsset(path);
+                if (surfaces[i].navMeshData == null) continue;   // nothing to bake (no geometry)
                 AssetDatabase.CreateAsset(surfaces[i].navMeshData, path);
                 EditorUtility.SetDirty(surfaces[i]);
             }
