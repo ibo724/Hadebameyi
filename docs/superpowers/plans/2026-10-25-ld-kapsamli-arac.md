@@ -45,6 +45,6 @@ Kullanıcı FEAR tarzı düşman yapay zekâsına uygun FPS level'ları kurmayı
 - [x] E Ders 3: rotalar ve flank (112 test). Bulgu: Ders 1 arenasında rotalar ~38° — koridor kuzey ağzı flank vermiyor; Ders 3 bunu öğretir
 - [x] F Maruziyet haritası ve Analiz sekmesi (120 test)
 - [x] G Test düşmanı (karar mantığı 9 EditMode testi + 3 PlayMode testi; flank ve yer değiştirme testleri mutasyonla doğrulandı)
-- [ ] H Ders 4–6
+- [x] H Ders 4 tempo (kural 16–17), Ders 5 dikeylik (kural 18–19), Ders 6 okunabilirlik (kural 20–22) — 165 EditMode testi. Bulgu: örnek kurucu merdivenleri kutu kuruyordu, düzeltildi
 - [x] Ertelenen küçük düzeltmeler (overlay görünür, Undo adı, önbellek, Göster gizleme)
 - [ ] Son gözden geçirme
