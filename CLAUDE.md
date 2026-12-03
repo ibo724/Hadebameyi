@@ -24,13 +24,15 @@
 | `Assets/_LevelProject/Scripts/` | `LevelDoor`, `LevelPlaytestBootstrap`, `LevelPlaytestController` | Sahnede `VillaMission` yoksa Play'de oyuncu `ScaleRef` adlı nesnenin yerinde doğar. |
 | `Assets/` kökündeki `GardenTextures`, `Material`, `Prefabs`, `Scenes`, `New Terrain.asset` | Eski prototip dosyaları | Editör scriptleri bazı yolları metin olarak kullanıyor; taşımadan önce `grep` ile yol referanslarını ara. |
 | `Documents/` | Ekip ve araç rehberleri, `Documents/Jam/Hata_Listesi.md` | |
-| `Tools/` | `Setup-Git.ps1` (ekip kurulumu), `Run-LD-Tests.sh`, `Build-Villa.ps1` | |
+| `Tools/` | `Setup-Git.ps1` (ekip kurulumu), `Denetim.sh` (depo sağlık denetimi), `Run-LD-Tests.sh`, `Build-Villa.ps1` | |
+| `.claude/commands/denetle.md` | `/denetle` komutu: ekip gönderimlerinin denetimi | Denetleyici sohbet `../Hadebameyi-Denetim` worktree'sinde çalışır. Ayrıntı: `Documents/Jam/Denetleyici.md`. |
 
 ## Komutlar
 
 Unity açıkken batch komutları çalışmaz. Önce `Temp/UnityLockfile` var mı bak; varsa kullanıcıdan Unity'yi kapatmasını iste ya da editörden yapmasını söyle.
 
 ```bash
+./Tools/Denetim.sh [taban-commit]    # depo sağlık denetimi (.meta, GUID, LFS, çakışma, adlandırma...); Unity açıkken de çalışır
 ./Tools/Run-LD-Tests.sh              # EditMode testleri (LevelDesign.Tests)
 ./Tools/Run-LD-Tests.sh PlayMode     # PlayMode testleri (LevelDesign.PlayTests)
 "/c/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Unity.exe" -batchmode -quit -projectPath "$(pwd -W)" -logFile Logs/import.log   # depo kökünden: içe aktar, .meta üret; derleme hatası için log'da "error CS" ara
