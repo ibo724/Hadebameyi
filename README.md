@@ -1,4 +1,4 @@
-# Game Jam projesi (6 kişi)
+# Hadebameyi — Game Jam projesi (6 kişi)
 
 Unity 6 ile yapılan, F.E.A.R. tarzı düşmanlara sahip bir FPS prototipinin üzerine kurulu jam projesi. Jam'de üretilen her şey `Assets/_Game` klasörüne girer.
 
@@ -10,8 +10,9 @@ Unity 6 ile yapılan, F.E.A.R. tarzı düşmanlara sahip bir FPS prototipinin ü
 2. **Git**'i kur (Git for Windows, içinde Git LFS de gelir). Komut satırı istemeyenler **GitHub Desktop** kullanabilir.
 3. Takım liderinden GitHub deposuna davet iste, sonra depoyu klonla:
    ```
-   git clone https://github.com/ibo724/Learn_to_LD.git
+   git clone https://github.com/ibo724/Hadebameyi.git
    ```
+   Klasör yolunda Türkçe karakter ve boşluk olmasın (örnek: `C:\Projects\Hadebameyi`).
 4. Klasörün içinde kurulum betiğini **bir kez** çalıştır. Git LFS'i açar ve Unity'nin sahne birleştiricisini tanıtır:
    ```
    powershell -ExecutionPolicy Bypass -File .\Tools\Setup-Git.ps1

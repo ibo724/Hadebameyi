@@ -2,7 +2,8 @@
 
 ## Bağlam
 
-- 6 kişilik bir **game jam** projesi. Kullanıcı (Halil, GitHub `ibo724`) takım lideri. Ekip ve kurallar: `README.md`.
+- Proje adı **Hadebameyi** (GitHub: `ibo724/Hadebameyi`, Unity Product Name aynı). 6 kişilik bir **game jam** projesi. Kullanıcı (Halil, GitHub `ibo724`) takım lideri. Ekip ve kurallar: `README.md`.
+- Takım lideri depoyu yerelde `C:\Projects\Learn_to_LD` klasöründe tutuyor; diğer üyelerde klasör adı farklı olabilir. Komutlarda sabit yol değil, depo köküne göre göreli yol kullan.
 - Kullanıcıyla ve ekip belgelerinde **Türkçe** konuş. Kod tanımlayıcıları ve kod yorumları İngilizce, oyuncuya / editörde kullanıcıya görünen metinler Türkçe.
 - Temel: F.E.A.R. tarzı yapay zekâlı bir FPS prototipi ve level design öğrenme araçları. Jam içeriği `Assets/_Game` altında yazılır.
 
@@ -32,7 +33,7 @@ Unity açıkken batch komutları çalışmaz. Önce `Temp/UnityLockfile` var mı
 ```bash
 ./Tools/Run-LD-Tests.sh              # EditMode testleri (LevelDesign.Tests)
 ./Tools/Run-LD-Tests.sh PlayMode     # PlayMode testleri (LevelDesign.PlayTests)
-"/c/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Unity.exe" -batchmode -quit -projectPath "C:/Projects/Learn_to_LD" -logFile Logs/import.log   # içe aktar, .meta üret, derleme hatası için log'da "error CS" ara
+"/c/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Unity.exe" -batchmode -quit -projectPath "$(pwd -W)" -logFile Logs/import.log   # depo kökünden: içe aktar, .meta üret; derleme hatası için log'da "error CS" ara
 powershell -NoProfile -File .\Tools\Build-Villa.ps1   # prototip build'i
 ```
 
