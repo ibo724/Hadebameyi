@@ -1,0 +1,16 @@
+# Sahneler
+
+**Altın kural: bir sahneyi aynı anda yalnızca bir kişi düzenler.** Unity sahneleri iki kişi aynı anda değiştirince birleştirmek çok zordur.
+
+- Gerçek sahneler (menü, level'lar) bu klasörde durur. Her sahnenin bir sahibi var; başkasının sahnesini açıp **kaydetme**.
+- Bir şeyi denemek için `Sandbox/` içindeki kendi sahneni kullan.
+- Sahneye bir şey eklemek istiyorsan onu prefab yap ve sahibine haber ver; o kendi sahnesine koysun.
+
+## Sahiplik tablosu
+
+Sahne oluşturuldukça bu tabloyu güncelle.
+
+| Sahne | Sahibi | Not |
+|---|---|---|
+| (örnek) `MainMenu.unity` | Takım lideri | |
+| (örnek) `Level01.unity` | Level designer | |
