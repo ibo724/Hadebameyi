@@ -4,12 +4,12 @@
 
 ## Açılacak dosyalar
 
-- [Windows uygulaması](/C:/Projects/Learn_to_LD/Builds/Villa_Operation/Villa_Operation.exe)
-- [Unity oyun sahnesi](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Scenes/Villa_Operation.unity)
-- [Yarınki sıralı kontrol listesi](/C:/Projects/Learn_to_LD/Documents/Villa_FPS_Yarin_Kontrol_Listesi.md)
-- [Devralma ve günlük dosyaları](/C:/Projects/Learn_to_LD/Documents/Villa_FPS_Devralma_Notlari.md)
-- [Sanat rehberi](/C:/Projects/Learn_to_LD/Documents/Villa_FPS_Sanat_Rehberi.md)
-- [Türkçe dengeleme ve sahne düzenleme rehberi](/C:/Projects/Learn_to_LD/Documents/Villa_FPS_Dengeleme_Rehberi.md)
+- [Windows uygulaması](../Builds/Villa_Operation/Villa_Operation.exe)
+- [Unity oyun sahnesi](../Assets/_LevelProject/FPS/Scenes/Villa_Operation.unity)
+- [Yarınki sıralı kontrol listesi](../Documents/Villa_FPS_Yarin_Kontrol_Listesi.md)
+- [Devralma ve günlük dosyaları](../Documents/Villa_FPS_Devralma_Notlari.md)
+- [Sanat rehberi](../Documents/Villa_FPS_Sanat_Rehberi.md)
+- [Türkçe dengeleme ve sahne düzenleme rehberi](../Documents/Villa_FPS_Dengeleme_Rehberi.md)
 
 Windows uygulaması 1280×720 boyutunda, yeniden boyutlandırılabilir pencerede başlar. Uygulamanın yanındaki Data klasörü ve DLL dosyaları aynı klasörde kalmalıdır. Paket yaklaşık 165 MiB'dir; yalnız exe'yi taşımak yeterli değildir.
 
@@ -50,7 +50,7 @@ Windows uygulaması 1280×720 boyutunda, yeniden boyutlandırılabilir pencerede
 - Derlemenin değiştirdiği kaynak grafik/kalite ve genel proje ayarları geri alındı. FPS'ye ait Forward pipeline ve materyaller ayrı varlıklarda tutuluyor.
 - Son kod incelemesi statik olarak yapıldı. Derleme kaydı `BUILD_INFO.json`, paket sürümünü, sahne ve kullanılan denge profili kimliklerini, sonucu ve `manualVerification: NOT RUN` durumunu içerir.
 
-[Derleme özeti](/C:/Projects/Learn_to_LD/Logs/VillaFPS/windows-build.txt), [uyarı ayrıntısı](/C:/Projects/Learn_to_LD/Logs/VillaFPS/build-messages.txt), [paket kimliği](/C:/Projects/Learn_to_LD/Builds/Villa_Operation/BUILD_INFO.json) ve [sahne hazırlama kaydı](/C:/Projects/Learn_to_LD/Logs/VillaFPS/preparation.json) projede bırakıldı.
+[Derleme özeti](../Logs/VillaFPS/windows-build.txt), [uyarı ayrıntısı](../Logs/VillaFPS/build-messages.txt), [paket kimliği](../Builds/Villa_Operation/BUILD_INFO.json) ve [sahne hazırlama kaydı](../Logs/VillaFPS/preparation.json) projede bırakıldı.
 
 ## Henüz yapılmayanlar
 

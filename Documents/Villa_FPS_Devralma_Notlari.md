@@ -2,7 +2,7 @@
 
 ## Nereden başlayacaksın?
 
-- Windows paketi: `C:\Projects\Learn_to_LD\Builds\Villa_Operation\Villa_Operation.exe`
+- Windows paketi: `C:\Projects\Hadebameyi\Builds\Villa_Operation\Villa_Operation.exe`
 - Unity sahnesi: `Assets/_LevelProject/FPS/Scenes/Villa_Operation.unity`
 - Sıralı kontrol: `Documents/Villa_FPS_Yarin_Kontrol_Listesi.md`
 - Dengeleme rehberi: `Documents/Villa_FPS_Dengeleme_Rehberi.md`
@@ -63,7 +63,7 @@ Yeni paket önce ayrı bir staging klasöründe derlenir. Derleme başarıyla ta
 
 İlk kontrol için listede 15–20 dakikalık rota var. Bir yerde sorun çıkarsa madde numarasını, yaptığın işlemi, odanın/nesnenin yerini ve varsa ilk Console hatasını kaydet. Windows paketine özel sorunlarda `Player.log` konumu da kontrol listesinde bulunuyor.
 
-Windows paketinin günlüğü `C:\Users\halil\AppData\LocalLow\DefaultCompany\Villa Operasyonu\Player.log` konumundadır. Kaynak Unity projesi **Learn_to_LD** ürün adını korur; bu adla oluşturulan başka bir player'ın günlüğü `C:\Users\halil\AppData\LocalLow\DefaultCompany\Learn_to_LD\Player.log` yolunda olur. Unity Play sorunlarını Console veya `C:\Users\halil\AppData\Local\Unity\Editor\Editor.log` günlüğünden, teslim edilen Windows paketi sorunlarını **Villa Operasyonu** Player.log dosyasından takip et.
+Windows paketinin günlüğü `C:\Users\halil\AppData\LocalLow\DefaultCompany\Villa Operasyonu\Player.log` konumundadır. Kaynak Unity projesi **Hadebameyi** ürün adını korur; bu adla oluşturulan başka bir player'ın günlüğü `C:\Users\halil\AppData\LocalLow\DefaultCompany\Hadebameyi\Player.log` yolunda olur. Unity Play sorunlarını Console veya `C:\Users\halil\AppData\Local\Unity\Editor\Editor.log` günlüğünden, teslim edilen Windows paketi sorunlarını **Villa Operasyonu** Player.log dosyasından takip et.
 
 ## Sonraki çalışma
 

@@ -37,10 +37,10 @@ Atış geri bildirimi de geometriktir: kısa namlu parlaması, küçük sekizgen
 
 **Projede karşılıkları**
 
-- [Palet ve materyal üretimi](/C:/Projects/Learn_to_LD/Assets/_LevelProject/Editor/VillaArt.cs), [sıva materyali](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Materials/Plaster.mat), [bakır materyali](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Materials/Copper.mat).
-- [Mat yüzey shader’ı](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Shaders/VillaMatte.shader), [su shader’ı](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Shaders/VillaWater.shader), [gökyüzü shader’ı](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Shaders/VillaSky.shader).
-- [Karabina prefabı](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Prefabs/Carbine.prefab), [muhafız prefabı](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Prefabs/Guard.prefab), [geometrik model üretimi](/C:/Projects/Learn_to_LD/Assets/_LevelProject/Editor/VillaModelFactory.cs).
-- [Ortak bevel mesh’i](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Meshes/BevelBox3D.asset), [geometrik darbe ve namlu efektleri](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Scripts/VillaImpactEffects.cs).
-- [FPS sahnesi](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Scenes/Villa_Operation.unity), [Forward pipeline](/C:/Projects/Learn_to_LD/Assets/_LevelProject/FPS/Rendering/VillaForwardPipeline.asset), [yarınki kontrol listesi](/C:/Projects/Learn_to_LD/Documents/Villa_FPS_Yarin_Kontrol_Listesi.md).
+- [Palet ve materyal üretimi](../Assets/_LevelProject/Editor/VillaArt.cs), [sıva materyali](../Assets/_LevelProject/FPS/Materials/Plaster.mat), [bakır materyali](../Assets/_LevelProject/FPS/Materials/Copper.mat).
+- [Mat yüzey shader’ı](../Assets/_LevelProject/FPS/Shaders/VillaMatte.shader), [su shader’ı](../Assets/_LevelProject/FPS/Shaders/VillaWater.shader), [gökyüzü shader’ı](../Assets/_LevelProject/FPS/Shaders/VillaSky.shader).
+- [Karabina prefabı](../Assets/_LevelProject/FPS/Prefabs/Carbine.prefab), [muhafız prefabı](../Assets/_LevelProject/FPS/Prefabs/Guard.prefab), [geometrik model üretimi](../Assets/_LevelProject/Editor/VillaModelFactory.cs).
+- [Ortak bevel mesh’i](../Assets/_LevelProject/FPS/Meshes/BevelBox3D.asset), [geometrik darbe ve namlu efektleri](../Assets/_LevelProject/FPS/Scripts/VillaImpactEffects.cs).
+- [FPS sahnesi](../Assets/_LevelProject/FPS/Scenes/Villa_Operation.unity), [Forward pipeline](../Assets/_LevelProject/FPS/Rendering/VillaForwardPipeline.asset), [yarınki kontrol listesi](../Documents/Villa_FPS_Yarin_Kontrol_Listesi.md).
 
 Bu görünüm Unity URP ve projedeki özel shader’larla hazırlanmıştır; Flat Kit veya başka ücretli shader paketi gerektirmez.

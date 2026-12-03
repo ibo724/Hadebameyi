@@ -8,7 +8,7 @@ Liste 0.2.1 prototipinin kontrollerini içerir. Sayısal beklentiler varsayılan
 
 ## Başlatmak için iki seçenek
 
-**Windows paketi:** `C:\Projects\Learn_to_LD\Builds\Villa_Operation\Villa_Operation.exe` dosyasını aç. Yanındaki `Villa_Operation_Data` klasörünü ve Unity dosyalarını birlikte tut; yalnız exe'yi başka yere taşıma. Kontrolü bu paketle yapıyorsan aşağıdaki Play başlat/durdur adımları yerine oyunu aç/kapat.
+**Windows paketi:** `C:\Projects\Hadebameyi\Builds\Villa_Operation\Villa_Operation.exe` dosyasını aç. Yanındaki `Villa_Operation_Data` klasörünü ve Unity dosyalarını birlikte tut; yalnız exe'yi başka yere taşıma. Kontrolü bu paketle yapıyorsan aşağıdaki Play başlat/durdur adımları yerine oyunu aç/kapat.
 
 Paket 1280×720 pencereli ve pencere boyutu değiştirilebilir biçimde hazırlanıyor. Bu build seçimi kaynak projenin Player Settings ayarlarını değiştirmiyor. Boyut/oran kontrolünü Windows penceresini küçültüp büyüterek de yapabilirsin.
 
@@ -129,4 +129,4 @@ Ekran görüntüsünde **Game veya Scene'deki sorunlu yeri** ve ayrıca **Consol
 
 Windows paketinde Console bulunmaz. Hata olursa oyunu kapatmadan önce sorunun görüntüsünü al; ardından `C:\Users\halil\AppData\LocalLow\DefaultCompany\Villa Operasyonu\Player.log` dosyasını da paylaşabilirsin. Paket ürün adı **Villa Operasyonu** olduğu için Windows oyun günlüğü bu klasöre yazılır. Dosya oyunu sen çalıştırdıktan sonra oluşur veya güncellenir.
 
-Unity Play kontrolünde Console ve `C:\Users\halil\AppData\Local\Unity\Editor\Editor.log` günlüğünü kullan. Kaynak proje ürün adı **Learn_to_LD** olarak kalır; bu adla oluşturulan bir player'ın günlük yolu `C:\Users\halil\AppData\LocalLow\DefaultCompany\Learn_to_LD\Player.log` olur. Bunu teslim edilen Windows paketinin **Villa Operasyonu** Player.log dosyasıyla karıştırma; Unity Play hataları için esas kayıt Console/Editor günlüğüdür.
+Unity Play kontrolünde Console ve `C:\Users\halil\AppData\Local\Unity\Editor\Editor.log` günlüğünü kullan. Kaynak proje ürün adı **Hadebameyi** olarak kalır; bu adla oluşturulan bir player'ın günlük yolu `C:\Users\halil\AppData\LocalLow\DefaultCompany\Hadebameyi\Player.log` olur. Bunu teslim edilen Windows paketinin **Villa Operasyonu** Player.log dosyasıyla karıştırma; Unity Play hataları için esas kayıt Console/Editor günlüğüdür.

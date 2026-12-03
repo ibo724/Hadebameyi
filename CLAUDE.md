@@ -3,7 +3,7 @@
 ## Bağlam
 
 - Proje adı **Hadebameyi** (GitHub: `ibo724/Hadebameyi`, Unity Product Name aynı). 6 kişilik bir **game jam** projesi. Kullanıcı (Halil, GitHub `ibo724`) takım lideri. Ekip ve kurallar: `README.md`.
-- Takım lideri depoyu yerelde `C:\Projects\Learn_to_LD` klasöründe tutuyor; diğer üyelerde klasör adı farklı olabilir. Komutlarda sabit yol değil, depo köküne göre göreli yol kullan.
+- Takım lideri depoyu yerelde `C:\Projects\Hadebameyi` klasöründe tutuyor; diğer üyelerde klasör yolu farklı olabilir. Komutlarda sabit yol değil, depo köküne göre göreli yol kullan.
 - Kullanıcıyla ve ekip belgelerinde **Türkçe** konuş. Kod tanımlayıcıları ve kod yorumları İngilizce, oyuncuya / editörde kullanıcıya görünen metinler Türkçe.
 - Temel: F.E.A.R. tarzı yapay zekâlı bir FPS prototipi ve level design öğrenme araçları. Jam içeriği `Assets/_Game` altında yazılır.
 
