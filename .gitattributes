@@ -172,3 +172,7 @@ LightingData.asset     binary
 
 # Shell scripts keep LF line endings: Git Bash cannot run them with CRLF.
 *.sh                    text eol=lf
+
+# Unity rewrites its JSON settings (ProjectSettings/Packages/*, Packages/manifest.json) with LF.
+# Checking them out with CRLF made every teammate see phantom changes after opening the project.
+*.json                  text eol=lf
