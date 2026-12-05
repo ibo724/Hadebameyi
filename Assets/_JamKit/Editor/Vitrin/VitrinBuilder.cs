@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Builds the showcase scene: one room per kit module, connected by a corridor along +Z.
+/// The scene is generated; rebuild it instead of editing it by hand.
+/// </summary>
+public static class VitrinBuilder
+{
+    public const string ScenePath = "Assets/_JamKit/Vitrin/Vitrin.unity";
+    public const float RoomSize = 16f;
+    public const float RoomStep = 22f;
+
+    [MenuItem("Tools/Hadebameyi/Vitrin/Vitrin sahnesini kur")]
+    public static void BuildMenu()
+    {
+        if (EditorApplication.isPlaying) throw new InvalidOperationException("Play modundayken Vitrin kurulamaz.");
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        Build();
+    }
+
+    [MenuItem("Tools/Hadebameyi/Vitrin/Vitrin sahnesini aç")]
+    public static void Open()
+    {
+        if (!System.IO.File.Exists(ScenePath)) Build();
+        else if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
+    }
+
+    public static Scene Build()
+    {
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        SetupLighting();
+
+        var flow = new GameObject("Akis");
+        flow.AddComponent<GameLoop>();
+
+        var spawn = new GameObject("OyuncuGirisi");
+        spawn.transform.position = new Vector3(0f, 0f, -RoomSize * 0.5f + 1.5f);
+        var playerSpawn = spawn.AddComponent<PlayerSpawn>();
+        playerSpawn.playerPrefab = JamKitPlayerAssets.Prefab;
+
+        var roomsRoot = new GameObject("Odalar").transform;
+        List<(VitrinRoomAttribute info, MethodInfo method)> rooms = FindRooms();
+        for (int i = 0; i < rooms.Count; i++)
+        {
+            var room = new GameObject($"Oda_{i:00}_{rooms[i].method.Name.Replace("Room_", "")}").transform;
+            room.SetParent(roomsRoot, false);
+            room.localPosition = new Vector3(0f, 0f, i * RoomStep);
+            var ctx = new VitrinContext(room, rooms[i].info.Title, i == 0, i == rooms.Count - 1);
+            ctx.BuildShell();
+            rooms[i].method.Invoke(null, new object[] { ctx });
+            if (i < rooms.Count - 1) ctx.BuildCorridor(RoomStep - RoomSize);
+        }
+
+        JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Vitrin");
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        try
+        {
+            LDNavTools.BakeActiveScene(true);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Vitrin NavMesh bake edilemedi: " + e.Message);
+        }
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        Debug.Log($"VITRIN_READY: {rooms.Count} oda");
+        return scene;
+    }
+
+    private static List<(VitrinRoomAttribute, MethodInfo)> FindRooms()
+    {
+        return TypeCache.GetMethodsWithAttribute<VitrinRoomAttribute>()
+            .Where(m => m.IsStatic && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(VitrinContext))
+            .Select(m => (m.GetCustomAttribute<VitrinRoomAttribute>(), m))
+            .OrderBy(r => r.Item1.Order)
+            .ToList();
+    }
+
+    private static void SetupLighting()
+    {
+        var sun = new GameObject("Gunes").AddComponent<Light>();
+        sun.type = LightType.Directional;
+        sun.color = new Color(1f, 0.94f, 0.84f);
+        sun.intensity = 1.2f;
+        sun.shadows = LightShadows.Soft;
+        sun.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
+        RenderSettings.sun = sun;
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.76f);
+        RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.48f);
+        RenderSettings.ambientGroundColor = new Color(0.28f, 0.25f, 0.22f);
+    }
+}

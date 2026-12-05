@@ -1,0 +1,34 @@
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>Bakes the default player data asset and the Player_FPS prefab from PlayerFactory.</summary>
+public static class JamKitPlayerAssets
+{
+    public const string DataPath = "Assets/_JamKit/Settings/PlayerData_Varsayilan.asset";
+    public const string PrefabPath = "Assets/_JamKit/Prefabs/Player/Player_FPS.prefab";
+
+    [MenuItem("Tools/Hadebameyi/Kurulum/Oyuncu prefab'ını yeniden kur")]
+    public static void Build()
+    {
+        var data = AssetDatabase.LoadAssetAtPath<PlayerData>(DataPath);
+        if (data == null)
+        {
+            data = ScriptableObject.CreateInstance<PlayerData>();
+            AssetDatabase.CreateAsset(data, DataPath);
+        }
+        JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Prefabs/Player");
+        PlayerMotor motor = PlayerFactory.Build(Vector3.zero, 0f, data);
+        try
+        {
+            PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(motor.gameObject);
+        }
+        AssetDatabase.SaveAssets();
+    }
+
+    public static PlayerMotor Prefab => AssetDatabase.LoadAssetAtPath<PlayerMotor>(PrefabPath);
+    public static PlayerData DefaultData => AssetDatabase.LoadAssetAtPath<PlayerData>(DataPath);
+}

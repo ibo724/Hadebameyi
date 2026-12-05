@@ -70,6 +70,7 @@ public sealed class GameLoop : MonoBehaviour
         Current = this;
         GameTime.ResetAll();
         GameInput.PushLock(this);
+        PlayerSpawn.SpawnAtScaleRefIfNeeded();
     }
 
     private void OnEnable()
