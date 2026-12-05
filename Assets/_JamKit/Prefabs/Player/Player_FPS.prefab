@@ -183,6 +183,7 @@ GameObject:
   - component: {fileID: 7045584532870082269}
   - component: {fileID: 6588946711013775563}
   - component: {fileID: 8052364367436374009}
+  - component: {fileID: 201368857463261818}
   m_Layer: 12
   m_Name: Player_FPS
   m_TagString: Untagged
@@ -300,3 +301,20 @@ MonoBehaviour:
   range: 2.5
   radius: 0.08
   eye: {fileID: 9122070979319540084}
+--- !u!114 &201368857463261818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f70ba1ac37b74354fbc4a864160a392b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerAudio
+  footstep: {fileID: 11400000, guid: f169699ac10da214b9a07e33e4b4326c, type: 2}
+  jump: {fileID: 0}
+  land: {fileID: 11400000, guid: da9cb1253a13a9844b75cb70b613638e, type: 2}
+  hurt: {fileID: 11400000, guid: 63ccf45eb9834c74993e6946596cf229, type: 2}
+  landSoundSpeed: 4

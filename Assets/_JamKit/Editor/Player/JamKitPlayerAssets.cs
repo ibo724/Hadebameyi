@@ -18,6 +18,10 @@ public static class JamKitPlayerAssets
         }
         JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Prefabs/Player");
         PlayerMotor motor = PlayerFactory.Build(Vector3.zero, 0f, data);
+        var audio = motor.GetComponent<PlayerAudio>();
+        audio.footstep = JamKitAudioSetup.Cue("Adim");
+        audio.land = JamKitAudioSetup.Cue("Adim_Yumusak");
+        audio.hurt = JamKitAudioSetup.Cue("Oyuncu_Hasar");
         try
         {
             PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);

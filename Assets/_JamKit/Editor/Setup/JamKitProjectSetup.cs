@@ -31,6 +31,7 @@ public static class JamKitProjectSetup
         ApplyPlayerSettings();
         ApplyEditorSettings();
         JamKitInputSetup.Apply();
+        JamKitAudioSetup.Apply();
         AssetDatabase.SaveAssets();
         Debug.Log("JAMKIT_SETUP_READY");
     }
