@@ -37,6 +37,7 @@ public static class PlayerFactory
         root.AddComponent<Interactor>().eye = camera.transform;
         root.AddComponent<PlayerAudio>();
         root.AddComponent<PlayerInventory>();
+        root.AddComponent<PlayerWeapons>();
         return motor;
     }
 }

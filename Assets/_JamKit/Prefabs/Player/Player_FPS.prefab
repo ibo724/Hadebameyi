@@ -202,6 +202,7 @@ GameObject:
   - component: {fileID: 8052364367436374009}
   - component: {fileID: 201368857463261818}
   - component: {fileID: 7750669643759683884}
+  - component: {fileID: 9059937694330591404}
   m_Layer: 12
   m_Name: Player_FPS
   m_TagString: Untagged
@@ -351,3 +352,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c946f3c532ef59b46ba3e318680aea17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: JamKit::PlayerInventory
+--- !u!114 &9059937694330591404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48421d2e30466c541b39d09df6894e2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerWeapons
+  loadout: []

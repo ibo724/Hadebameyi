@@ -44,8 +44,15 @@ public sealed class DebugPanel : MonoBehaviour
             fpsTimer = 0f;
         }
         if (noclip) Fly();
+    }
+
+    /// <summary>Writes invincibility only when the toggle changes, so other systems (cutscenes) keep control otherwise.</summary>
+    private void SetGod(bool value)
+    {
+        if (value == god) return;
+        god = value;
         PlayerMotor player = PlayerMotor.Current;
-        if (player != null && player.GetComponent<Health>() is Health h) h.Invincible = god;
+        if (player != null && player.GetComponent<Health>() is Health h) h.Invincible = value;
     }
 
     private void SetPanel(bool open)
@@ -136,7 +143,7 @@ public sealed class DebugPanel : MonoBehaviour
         GUILayout.BeginArea(new Rect(10, 10, 300, Screen.height - 20), GUI.skin.box);
         GUILayout.Label("HİLE PANELİ (F1 kapat · F3 durum)", label);
         scroll = GUILayout.BeginScrollView(scroll);
-        god = GUILayout.Toggle(god, " Ölümsüzlük", button);
+        SetGod(GUILayout.Toggle(god, " Ölümsüzlük", button));
         bool fly = GUILayout.Toggle(noclip, " Uçma / duvardan geçme (noclip)", button);
         if (fly != noclip) SetNoclip(fly);
         GUILayout.Label($"Zaman ölçeği: {timeScale:0.##}", label);

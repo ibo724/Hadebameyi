@@ -18,6 +18,8 @@ public sealed class PlayerSpawn : MonoBehaviour
     public bool respawnAtCheckpoints;
     [Tooltip("Yeniden doğma hakkı (-1 = sınırsız).")]
     public int lives = -1;
+    [Tooltip("Oyuncu bu silahlarla başlar (boşsa silahsız).")]
+    public WeaponData[] startingWeapons = new WeaponData[0];
 
     private static readonly string[] ScaleRefNames = { "ScaleRef", "ScaleReference" };
 
@@ -31,6 +33,9 @@ public sealed class PlayerSpawn : MonoBehaviour
             vitals.respawnAtCheckpoint = respawnAtCheckpoints;
             vitals.lives = lives;
         }
+        var weapons = player.GetComponent<PlayerWeapons>();
+        if (weapons != null)
+            foreach (WeaponData w in startingWeapons) weapons.Give(w);
     }
 
     /// <summary>Spawns (or moves) the player at a point. Returns the active player.</summary>

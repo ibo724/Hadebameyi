@@ -48,6 +48,8 @@ public static class VitrinBuilder
         var playerSpawn = spawn.AddComponent<PlayerSpawn>();
         playerSpawn.playerPrefab = JamKitPlayerAssets.Prefab;
         playerSpawn.respawnAtCheckpoints = true;
+        WeaponData pistol = JamKitWeaponAssets.Get("WPN_Tabanca");
+        if (pistol != null) playerSpawn.startingWeapons = new[] { pistol };
 
         if (JamKitHudBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitHudBuilder.Prefab);
         if (JamKitMenuBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitMenuBuilder.Prefab);
@@ -72,10 +74,12 @@ public static class VitrinBuilder
         try
         {
             LDNavTools.BakeActiveScene(true);
+            LevelQuickTools.AutoAssignRoles();
+            LevelQuickTools.GenerateCoverPoints();
         }
         catch (Exception e)
         {
-            Debug.LogWarning("Vitrin NavMesh bake edilemedi: " + e.Message);
+            Debug.LogWarning("Vitrin NavMesh/siper hazırlığı yapılamadı: " + e.Message);
         }
         EditorSceneManager.SaveScene(scene, ScenePath);
         Debug.Log($"VITRIN_READY: {rooms.Count} oda");

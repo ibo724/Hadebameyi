@@ -5,6 +5,8 @@ public enum PickupKind
 {
     [InspectorName("Eşya (anahtar, parça)")] Item,
     [InspectorName("Can")] Health,
+    [InspectorName("Silah")] Weapon,
+    [InspectorName("Cephane")] Ammo,
     [InspectorName("Yalnız olay")] EventOnly
 }
 
@@ -20,6 +22,8 @@ public sealed class Pickup : MonoBehaviour, IInteractable
     public ItemDefinition item;
     [Min(1)] public int amount = 1;
     [Tooltip("Can paketi miktarı.")] public float healAmount = 35f;
+    [Tooltip("Silah ya da cephane türü (cephanede boşsa elindeki silah).")] public WeaponData weapon;
+    [Min(1), Tooltip("Cephane miktarı.")] public int ammo = 30;
     [Tooltip("Açık: üstünden geçince alınır. Kapalı: bakıp E'ye basınca.")] public bool collectOnTouch = true;
     [Tooltip("Bu kadar saniye sonra yeniden çıkar (0 = bir kez).")] public float respawnSeconds;
     [Tooltip("Hareketli görsel (boşsa ilk çocuk).")] public Transform visual;
@@ -71,6 +75,17 @@ public sealed class Pickup : MonoBehaviour, IInteractable
                 if (health == null || !health.Heal(healAmount)) return false;
                 HudController.Toast($"+{Mathf.RoundToInt(healAmount)} CAN", 1.5f);
                 break;
+            case PickupKind.Weapon:
+                var arsenal = collector.GetComponent<PlayerWeapons>();
+                if (arsenal == null || weapon == null || !arsenal.Give(weapon)) return false;
+                HudController.Toast($"+ {weapon.displayName}", 1.8f);
+                break;
+            case PickupKind.Ammo:
+                var guns = collector.GetComponent<PlayerWeapons>();
+                WeaponData type = weapon != null ? weapon : guns != null && guns.Active != null ? guns.Active.data : null;
+                if (guns == null || type == null || !guns.AddAmmo(type, ammo)) return false;
+                HudController.Toast($"+{ammo} MERMİ", 1.5f);
+                break;
             case PickupKind.Item:
                 var inventory = collector.GetComponent<PlayerInventory>();
                 if (inventory == null || item == null) return false;
@@ -102,7 +117,9 @@ public sealed class Pickup : MonoBehaviour, IInteractable
     public string GetPrompt(Interactor who)
     {
         if (collectOnTouch) return "";
-        return kind == PickupKind.Item && item != null ? $"Al: {item.displayName}" : "Al";
+        if (kind == PickupKind.Item && item != null) return $"Al: {item.displayName}";
+        if (kind == PickupKind.Weapon && weapon != null) return $"Al: {weapon.displayName}";
+        return "Al";
     }
 
     public bool CanInteract(Interactor who) => !collectOnTouch && hiddenUntil < 0f;
