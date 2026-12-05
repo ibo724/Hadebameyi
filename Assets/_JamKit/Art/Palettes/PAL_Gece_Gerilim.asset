@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7bdb19328324f44ba0ece1b2ad2f3d1, type: 3}
+  m_Name: PAL_Gece_Gerilim
+  m_EditorClassIdentifier: JamKit::Palette
+  style: "Soluk mor-gri gece, s\u0131cak ten rengi ve kan k\u0131rm\u0131z\u0131s\u0131;
+    az \u0131\u015F\u0131k, uzun g\xF6lgeler."
+  mood: "Ay \u0131\u015F\u0131\u011F\u0131 so\u011Fuk ve zay\u0131f; pratik lambalar
+    s\u0131cak sar\u0131. Karanl\u0131k b\xF6lgeler mor-gri."
+  entries:
+  - role: Zemin
+    color: {r: 0.16862746, g: 0.16470589, b: 0.2, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Duvar
+    color: {r: 0.23137255, g: 0.22352941, b: 0.2784314, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Ikincil_Duvar
+    color: {r: 0.31764707, g: 0.2784314, b: 0.36078432, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Siper
+    color: {r: 0.41960785, g: 0.36862746, b: 0.38431373, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Metal
+    color: {r: 0.4862745, g: 0.5254902, b: 0.5686275, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Esya
+    color: {r: 0.36078432, g: 0.29411766, b: 0.24313726, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Karakter
+    color: {r: 0.8509804, g: 0.79607844, b: 0.72156864, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Karakter_Ikincil
+    color: {r: 0.54901963, g: 0.23137255, b: 0.23137255, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Koyu
+    color: {r: 0.08627451, g: 0.08235294, b: 0.10980392, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Vurgu
+    color: {r: 0.9098039, g: 0.7647059, b: 0.41568628, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  - role: Tehlike
+    color: {r: 0.7019608, g: 0.14901961, b: 0.1764706, a: 1}
+    shade: {r: 0, g: 0, b: 0, a: 0}
+  skyTop: {r: 0.05490196, g: 0.050980393, b: 0.08627451, a: 1}
+  skyHorizon: {r: 0.18039216, g: 0.16470589, b: 0.2509804, a: 1}
+  skyBottom: {r: 0.039215688, g: 0.039215688, b: 0.05882353, a: 1}
+  fog: {r: 0.11764706, g: 0.10980392, b: 0.15686275, a: 1}
+  uiPanel: {r: 0.1, g: 0.14, b: 0.16, a: 0.85}
+  uiText: {r: 0.95, g: 0.92, b: 0.86, a: 1}
+  uiAccent: {r: 0.9098039, g: 0.7647059, b: 0.41568628, a: 1}
+  uiDanger: {r: 0.7019608, g: 0.14901961, b: 0.1764706, a: 1}

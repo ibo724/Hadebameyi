@@ -96,5 +96,7 @@ public static class VitrinBuilder
         RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.76f);
         RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.48f);
         RenderSettings.ambientGroundColor = new Color(0.28f, 0.25f, 0.22f);
+        Palette palette = Palette.Active;
+        if (palette != null && PaletteTools.SkyFor(palette) is Material sky && sky != null) RenderSettings.skybox = sky;
     }
 }

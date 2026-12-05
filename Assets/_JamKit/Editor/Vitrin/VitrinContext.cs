@@ -21,7 +21,23 @@ public sealed class VitrinContext
 
     public float Half => VitrinBuilder.RoomSize * 0.5f;
 
-    public static Material Mat(string name) => AssetDatabase.LoadAssetAtPath<Material>(MaterialRoot + name + ".mat");
+    /// <summary>Greybox material name → palette role, so the showcase wears the active palette.</summary>
+    private static readonly (string library, string role)[] RoleOf =
+    {
+        ("M_LVL_Zemin", "Zemin"), ("M_LVL_Duvar", "Duvar"), ("M_LVL_Metal", "Metal"), ("M_LVL_Tehlike", "Tehlike"),
+        ("M_LVL_Esya", "Esya"), ("M_LVL_SiperYuksek", "Siper"), ("M_LVL_SiperAlcak", "Siper"),
+        ("M_LVL_Tirmanma", "Vurgu"), ("M_LVL_Pervaz", "Koyu")
+    };
+
+    /// <summary>The active palette's material for a greybox material name, else the library material.</summary>
+    public static Material Mat(string name)
+    {
+        Palette palette = Palette.Active;
+        if (palette != null)
+            foreach ((string library, string role) in RoleOf)
+                if (library == name && PaletteTools.MaterialFor(palette, role) is Material m && m != null) return m;
+        return AssetDatabase.LoadAssetAtPath<Material>(MaterialRoot + name + ".mat");
+    }
 
     /// <summary>A static box with a collider; position is the box centre in room space.</summary>
     public GameObject Box(string name, Vector3 center, Vector3 size, string material = "M_LVL_Duvar", Transform parent = null)
