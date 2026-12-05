@@ -1,6 +1,6 @@
 # Jam hazırlığı: mekanikler ve araçlar — tasarım
 
-Tarih: 2026-12-05 · Durum: onay bekliyor · Jam başlangıcı: 11 Aralık 2026 Cuma
+Tarih: 2026-12-05 · Durum: onaylandı (5 Aralık, oyun büyük ihtimalle nişancı) · Jam başlangıcı: 11 Aralık 2026 Cuma
 
 ## 1. Amaç
 
@@ -27,7 +27,7 @@ Bu arada ekran palet ve atmosfer ön ayarıyla tutarlı görünmeli, oyunun sesi
 - Önce plan yapılacak, sonra mekanikler ve araçlar tek tek hazırlanacak.
 
 **Benim varsayımlarım (yanlışsa düzeltilir):**
-- Oyun birinci şahıs 3B olacak. Tür açık: nişancı olmayabilir.
+- Oyun birinci şahıs 3B olacak. Halil'e göre büyük ihtimalle nişancı; bu yüzden çatışma paketi P0'da. Diğer paketler türden bağımsız kalır.
 - Jam 48–72 saat sürüyor ve önceden hazırlanmış kod ve araçlar serbest. Kural "önceden yazılan kod beyan edilmeli" diyorsa kit ayrı klasörde ve depo herkese açık olduğu için beyan kolay.
 - Hazırlık 5–10 Aralık arasında yapılır. 10 Aralık dondurma ve ekip tanıtımı günüdür.
 - Uygulamayı Claude yapar. Halil her parçayı editörde birkaç dakika dener.
@@ -197,15 +197,15 @@ Süreler, Claude'un yazması ve Halil'in denemesi dahil kaba saatlerdir. **P0:**
 | E10 | Işınlayıcı, merdiven, zıplama pedi | — | P2 | T5 | 3 |
 | E11 | İlerleme kaydı | Son kontrol noktası, açılan level ve en iyi süre kaydedilir. | P2 | E3, U2 | 2 |
 
-### 7.4 Paket C — Çatışma (nişancı çıkarsa P0'a çıkar)
+### 7.4 Paket C — Çatışma (C1, C3, C4, C5 P0)
 
 | ID | Ad | Ne yapar | Önc. | Bağımlı | Süre |
 |---|---|---|---|---|---|
-| C1 | Silah çekirdeği | `WeaponData` SO: atış hızı, hasar, şarjör, yayılma, saçma sayısı, menzil, geri tepme, nişan alma, yarı ya da tam otomatik, sesler. `HitscanWeapon`: duvar kontrolü, iz. Viewmodel kamera katmanı. Kodla silah animasyonu. | P1 | T5, T6, T8, T9 | 5 |
+| C1 | Silah çekirdeği | `WeaponData` SO: atış hızı, hasar, şarjör, yayılma, saçma sayısı, menzil, geri tepme, nişan alma, yarı ya da tam otomatik, sesler. `HitscanWeapon`: duvar kontrolü, iz. Viewmodel kamera katmanı. Kodla silah animasyonu. | P0 | T5, T6, T8, T9 | 5 |
 | C2 | Silah çeşitleri ve toplanabilirler | Tabanca, pompalı ve tüfek verileri. `ProjectileWeapon`: roket, el bombası, ateş topu. Yakın dövüş. 1/2 tuşları ve tekerlekle silah değiştirme. `Pickup` ve `PickupData`: can, cephane, anahtar, güç. | P1 | C1 | 5 |
-| C3 | Düşman temeli | `EnemyBrain` açık durum makinesi: Devriye, Uyarı, Kovalama, Saldırı, Arama, Ölü.<br><br>Algı: görüş konisi, `NoiseSystem` ile duyma, ekibe uyarı.<br><br>`AttackTokens`: aynı anda en fazla N düşman ateş eder.<br><br>Ayrıca `PatrolRoute` (sahnede tutamaklarla düzenlenir) ve `EnemyData` SO. | P1 | T6, T8 | 6 |
-| C4 | Düşman türleri | Asker: siper alır, kuşatır, eğilip ateş eder; `LDEnemyBrain` ve `LDCoverPoint` kullanır. Ayrıca koşucu (yakın dövüş), taret, patlayan düşman. Kodla bacak ve gövde animasyonu. | P1 | C3 | 6 |
-| C5 | Doğurucu ve dalgalar | `Encounter`: düşmanları `DusmanGirisi` işaretlerinde doğurur. LDZone Çatışma bölgesi ya da bir tetikle başlar. Dalga listesi var; oyuncu görmüyorken doğurur; bitince sinyal verir. | P1 | C3, E3 | 3 |
+| C3 | Düşman temeli | `EnemyBrain` açık durum makinesi: Devriye, Uyarı, Kovalama, Saldırı, Arama, Ölü.<br><br>Algı: görüş konisi, `NoiseSystem` ile duyma, ekibe uyarı.<br><br>`AttackTokens`: aynı anda en fazla N düşman ateş eder.<br><br>Ayrıca `PatrolRoute` (sahnede tutamaklarla düzenlenir) ve `EnemyData` SO. | P0 | T6, T8 | 6 |
+| C4 | Düşman türleri | Asker: siper alır, kuşatır, eğilip ateş eder; `LDEnemyBrain` ve `LDCoverPoint` kullanır. Ayrıca koşucu (yakın dövüş), taret, patlayan düşman. Kodla bacak ve gövde animasyonu. | P0 | C3 | 6 |
+| C5 | Doğurucu ve dalgalar | `Encounter`: düşmanları `DusmanGirisi` işaretlerinde doğurur. LDZone Çatışma bölgesi ya da bir tetikle başlar. Dalga listesi var; oyuncu görmüyorken doğurur; bitince sinyal verir. | P0 | C3, E3 | 3 |
 | C6 | Ölüm ve vuruş geri bildirimi | Ragdoll ya da kodla devrilme, isabet işareti, düşen eşya, patlayan varil (kütüphanedeki `VRL_Varil_Patlayici`), alan hasarı. | P1 | C3, A12 | 3 |
 | C7 | Ağır çekim (F.E.A.R. refleksi) | Süre kaynaklıdır. Renk Volume'u ve ses perdesi değişir. | P2 | T9 | 2 |
 
@@ -256,25 +256,25 @@ Süreler, Claude'un yazması ve Halil'in denemesi dahil kaba saatlerdir. **P0:**
 
 ## 8. Öncelik ve takvim
 
-**P0 toplamı:** 25 parça, yaklaşık 70 saat. Temel kısım sırayla ilerler. Temel bittikten sonra işler iki hatta yürür: bu oturum ve bir yan oturum.
+**P0 toplamı:** 29 parça, yaklaşık 90 saat. Temel kısım sırayla ilerler. Temel bittikten sonra işler iki hatta yürür: bu oturum ve bir yan oturum.
 
-Takvim sıkı ve saatler kaba tahmin. Özellikle 6 Aralık yüklü. Her akşam durum gözden geçirilir. Geride kalırsak yan hat bir gün erken açılır ya da aşağıdaki kesme sırası uygulanır.
+Takvim sıkı ve saatler kaba tahmin. Özellikle 6 ve 9 Aralık yüklü; yan hat 7 Aralık'ta açılır. Her akşam durum gözden geçirilir. Geride kalırsak yan hat bir gün erken açılır ya da aşağıdaki kesme sırası uygulanır.
 
 | Gün | Ana hat | Yan hat |
 |---|---|---|
 | 5 Ara Cmt | Plan onayı, T1, T2 | — |
 | 6 Ara Paz | T3, T4, T5, T6, T7, V1 (ilk oda) | — |
-| 7 Ara Pzt | T8, T9, T10, T11 | A14, A15 |
-| 8 Ara Sal | U1, U2, V2 | E1, E2, E3 |
-| 9 Ara Çar | E4, A1, A16 | P1 sırası (aşağıda) |
+| 7 Ara Pzt | T8, T9, T10, T11 | A14, A15, C1 |
+| 8 Ara Sal | U1, U2, V2 | C3, E1 |
+| 9 Ara Çar | E2, E3, E4, A1, A16 | C4, C5, sonra P1 sırası |
 | 10 Ara Per | **Dondurma:** her şey `main`'de; tam kontrol; Windows ve WebGL deneme build'i; S1, S2. 18:00'den sonra yalnız hata düzeltilir. | — |
 | 11 Ara Cum | Jam | |
 
-**P1 sırası** (zaman kaldıkça): C1 → C3 → A12 → A5 → A7 → E5 → C2 → C4 → C5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → C6 → E6 → S3.
+**P1 sırası** (zaman kaldıkça): A12 → C6 → C2 → A5 → A7 → E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
 
-**Tema nişancı çıkarsa ya da Halil öyle beklerse:** C1, C3, C4 ve C5, P0'a çıkar. Bunun yerine U2'nin krediler ekranı ve V2'nin Sandbox varyantı ertelenir.
+**Nişancı kararı (5 Aralık):** C1, C3, C4 ve C5 P0'a çıktı. Yer açmak için U2'nin krediler ekranı ve V2'nin Sandbox varyantı P1'e indi. A12 (VFX ve decal) ve C6 (ölüm ve vuruş geri bildirimi) P1'in başına geçti, çünkü nişancıda vuruş hissini bunlar taşır.
 
-**P0 yetişmezse kesilecek sıra:** önce V2'nin Sandbox varyantı, sonra U2'nin krediler ekranı, sonra E4'ün "T saniye dayan" adımı. Temel parçalar (T1–T11, U1) kesilmez.
+**P0 yetişmezse kesilecek sıra:** önce C4'te yalnız asker ve koşucu yapılır (taret ve patlayan P1'e iner), sonra E4'ün "T saniye dayan" adımı, sonra E2'nin şifreli tuş takımı. Temel parçalar (T1–T11, U1) ve C1, C3 kesilmez.
 
 ## 9. Jam'de kullanım
 
@@ -286,7 +286,7 @@ Takvim sıkı ve saatler kaba tahmin. Özellikle 6 Aralık yüklü. Her akşam d
 ## 10. Kararı Halil'e kalanlar ve uygulayıcıya bırakılanlar
 
 **Halil'e kalanlar:**
-1. Jam oyunu büyük ihtimalle nişancı mı olacak? Plan şu an "tür açık" varsayıyor; cevap Paket C'nin önceliğini değiştirir.
+1. ~~Jam oyunu nişancı mı?~~ Cevap (5 Aralık): büyük ihtimalle nişancı. Paket C'nin dört parçası P0'da.
 2. Jam'in kuralları önceden hazırlanmış koda ve hazır varlığa izin veriyor mu, beyan isteniyor mu?
 3. Paket eklemeleri: `com.unity.pipeline`, Cinemachine, Recorder. Plan onayı bunları da onaylamış sayılır.
 4. Yazı tipi seçimi: U1 sırasında 2–3 OFL seçenek sunulur. İndirme Halil'in onayıyla yapılır.
