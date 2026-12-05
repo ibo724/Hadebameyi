@@ -275,6 +275,14 @@ public sealed class PlayerMotor : MonoBehaviour
         return sum;
     }
 
+    /// <summary>Points the camera up or down (degrees, positive = down), e.g. after a teleport or cutscene.</summary>
+    public void SetPitch(float degrees)
+    {
+        PlayerData d = Data;
+        pitch = Mathf.Clamp(degrees, d.minPitch, d.maxPitch);
+        if (cameraRoot != null) cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+    }
+
     public void SetSpawn(Vector3 feet, float yaw)
     {
         spawnPosition = feet;

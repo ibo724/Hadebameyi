@@ -33,6 +33,7 @@ public static class PlayerFactory
         motor.viewCamera = camera;
         root.AddComponent<Health>();
         root.AddComponent<PlayerVitals>();
+        root.AddComponent<Interactor>().eye = camera.transform;
         return motor;
     }
 }
