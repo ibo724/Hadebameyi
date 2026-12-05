@@ -39,6 +39,20 @@ Unity açıkken batch komutları çalışmaz. Önce `Temp/UnityLockfile` var mı
 powershell -NoProfile -File .\Tools\Build-Villa.ps1   # prototip build'i
 ```
 
+### Unity açıkken doğrulama (com.unity.pipeline)
+
+Proje açıkken batch yerine açık editörü `unity` CLI ile sür (paket `com.unity.pipeline` 1.0.1). Her komutta `--project-path "$(pwd -W)" --caller plugin --skill unity-pipeline` kullan; denetleyici worktree'si de açıksa komut yanlış editöre gidebilir. Komut adları paket sürümüne göre değişebilir: emin değilsen `unity command --query <kelime>`.
+
+```bash
+unity status --until-ready --project-path "$(pwd -W)"      # editör hazır mı
+unity command editor status                                 # playMode: stopped değilse oturum kullanıcınındır, Play'i başlatma/durdurma
+unity command console status                                # derleme hatası ve hata sayısı; dönen cursor'ı sakla
+unity command script recompile && unity command script recompile_status   # "completed" ya da "up_to_date"
+unity command test run -- --mode editor --filter <Fixture> --filter-type testName
+```
+
+Play'de deneme sırası: `editor set_auto_tick` → `editor.playmode set_run_in_background` → `editor.playmode start` → `unity status --until-ready` → `job wait -- --condition '{"member":"UnityEngine.Time.frameCount","op":"changed"}' --timeout 10` (kare ilerliyor mu) → `capture game_view -- --source camera --output-path Logs/Captures/<ad>.png` → `console get -- --since <cursor> --level error` → `editor.playmode stop` → `set_run_in_background -- --enabled false` ve `set_auto_tick -- --enabled false`. Durumu `script eval` ile oku, koda log ekleme. Ekran görüntüleri `Logs/Captures/` altına (git'e girmez). `console clear` kullanma: kullanıcının Console'unu da siler.
+
 ## Kurallar
 
 - **Ekip sahipliği:** Başkasına ait sahneyi ya da klasörü (README'deki tablo, `Assets/_Game/Scenes/README.md`) değiştirmeden önce kullanıcıya sor. Yeni deneme sahneleri `Assets/_Game/Scenes/Sandbox/` altına.
