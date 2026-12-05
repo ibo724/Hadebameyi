@@ -61,6 +61,13 @@ public static class JamKitBuild
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         Directory.CreateDirectory(folder);
 
+        // Builds rewrite these project files with no real change; put them back afterwards so teammates see no diff.
+        string[] preserved =
+        {
+            "Assets/Settings/DefaultVolumeProfile.asset", "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+            "ProjectSettings/UnityConnectSettings.asset", "ProjectSettings/Packages/com.unity.probuilder/Settings.json",
+        };
+        var snapshots = preserved.Where(File.Exists).ToDictionary(f => f, File.ReadAllBytes);
         bool fallback = PlayerSettings.WebGL.decompressionFallback;
         if (target == BuildTarget.WebGL) PlayerSettings.WebGL.decompressionFallback = true;
         BuildReport report;
@@ -79,6 +86,7 @@ public static class JamKitBuild
         finally
         {
             PlayerSettings.WebGL.decompressionFallback = fallback;
+            foreach (var pair in snapshots) File.WriteAllBytes(pair.Key, pair.Value);
         }
 
         var receipt = new Receipt
