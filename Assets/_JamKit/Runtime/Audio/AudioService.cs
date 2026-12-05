@@ -42,6 +42,8 @@ public sealed class AudioService : MonoBehaviour
         GameLoop.StateChanged += OnStateChanged;
     }
 
+    private void Start() => GameSettings.Apply();
+
     private void OnDestroy()
     {
         GameLoop.StateChanged -= OnStateChanged;

@@ -49,6 +49,7 @@ public static class VitrinBuilder
         playerSpawn.playerPrefab = JamKitPlayerAssets.Prefab;
 
         if (JamKitHudBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitHudBuilder.Prefab);
+        if (JamKitMenuBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitMenuBuilder.Prefab);
         if (AssetDatabase.LoadAssetAtPath<GameObject>(JamKitInputSetup.EventSystemPath) is GameObject es && es != null)
             PrefabUtility.InstantiatePrefab(es);
 

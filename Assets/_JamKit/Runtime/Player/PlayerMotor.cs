@@ -196,7 +196,7 @@ public sealed class PlayerMotor : MonoBehaviour
         }
         if (viewCamera != null)
         {
-            float target = d.fieldOfView + (IsSprinting && horizontal > d.walkSpeed + 0.2f ? d.sprintFovKick : 0f) + FovOffset();
+            float target = GameSettings.FieldOfView + (IsSprinting && horizontal > d.walkSpeed + 0.2f ? d.sprintFovKick : 0f) + FovOffset();
             fovKick = Mathf.Lerp(fovKick, target, 1f - Mathf.Exp(-10f * dt));
             viewCamera.fieldOfView = fovKick;
         }
