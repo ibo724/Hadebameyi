@@ -85,6 +85,7 @@ Kolaydan zora, her biri tek başına yapılabilir:
 | Klasör | Ne var | Dokunulur mu? |
 |---|---|---|
 | `Assets/_Game/` | **Jam oyunu.** Her alanın içinde kendi README'si var. | Evet, burada çalışın |
+| `Assets/_JamKit/` | **Jam kiti** (takım lideri): jam'den önce hazırlanan mekanikler, araçlar, görünüm ve ses temeli. Rehber: `Documents/Jam/Kit_Rehberi.md` | Kullan; değişiklik için takım liderine sor |
 | `Assets/_LevelProject/FPS/` | Villa FPS prototipi: silah, muhafız yapay zekâsı, HUD, can, görev | Kopyalayıp `_Game`'e al, orijinali değiştirme |
 | `Assets/_LevelProject/LevelDesign/` | Level design öğrenme aracı ve test düşmanı | Kullan, değiştirme |
 | `Assets/_LevelProject/PrefabKutuphanesi/` | 13 kategorili hazır parça kütüphanesi | Kullan, değiştirme |

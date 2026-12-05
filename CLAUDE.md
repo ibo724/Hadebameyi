@@ -18,6 +18,7 @@
 | Yol | İçerik | Not |
 |---|---|---|
 | `Assets/_Game/` | Jam oyunu: `Scenes`, `Scenes/Sandbox`, `Scripts/{Player,Enemies,Systems,Editor}`, `Prefabs`, `Levels`, `Art`, `Audio`, `UI` | Yeni iş buraya. Her alt klasörde sahibini ve kurallarını anlatan README var. |
+| `Assets/_JamKit/` | Jam'den önce hazırlanan kit: `Runtime` (asmdef `JamKit`), `Editor` (`JamKit.Editor`), `Tests` (`JamKit.Tests`), `Art`, `Audio`, `Prefabs`, `Settings` (kitin URP varlıkları), `Vitrin` | Plan: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`. Sahibi takım lideri. Katmanlar 12–19 `GameLayers`'ta; proje ayarları **Tools → Hadebameyi → Kurulum → Proje ayarlarını uygula** ile yeniden uygulanır. |
 | `Assets/_LevelProject/FPS/` | Villa FPS prototipi (`Villa*` scriptleri: silah, muhafız, HUD, can, görev, denge profili) | `Villa_Operation.unity`, `Editor/VillaSceneBuilder.cs` tarafından üretilir. **Tools → Villa FPS → Prepare game scene** elle yapılan düzenlemelerin üzerine yazar (yedek: `Logs/VillaFPS/SceneBackups`). |
 | `Assets/_LevelProject/LevelDesign/` | Level design öğrenme aracı: roller (`LDRole`), kural motoru, dersler, kit, analiz, test düşmanı (`LDTestEnemy`, runtime) | Asmdef'ler: `LevelDesign`, `LevelDesign.Editor`, `LevelDesign.Tests`, `LevelDesign.PlayTests`. Tasarım: `docs/superpowers/`. |
 | `Assets/_LevelProject/PrefabKutuphanesi/` | Prefab kütüphanesi üreticisi (`Editor/SeviyeKutuphanesi.*`) ve katalog sahnesi | Prefab'lar üretilir; menü: **Tools → Level Design → Prefab Kütüphanesi**. |
