@@ -30,6 +30,7 @@ public static class JamKitProjectSetup
         EnsurePipelines();
         ApplyPlayerSettings();
         ApplyEditorSettings();
+        JamKitInputSetup.Apply();
         AssetDatabase.SaveAssets();
         Debug.Log("JAMKIT_SETUP_READY");
     }
