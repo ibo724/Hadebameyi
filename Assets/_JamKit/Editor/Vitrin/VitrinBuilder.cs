@@ -37,6 +37,8 @@ public static class VitrinBuilder
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         SetupLighting();
+        AtmospherePreset atmosphere = AtmosphereTools.Preset("ATM_Gunduz");
+        if (atmosphere != null) AtmosphereTools.Apply(atmosphere);
 
         var flow = new GameObject("Akis");
         flow.AddComponent<GameLoop>();
