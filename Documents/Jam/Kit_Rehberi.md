@@ -58,6 +58,54 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - Bileşen, oyuncunun bakacağı **bütün** collider'ların üstündeki nesnede olmalı. Gövdesi ve kapağı ayrı olan bir sandıkta bileşen ikisinin ortak üst nesnesine konur.
 - Kilitli nesne: `Unlock()` başka bir nesnenin olayından çağrılır (Vitrin'deki şalter ve panel örneği).
 
+### Ses (T8)
+- Mixer: `Assets/_JamKit/Audio/JamKit_Mixer.mixer`. Gruplar Master → Music, SFX, Ambient, UI. Ses düzeyleri `MusicVol`, `SFXVol`, `AmbientVol`, `UIVol`, `MasterVol` parametreleriyle ayarlanır (ayarlar menüsü bunları kullanır).
+- **Ses Tanımı** (`Create → Hadebameyi → Ses Tanımı`, ön ek `Cue_`): klip çeşitleri, rastgele perde ve ses düzeyi, bekleme süresi, 2B/3B, grup. Ses sorumlusu klipleri burada değiştirir; kod ve sahneler yalnız tanımı kullanır.
+- Koddan: `AudioService.Play(cue, konum)`, `AudioService.Play2D(cue)`, müzik için `AudioService.PlayMusic(cue)`, bastırmak için `AudioService.DuckMusic(0.5f, 1f)`.
+- **Ses Kaynağı** bileşeni bir nesneden ses çalar (olaydan `Play()`, döngü için "Etkinleşince çal").
+- Yer tutucu sesler: `Assets/_JamKit/Audio/Placeholder/SFX_Yer_*.wav` (Villa'nın sentez sesleri). Jam'de gerçek seslerle değiştirilecek.
+
+### Oyun hissi (T9)
+- **Geri Bildirim** bileşeni tek yerden sarsıntı, hit-stop, ekran flaşı, ölçek vuruşu, görüş açısı vuruşu, ses ve efekt verir. Herhangi bir olaydan `Play()` çağır. Vitrin'deki "Oyun hissi" odasında üç örnek var.
+- Koddan: `CameraShake.Add(0.5f)`, `HitStop.Do(0.06f)`, `ScreenFlash.Flash(renk, süre)`, `Pool.Spawn(prefab, konum, dönüş, ömür)`.
+- Ayarlardaki "Kamera sarsıntısı" kapatılınca sarsıntı çalışmaz.
+
+### Palet, malzeme ve atmosfer (T10, T11)
+- **Palet** (`Assets/_JamKit/Art/Palettes/PAL_*`): stil cümlesi, ışık hikâyesi ve rollere ayrılmış renkler. Bir paleti seçip Inspector'da **Paletten malzeme üret** düğmesine bas: her rol için `Jam/Matte` shader'lı bir `M_<Rol>` malzemesi oluşur. Renkleri değiştirip tekrar basınca malzemeler aynı dosyada güncellenir.
+- Başlangıç paletleri: `PAL_Villa_Gunduz`, `PAL_Endustriyel_Karanlik`, `PAL_Gece_Gerilim`. **Bu paleti projenin etkin paleti yap** düğmesi HUD ve menü renklerini de belirler (prefab'ları yeniden kurunca).
+- `Jam/Matte` shader'ı: iki tonlu ışık, isteğe bağlı doku ve vertex rengi, kenar ışığı, vuruş flaşı (`_FlashAmount`), çözülme (`_Dissolve`).
+- **Tools → Hadebameyi → Görünüm → Atmosfer:** Gündüz, Alacakaranlık, Gece/Korku, Endüstriyel karanlık. Tek tıkla güneşi, ortam ışığını, sisi, gökyüzünü ve son işlemeyi uygular.
+- AI ile üretilen görseller bu palete ve shader'a bağlanınca tek bir sanat yönünde durur. Kural: sahnede `Default-Material`, varsayılan gökyüzü ya da paletten olmayan renk kalmasın.
+
+### Arayüz (U1, U2)
+- `UI_HUD` prefab'ı: nişangâh, can, cephane, hedef satırı ve ekran kenarına yapışan hedef işareti, etkileşim istemi ve basılı tutma halkası, bildirim, altyazı, hasar yönü, isabet işareti. Koddan: `HudController.Toast`, `SetObjective`, `SetObjectiveMarker`, `ShowSubtitle`, `ShowHitMarker`, `SetAmmo`.
+- `UI_Menus` prefab'ı: başlık (arka planda canlı sahne), duraklatma, ayarlar, bitiş ekranları ve 0,3 sn geçişler. Başlık ekranı için Oyun Döngüsü'nde "Sahne açılınca oyun hemen başlasın" kapatılır.
+- Ayarlar `GameSettings` ile saklanır: fare hassasiyeti, görüş açısı, sesler, Y ters, kamera sarsıntısı, tam ekran.
+- Yazı tipi şimdilik TMP'nin LiberationSans'ı (Türkçe harfler var). Asıl yazı tipi seçilince prefab'lar **Tools → Hadebameyi → Arayüz** menüsünden yeniden kurulur.
+
+### Yeni level (V2)
+- **Tools → Hadebameyi → Yeni level sahnesi:** ad, Sandbox mı, başlık ekranı, atmosfer. Oyuncu girişi, döngü, HUD, menüler, EventSystem, 32×32 zemin ve atmosfer hazır gelir. Gerçek level'lar Build Settings'e eklenir.
+
+### Etkileşim paketi (E1–E4)
+- **Kapı:** menteşeli ya da sürgülü; E ile, koddan ya da yaklaşınca açılır. Kilit: gerekli eşya ya da `Unlock()`. Menteşeli kapı oyuncudan uzağa açılır, NavMesh'i oyar.
+- **Eşya** (`Create → Hadebameyi → Eşya`, `ITM_`) ve oyuncudaki **Envanter**. **Toplanabilir:** eşya ya da can; üstünden geçince ya da E ile; istersen yeniden çıkar.
+- **Şalter** (aç/kapa, tek yönlü, kendiliğinden geri dönen düğme), **Basınç Plakası** (oyuncu ya da ağır fizik nesnesi), **Şifreli Kilit** ve **Şifre Kadranı** (E ile çevrilen rakamlar).
+- Mantık: **Mantık Kapısı** (VE / VEYA / TEK), **Sayaç**, **Olay Sırası** (gecikmeli adımlar).
+- Hacimler: **Tetik Hacmi**, **Ölüm Hacmi**, **Hasar Hacmi**, **Kontrol Noktası**, **Ses Bölgesi**. Scene görünümünde renkli kutu olarak görünürler.
+- **Görev Zinciri:** sırayla hedefler (sinyal bekle, nesneyi kullan, N eşya topla, alana ulaş, hedefleri yok et, süre boyunca dayan, elle). HUD'a hedef ve işaret yazar; son adım oyunu kazandırabilir.
+- Oyuncu Doğma Noktası'nda "kontrol noktasında yeniden doğ" ve "hak sayısı" ayarları var.
+
+### Test, hata ve build (A1, A14–A16)
+- **F1:** hile paneli (ölümsüzlük, uçma, zaman ölçeği, ışınlanma, düşmanları öldür, hedefi atla, kazan/kaybet). **F3:** FPS ve durum katmanı. Yalnız editörde ve geliştirme build'inde çalışır.
+- **F8:** hata bildir. Ekran görüntüsü `Documents/Jam/Hatalar/` altına kaydedilir ve `Documents/Jam/Hata_Listesi.md`'ye satır eklenir. Build'de dosyalar oyunun kayıt klasörüne yazılır.
+- **Tools → Hadebameyi → Build:** Windows (yayın), WebGL, Windows (geliştirme). `_Game/Scenes`'teki sahneleri alır (henüz yoksa Vitrin'i). Çıktı: `Builds/Jam/<Ad>_<sürüm>_<platform>.zip`, itch.io'ya yüklenmeye hazır. Unity kapalıyken: `powershell -NoProfile -File .\Tools\Build-Jam.ps1 [-WebGL]` (bu betik henüz denenmedi).
+- **Tools → Hadebameyi → Level:** NavMesh'i bake et, siper noktalarını üret, kütüphane parçalarına otomatik rol ata, **Buradan oyna (Ctrl+Shift+P)**, seçimi bölüm prefab'ı yap (`_Game/Levels`).
+
+## Bilinen notlar
+- Unity bir sahne açıkken test çalıştırınca "Scene(s) Have Been Modified" diye sorabilir; önce sahneyi kaydet.
+- Bir modülün kodu yeniden derlendikten sonraki ilk Play'de görüntü bir anlığına eksik görünebilir (shader'lar arka planda derleniyor).
+- Villa'nın 8–11 katmanları ve menüleri kitle çakışmaz; "Prepare game scene" yine de kullanılmamalı.
+
 ## Claude ile çalışma
 
 Unity açıkken Claude derleme, test ve Play denemesini kendisi yapar (CLAUDE.md → "Unity açıkken doğrulama"). Yeni bir mekanik isterken kitteki bileşen adlarını söylemen yeterli; Claude bu rehberi ve kit kodunu okur.
