@@ -47,6 +47,7 @@ public static class VitrinBuilder
         spawn.transform.position = new Vector3(0f, 0f, -RoomSize * 0.5f + 1.5f);
         var playerSpawn = spawn.AddComponent<PlayerSpawn>();
         playerSpawn.playerPrefab = JamKitPlayerAssets.Prefab;
+        playerSpawn.respawnAtCheckpoints = true;
 
         if (JamKitHudBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitHudBuilder.Prefab);
         if (JamKitMenuBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitMenuBuilder.Prefab);

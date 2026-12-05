@@ -14,13 +14,23 @@ public sealed class PlayerSpawn : MonoBehaviour
     public PlayerMotor playerPrefab;
     [Tooltip("Oyuncu ayarları. Boşsa prefab'dakiler kullanılır.")]
     public PlayerData data;
+    [Tooltip("Ölünce oyunu kaybetmek yerine son kontrol noktasında yeniden doğ.")]
+    public bool respawnAtCheckpoints;
+    [Tooltip("Yeniden doğma hakkı (-1 = sınırsız).")]
+    public int lives = -1;
 
     private static readonly string[] ScaleRefNames = { "ScaleRef", "ScaleReference" };
 
     private void Awake()
     {
         AdoptScaleRefs();
-        Spawn(transform.position, transform.eulerAngles.y, playerPrefab, data);
+        PlayerMotor player = Spawn(transform.position, transform.eulerAngles.y, playerPrefab, data);
+        var vitals = player.GetComponent<PlayerVitals>();
+        if (vitals != null)
+        {
+            vitals.respawnAtCheckpoint = respawnAtCheckpoints;
+            vitals.lives = lives;
+        }
     }
 
     /// <summary>Spawns (or moves) the player at a point. Returns the active player.</summary>

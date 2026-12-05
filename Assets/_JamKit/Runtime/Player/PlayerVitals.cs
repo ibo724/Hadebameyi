@@ -12,6 +12,11 @@ public sealed class PlayerVitals : MonoBehaviour
     public float fallDamagePerSpeed = 8f;
     [Tooltip("Ölünce bitiş ekranında görünen sebep.")]
     public string deathReason = "Öldün";
+    [Tooltip("Ölünce oyunu kaybetmek yerine son kontrol noktasında yeniden doğ.")]
+    public bool respawnAtCheckpoint;
+    [Tooltip("Yeniden doğma hakkı (-1 = sınırsız). Bitince oyun kaybedilir.")]
+    public int lives = -1;
+    [Min(0f)] public float respawnDelay = 1.5f;
 
     public Health Health { get; private set; }
     private PlayerMotor motor;
@@ -44,6 +49,22 @@ public sealed class PlayerVitals : MonoBehaviour
     private void OnDied(DamageInfo info)
     {
         motor.ExternalControl = true;
+        if (respawnAtCheckpoint && lives != 0)
+        {
+            if (lives > 0) lives--;
+            StartCoroutine(Respawn());
+            return;
+        }
         if (GameLoop.Current != null) GameLoop.Current.Lose(deathReason);
+    }
+
+    private System.Collections.IEnumerator Respawn()
+    {
+        ScreenFlash.Flash(new Color(0.5f, 0.05f, 0.05f, 0.6f), respawnDelay);
+        yield return new WaitForSeconds(respawnDelay);
+        motor.ResetToSpawn();
+        Health.Restore();
+        motor.ExternalControl = false;
+        HudController.Toast(lives > 0 ? $"Kalan hak: {lives}" : "Yeniden doğdun", 1.5f);
     }
 }

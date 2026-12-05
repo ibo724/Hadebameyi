@@ -201,6 +201,7 @@ GameObject:
   - component: {fileID: 6588946711013775563}
   - component: {fileID: 8052364367436374009}
   - component: {fileID: 201368857463261818}
+  - component: {fileID: 7750669643759683884}
   m_Layer: 12
   m_Name: Player_FPS
   m_TagString: Untagged
@@ -303,6 +304,9 @@ MonoBehaviour:
   fallDamageSpeed: 12
   fallDamagePerSpeed: 8
   deathReason: "\xD6ld\xFCn"
+  respawnAtCheckpoint: 0
+  lives: -1
+  respawnDelay: 1.5
 --- !u!114 &8052364367436374009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -335,3 +339,15 @@ MonoBehaviour:
   land: {fileID: 11400000, guid: da9cb1253a13a9844b75cb70b613638e, type: 2}
   hurt: {fileID: 11400000, guid: 63ccf45eb9834c74993e6946596cf229, type: 2}
   landSoundSpeed: 4
+--- !u!114 &7750669643759683884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c946f3c532ef59b46ba3e318680aea17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerInventory
