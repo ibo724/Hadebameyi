@@ -1,0 +1,231 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+/// <summary>
+/// The in-game HUD: crosshair, health, ammo slot, objective line and marker, interaction prompt
+/// with hold progress, toasts, subtitles, damage direction and hit marker. Other systems talk to
+/// it through the static methods (they do nothing when the scene has no HUD).
+/// </summary>
+[DisallowMultipleComponent]
+[AddComponentMenu("Hadebameyi/Arayüz/HUD")]
+public sealed class HudController : MonoBehaviour
+{
+    public CanvasGroup group;
+    public RectTransform crosshair;
+    public GameObject promptRoot;
+    public TextMeshProUGUI promptText;
+    public Image holdFill;
+    public Image healthFill;
+    public TextMeshProUGUI healthText;
+    public GameObject ammoRoot;
+    public TextMeshProUGUI ammoText;
+    public GameObject objectiveRoot;
+    public TextMeshProUGUI objectiveText;
+    public CanvasGroup toastGroup;
+    public TextMeshProUGUI toastText;
+    public CanvasGroup subtitleGroup;
+    public TextMeshProUGUI subtitleText;
+    public Image damageArc;
+    public CanvasGroup hitMarker;
+    public RectTransform marker;
+    public TextMeshProUGUI markerText;
+
+    [Header("Renkler")]
+    public Color textColor = new Color(0.95f, 0.92f, 0.86f);
+    public Color accentColor = new Color(0.84f, 0.7f, 0.35f);
+    public Color dangerColor = new Color(0.85f, 0.3f, 0.25f);
+    public Color mutedColor = new Color(0.6f, 0.6f, 0.6f);
+
+    public static HudController Current { get; private set; }
+
+    private Health health;
+    private float healthShown = 1f;
+    private readonly Queue<(string text, float seconds)> toasts = new Queue<(string, float)>();
+    private float toastUntil, subtitleUntil, damageUntil, hitUntil;
+    private float damageAngle;
+    private Transform markerTarget;
+    private string interactKey = "E";
+
+    private void OnEnable() => Current = this;
+    private void OnDisable() { if (Current == this) Current = null; }
+
+    private void Start()
+    {
+        InputAction interact = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Interact") : null;
+        if (interact != null)
+        {
+            string display = interact.GetBindingDisplayString();
+            if (!string.IsNullOrEmpty(display)) interactKey = display.Split('|')[0].Trim();
+        }
+        if (toastGroup != null) toastGroup.alpha = 0f;
+        if (subtitleGroup != null) subtitleGroup.alpha = 0f;
+        if (damageArc != null) damageArc.color = UiBuild.WithAlpha(dangerColor, 0f);
+        if (hitMarker != null) hitMarker.alpha = 0f;
+        if (ammoRoot != null) ammoRoot.SetActive(false);
+        if (objectiveRoot != null) objectiveRoot.SetActive(false);
+        if (marker != null) marker.gameObject.SetActive(false);
+    }
+
+    private void OnDestroy() => Bind(null);
+
+    private void Update()
+    {
+        float dt = Time.unscaledDeltaTime;
+        if (group != null)
+        {
+            bool visible = GameLoop.Current == null || GameLoop.Current.State == RunState.Running || GameLoop.Current.State == RunState.Paused;
+            group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, dt * 4f);
+        }
+
+        PlayerMotor player = PlayerMotor.Current;
+        Health h = player != null ? player.GetComponent<Health>() : null;
+        if (h != health) Bind(h);
+        UpdateHealth(dt);
+        UpdatePrompt();
+        UpdateToast();
+        if (subtitleGroup != null) subtitleGroup.alpha = Mathf.MoveTowards(subtitleGroup.alpha, Time.unscaledTime < subtitleUntil ? 1f : 0f, dt * 5f);
+        UpdateDamage(player);
+        if (hitMarker != null) hitMarker.alpha = Mathf.MoveTowards(hitMarker.alpha, Time.unscaledTime < hitUntil ? 1f : 0f, dt * 12f);
+        UpdateMarker(player);
+    }
+
+    private void Bind(Health h)
+    {
+        if (health != null) health.Damaged -= OnDamaged;
+        health = h;
+        if (health != null)
+        {
+            health.Damaged += OnDamaged;
+            healthShown = health.Normalized;
+        }
+    }
+
+    private void UpdateHealth(float dt)
+    {
+        if (healthFill == null) return;
+        float target = health != null ? health.Normalized : 1f;
+        healthShown = Mathf.Lerp(healthShown, target, 1f - Mathf.Exp(-10f * dt));
+        healthFill.fillAmount = healthShown;
+        healthFill.color = target <= 0.35f ? dangerColor : accentColor;
+        if (healthText != null) healthText.text = health != null ? Mathf.CeilToInt(health.Current).ToString() : "";
+    }
+
+    private void UpdatePrompt()
+    {
+        if (promptRoot == null) return;
+        Interactor interactor = Interactor.Current;
+        bool show = interactor != null && !string.IsNullOrEmpty(interactor.Prompt) && GameInput.GameplayEnabled;
+        if (promptRoot.activeSelf != show) promptRoot.SetActive(show);
+        if (!show) return;
+        promptText.text = interactor.Available ? $"<color=#{ColorUtility.ToHtmlStringRGB(accentColor)}>[{interactKey}]</color>  {interactor.Prompt}" : interactor.Prompt;
+        promptText.color = interactor.Available ? textColor : mutedColor;
+        if (holdFill != null)
+        {
+            holdFill.fillAmount = interactor.HoldProgress;
+            holdFill.enabled = interactor.HoldProgress > 0f;
+        }
+    }
+
+    private void UpdateToast()
+    {
+        if (toastGroup == null) return;
+        if (Time.unscaledTime >= toastUntil && toasts.Count > 0)
+        {
+            (string text, float seconds) next = toasts.Dequeue();
+            toastText.text = next.text;
+            toastUntil = Time.unscaledTime + next.seconds;
+        }
+        toastGroup.alpha = Mathf.MoveTowards(toastGroup.alpha, Time.unscaledTime < toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 4f);
+    }
+
+    private void UpdateDamage(PlayerMotor player)
+    {
+        if (damageArc == null) return;
+        float alpha = Mathf.Clamp01((damageUntil - Time.unscaledTime) / 0.6f);
+        damageArc.color = UiBuild.WithAlpha(dangerColor, alpha * 0.9f);
+        if (alpha > 0f && player != null) damageArc.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -(damageAngle - player.transform.eulerAngles.y));
+    }
+
+    private void UpdateMarker(PlayerMotor player)
+    {
+        if (marker == null) return;
+        Camera cam = player != null ? player.ViewCamera : Camera.main;
+        bool show = markerTarget != null && cam != null;
+        if (marker.gameObject.activeSelf != show) marker.gameObject.SetActive(show);
+        if (!show) return;
+        Vector3 screen = cam.WorldToScreenPoint(markerTarget.position);
+        var canvas = (RectTransform)transform;
+        Vector2 size = canvas.rect.size;
+        Vector2 local = new Vector2(screen.x / Screen.width * size.x, screen.y / Screen.height * size.y) - size * 0.5f;
+        if (screen.z < 0f) local = -local;
+        Vector2 limit = size * 0.5f - new Vector2(60f, 60f);
+        bool off = screen.z < 0f || Mathf.Abs(local.x) > limit.x || Mathf.Abs(local.y) > limit.y;
+        if (off)
+        {
+            float scale = Mathf.Min(limit.x / Mathf.Max(0.001f, Mathf.Abs(local.x)), limit.y / Mathf.Max(0.001f, Mathf.Abs(local.y)));
+            local *= scale;
+        }
+        marker.anchoredPosition = local;
+        if (markerText != null)
+            markerText.text = $"{Mathf.RoundToInt(Vector3.Distance(cam.transform.position, markerTarget.position))} m";
+    }
+
+    private void OnDamaged(DamageInfo info)
+    {
+        if (info.Type == DamageType.Fall) return;
+        Vector3 from = info.Source != null ? info.Source.transform.position - health.transform.position : -info.Direction;
+        if (from.sqrMagnitude < 0.01f) return;
+        damageAngle = Mathf.Atan2(from.x, from.z) * Mathf.Rad2Deg;
+        damageUntil = Time.unscaledTime + 0.6f;
+    }
+
+    // ---- Static API (safe to call with no HUD in the scene) ----
+
+    public static void Toast(string text, float seconds = 2.5f)
+    {
+        if (Current != null && !string.IsNullOrEmpty(text)) Current.toasts.Enqueue((text, seconds));
+    }
+
+    public static void SetObjective(string text)
+    {
+        if (Current == null || Current.objectiveRoot == null) return;
+        Current.objectiveRoot.SetActive(!string.IsNullOrEmpty(text));
+        Current.objectiveText.text = text;
+    }
+
+    public static void SetObjectiveMarker(Transform target) { if (Current != null) Current.markerTarget = target; }
+
+    public static void ShowSubtitle(string speaker, string text, float seconds)
+    {
+        if (Current == null || Current.subtitleText == null) return;
+        Current.subtitleText.text = string.IsNullOrEmpty(speaker) ? text
+            : $"<color=#{ColorUtility.ToHtmlStringRGB(Current.accentColor)}>{speaker}:</color> {text}";
+        Current.subtitleUntil = Time.unscaledTime + seconds;
+    }
+
+    public static void ShowHitMarker(bool weakPoint)
+    {
+        if (Current == null || Current.hitMarker == null) return;
+        Current.hitUntil = Time.unscaledTime + (weakPoint ? 0.18f : 0.1f);
+        foreach (Image i in Current.hitMarker.GetComponentsInChildren<Image>())
+            i.color = weakPoint ? Current.dangerColor : Current.textColor;
+    }
+
+    public static void SetAmmo(int magazine, int reserve, string label = "")
+    {
+        if (Current == null || Current.ammoRoot == null) return;
+        Current.ammoRoot.SetActive(true);
+        Current.ammoText.text = string.IsNullOrEmpty(label) ? $"{magazine}<size=60%> / {reserve}</size>" : $"<size=55%>{label}</size>\n{magazine}<size=60%> / {reserve}</size>";
+    }
+
+    public static void HideAmmo()
+    {
+        if (Current != null && Current.ammoRoot != null) Current.ammoRoot.SetActive(false);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Current = null;
+}

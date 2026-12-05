@@ -1,0 +1,136 @@
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>Bakes the UI_HUD prefab from code using the active palette. Rebuild after a palette change.</summary>
+public static class JamKitHudBuilder
+{
+    public const string PrefabPath = "Assets/_JamKit/Prefabs/UI/UI_HUD.prefab";
+
+    [MenuItem("Tools/Hadebameyi/Arayüz/HUD prefab'ını yeniden kur")]
+    public static void Build()
+    {
+        JamKitUiSprites.Generate();
+        JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Prefabs/UI");
+        GameObject root = Create();
+        try
+        {
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    public static GameObject Prefab => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+
+    private static GameObject Create()
+    {
+        Palette palette = Palette.Active;
+        Color text = palette != null ? palette.uiText : new Color(0.95f, 0.92f, 0.86f);
+        Color panel = palette != null ? palette.uiPanel : new Color(0.1f, 0.14f, 0.16f, 0.85f);
+        Color accent = palette != null ? palette.uiAccent : new Color(0.84f, 0.7f, 0.35f);
+        Color danger = palette != null ? palette.uiDanger : new Color(0.85f, 0.3f, 0.25f);
+        Sprite white = JamKitUiSprites.White, disc = JamKitUiSprites.Disc, ring = JamKitUiSprites.Ring, arc = JamKitUiSprites.Arc;
+        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+
+        var root = new GameObject("UI_HUD", typeof(RectTransform));
+        root.layer = 5;
+        var canvas = root.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10;
+        var scaler = root.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        var hud = root.AddComponent<HudController>();
+        hud.group = root.AddComponent<CanvasGroup>();
+        hud.group.interactable = false;
+        hud.group.blocksRaycasts = false;
+        hud.textColor = text;
+        hud.accentColor = accent;
+        hud.dangerColor = danger;
+        hud.mutedColor = UiBuild.WithAlpha(text, 0.55f);
+        Transform t = root.transform;
+        Vector2 c = new Vector2(0.5f, 0.5f);
+
+        // Crosshair: a small disc and four short ticks.
+        // Each crosshair part sits on a darker, slightly larger copy so it reads on light and dark walls.
+        hud.crosshair = UiBuild.Rect(t, "Nisangah", c, c, c, Vector2.zero, new Vector2(40f, 40f));
+        Color outline = UiBuild.WithAlpha(UiBuild.Darken(panel, 0.6f), 0.75f);
+        UiBuild.Image(UiBuild.Rect(hud.crosshair, "NoktaArka", c, c, c, Vector2.zero, new Vector2(9f, 9f)), disc, outline);
+        UiBuild.Image(UiBuild.Rect(hud.crosshair, "Nokta", c, c, c, Vector2.zero, new Vector2(5f, 5f)), disc, text);
+        foreach (Vector2 d in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right })
+        {
+            Vector2 size = d.x != 0 ? new Vector2(10f, 3f) : new Vector2(3f, 10f);
+            UiBuild.Image(UiBuild.Rect(hud.crosshair, "CizgiArka", c, c, c, d * 13f, size + new Vector2(2f, 2f)), white, outline);
+            UiBuild.Image(UiBuild.Rect(hud.crosshair, "Cizgi", c, c, c, d * 13f, size), white, text);
+        }
+
+        // Hit marker: four diagonal strokes.
+        RectTransform hit = UiBuild.Rect(t, "IsabetIsareti", c, c, c, Vector2.zero, new Vector2(48f, 48f));
+        hud.hitMarker = hit.gameObject.AddComponent<CanvasGroup>();
+        foreach (float a in new[] { 45f, 135f, 225f, 315f })
+        {
+            RectTransform s = UiBuild.Rect(hit, "Vurus", c, c, c, Quaternion.Euler(0, 0, a) * Vector2.up * 16f, new Vector2(3f, 12f));
+            s.localRotation = Quaternion.Euler(0f, 0f, a);
+            UiBuild.Image(s, white, text);
+        }
+
+        // Damage direction arc around the crosshair.
+        RectTransform arcRect = UiBuild.Rect(t, "HasarYonu", c, c, c, Vector2.zero, new Vector2(360f, 360f));
+        hud.damageArc = UiBuild.Image(arcRect, arc, UiBuild.WithAlpha(danger, 0f));
+
+        // Interaction prompt with hold ring.
+        RectTransform prompt = UiBuild.Rect(t, "Istem", c, c, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(620f, 52f));
+        hud.promptRoot = prompt.gameObject;
+        UiBuild.Image(prompt, white, panel);
+        hud.promptText = UiBuild.Text(UiBuild.Rect(prompt, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-24f, 0f)), font, "[E]  Kullan", 26f, text, TextAlignmentOptions.Center);
+        RectTransform holdRect = UiBuild.Rect(t, "BasiliTut", c, c, c, Vector2.zero, new Vector2(64f, 64f));
+        hud.holdFill = UiBuild.Filled(holdRect, ring, accent, Image.FillMethod.Radial360, 2);
+        hud.holdFill.transform.SetParent(prompt, true);
+        holdRect.anchoredPosition = new Vector2(0f, 120f);
+
+        // Health (bottom left).
+        RectTransform healthRoot = UiBuild.Rect(t, "Can", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 44f), new Vector2(380f, 64f));
+        UiBuild.Image(healthRoot, white, panel);
+        UiBuild.Text(UiBuild.Rect(healthRoot, "Etiket", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(80f, 40f)), font, "CAN", 22f, UiBuild.WithAlpha(text, 0.7f), TextAlignmentOptions.Left);
+        RectTransform barBack = UiBuild.Rect(healthRoot, "CubukArka", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(96f, 0f), new Vector2(200f, 16f));
+        UiBuild.Image(barBack, white, UiBuild.Darken(text, 0.25f));
+        hud.healthFill = UiBuild.Filled(UiBuild.Stretch(barBack, "Cubuk"), white, accent, Image.FillMethod.Horizontal);
+        hud.healthText = UiBuild.Text(UiBuild.Rect(healthRoot, "Sayi", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(64f, 40f)), font, "100", 28f, text, TextAlignmentOptions.Right);
+
+        // Ammo slot (bottom right).
+        RectTransform ammo = UiBuild.Rect(t, "Cephane", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 44f), new Vector2(260f, 84f));
+        hud.ammoRoot = ammo.gameObject;
+        UiBuild.Image(ammo, white, panel);
+        hud.ammoText = UiBuild.Text(UiBuild.Rect(ammo, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-28f, -8f)), font, "30 / 90", 40f, text, TextAlignmentOptions.Right);
+
+        // Objective line (top left) and toast (top centre).
+        RectTransform objective = UiBuild.Rect(t, "Hedef", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -40f), new Vector2(620f, 74f));
+        hud.objectiveRoot = objective.gameObject;
+        UiBuild.Image(objective, white, panel);
+        UiBuild.Image(UiBuild.Rect(objective, "Serit", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(6f, 0f)), white, accent);
+        UiBuild.Text(UiBuild.Rect(objective, "Baslik", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(22f, -8f), new Vector2(-30f, 22f)), font, "HEDEF", 18f, accent, TextAlignmentOptions.Left);
+        hud.objectiveText = UiBuild.Text(UiBuild.Rect(objective, "Yazi", new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(22f, 6f), new Vector2(-30f, -32f)), font, "", 26f, text, TextAlignmentOptions.Left);
+
+        RectTransform toast = UiBuild.Rect(t, "Bildirim", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(760f, 56f));
+        hud.toastGroup = toast.gameObject.AddComponent<CanvasGroup>();
+        UiBuild.Image(toast, white, panel);
+        hud.toastText = UiBuild.Text(UiBuild.Rect(toast, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-24f, 0f)), font, "", 26f, text, TextAlignmentOptions.Center);
+
+        // Subtitles (bottom centre).
+        RectTransform subtitle = UiBuild.Rect(t, "Altyazi", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1100f, 90f));
+        hud.subtitleGroup = subtitle.gameObject.AddComponent<CanvasGroup>();
+        UiBuild.Image(subtitle, white, UiBuild.WithAlpha(panel, panel.a * 0.8f));
+        hud.subtitleText = UiBuild.Text(UiBuild.Rect(subtitle, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-40f, -16f)), font, "", 28f, text, TextAlignmentOptions.Center, false);
+
+        // Objective marker (screen-space, clamped to edges).
+        hud.marker = UiBuild.Rect(t, "HedefIsareti", c, c, c, Vector2.zero, new Vector2(28f, 28f));
+        UiBuild.Image(hud.marker, disc, accent);
+        hud.markerText = UiBuild.Text(UiBuild.Rect(hud.marker, "Mesafe", c, c, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(120f, 30f)), font, "", 20f, text, TextAlignmentOptions.Center);
+        return root;
+    }
+}

@@ -48,6 +48,10 @@ public static class VitrinBuilder
         var playerSpawn = spawn.AddComponent<PlayerSpawn>();
         playerSpawn.playerPrefab = JamKitPlayerAssets.Prefab;
 
+        if (JamKitHudBuilder.Prefab != null) PrefabUtility.InstantiatePrefab(JamKitHudBuilder.Prefab);
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(JamKitInputSetup.EventSystemPath) is GameObject es && es != null)
+            PrefabUtility.InstantiatePrefab(es);
+
         var roomsRoot = new GameObject("Odalar").transform;
         List<(VitrinRoomAttribute info, MethodInfo method)> rooms = FindRooms();
         for (int i = 0; i < rooms.Count; i++)
