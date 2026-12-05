@@ -28,4 +28,17 @@ public sealed class ToolTests
         Assert.IsNotNull(NewLevelWizard.Validate("Bölüm 1", "x.unity"));
         Assert.IsNotNull(NewLevelWizard.Validate("", "x.unity"));
     }
+
+    [Test]
+    public void LevelRoles_FromLibraryNames()
+    {
+        Assert.AreEqual(LDRoleType.AlcakSiper, LevelQuickTools.RoleFor("SPR_Alcak_2m", 1f));
+        Assert.AreEqual(LDRoleType.YuksekSiper, LevelQuickTools.RoleFor("KSA_Yigin_2x2", 2.2f));
+        Assert.AreEqual(LDRoleType.AlcakSiper, LevelQuickTools.RoleFor("VRL_Varil", 1.1f));
+        Assert.AreEqual(LDRoleType.Duvar, LevelQuickTools.RoleFor("DVR_Ic_4m_Y4", 4f));
+        Assert.AreEqual(LDRoleType.Blok, LevelQuickTools.RoleFor("DVR_KoseKolonu_Y4", 4f));
+        Assert.AreEqual(LDRoleType.Merdiven, LevelQuickTools.RoleFor("RMP_30derece_G2_Y1", 1f));
+        Assert.AreEqual(LDRoleType.Zemin, LevelQuickTools.RoleFor("ZMN_8x8", 0.2f));
+        Assert.IsNull(LevelQuickTools.RoleFor("MSA_Calisma", 0.8f));
+    }
 }
