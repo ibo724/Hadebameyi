@@ -26,6 +26,7 @@ public static class PlayerFactory
         camera.cullingMask = ~GameLayers.Bit(GameLayers.Viewmodel);
         camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
         cameraObject.AddComponent<AudioListener>();
+        cameraObject.AddComponent<CameraShake>();
 
         var motor = root.AddComponent<PlayerMotor>();
         motor.data = data;
