@@ -180,6 +180,8 @@ GameObject:
   - component: {fileID: 2402769670705352641}
   - component: {fileID: 2849984515856797076}
   - component: {fileID: 6371356139616666093}
+  - component: {fileID: 7045584532870082269}
+  - component: {fileID: 6588946711013775563}
   m_Layer: 12
   m_Name: Player_FPS
   m_TagString: Untagged
@@ -243,3 +245,42 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 1132c6779263f54409285346fd08778c, type: 2}
   cameraRoot: {fileID: 1011489329877001322}
   viewCamera: {fileID: 6794283568703081169}
+--- !u!114 &7045584532870082269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca151d9ce91a2634ea982c35d7d031c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::Health
+  maximum: 100
+  invulnerability: 0
+  regenPerSecond: 0
+  regenDelay: 3
+  typeMultipliers: []
+  destroyAfterDeath: 0
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6588946711013775563
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59ab4e28d46333f41a1b7c1e16d4f813, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerVitals
+  fallDamageSpeed: 12
+  fallDamagePerSpeed: 8
+  deathReason: "\xD6ld\xFCn"

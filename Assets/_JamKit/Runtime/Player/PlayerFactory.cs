@@ -31,6 +31,8 @@ public static class PlayerFactory
         motor.data = data;
         motor.cameraRoot = cameraRoot;
         motor.viewCamera = camera;
+        root.AddComponent<Health>();
+        root.AddComponent<PlayerVitals>();
         return motor;
     }
 }

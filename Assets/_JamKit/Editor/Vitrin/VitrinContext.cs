@@ -32,7 +32,7 @@ public sealed class VitrinContext
         box.transform.localPosition = center;
         box.transform.localScale = size;
         box.GetComponent<Renderer>().sharedMaterial = Mat(material);
-        GameObjectUtility.SetStaticEditorFlags(box, StaticEditorFlags.BatchingStatic | StaticEditorFlags.NavigationStatic);
+        GameObjectUtility.SetStaticEditorFlags(box, StaticEditorFlags.BatchingStatic);
         return box;
     }
 
