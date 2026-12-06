@@ -294,7 +294,7 @@ Takvim sıkı ve saatler kaba tahmin. Özellikle 6 ve 9 Aralık yüklü; yan hat
 
 **Uygulayıcıya bırakılanlar:** sınıf ve dosya adları; her parçanın iç tasarımı (her parça başlamadan kısa bir uygulama planı yazılır); test kapsamı; Vitrin odalarının yerleşimi; paket sürümlerinin seçimi.
 
-## 11. İlerleme (6 Aralık sabahı)
+## 11. İlerleme (6 Aralık öğlen)
 
 Bitti, açık Unity'de Claude tarafından denendi (Halil'in elle denemesi bekleniyor):
 
@@ -304,12 +304,13 @@ Bitti, açık Unity'de Claude tarafından denendi (Halil'in elle denemesi beklen
 | E1–E4 (kapı, kilit, eşya, şalter, plaka, şifreli kilit, mantık, hacimler, görev zinciri) | Bitti |
 | A1, A14, A15, A16 (level menüsü, hile paneli, hata bildirici, build) | Bitti; Windows build alındı ve 12 sn hatasız çalıştı. `Tools/Build-Jam.ps1` denenmedi. |
 | C1, C3, C4, C5 (silahlar, düşman beyni, 4 düşman türü, dalgalar) | Bitti |
-| C2 | Kısmen: silah ve cephane toplanabilirleri var; oyuncu için mermi atan silah, yakın dövüş ve el bombası yok. |
+| C2 Silah çeşitleri | Bitti (P1): `Projectile` (havuzlu, süpürmeli mermi; sekme, fitil, alan hasarı), `WPN_Roketatar`, yakın dövüş (V), el bombası (Q) ve bomba toplanabiliri. Q/V girdisi Play'de yansıma ile denendi (editör odakta değilken klavye olayları oyuna gitmiyor). |
 | S1 Jam oyun kitabı | Bitti: `Documents/Jam/Jam_Oyun_Kitabi.md` |
 | A12 Efekt ve decal kütüphanesi | Bitti (P1) |
 | C6 Ölüm ve vuruş geri bildirimi | Bitti (P1): patlayan varil eklendi; devrilme, isabet işareti ve eşya bırakma C3'te vardı. |
+| A5 SFX Lab | Bitti (P1): katmanlı sentezleyici penceresi, 38 ön ayar (Villa 14, arayüz 7, nişancı 11, dünya 3, ortam döngüsü 3), kategoriye göre rastgele, mutasyon, varyasyonlu kayıt ve Ses Tanımı; tarif klibin `.meta`'sında. Önizleme sesi Claude tarafından dinlenemedi: kulakla kontrol Halil'de. |
 | S2 Ekip tanıtımı | 10 Aralık, Halil |
 
-Kalan P1 sırası: C2 (kalanı) → A5 → A7 → E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
+Kalan P1 sırası: A7 → E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
 
-Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil`. Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.
+Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil` → `halil/kit-c2-silahlar` → `halil/kit-a5-sfx-lab`. Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.

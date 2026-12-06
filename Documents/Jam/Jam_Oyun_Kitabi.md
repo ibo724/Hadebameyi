@@ -8,7 +8,7 @@ Jam süresince ne zaman ne yapacağımızın listesi. Ayrıntılar: `Documents/J
 - [ ] Herkes Vitrin'i 10 dakika oynadı.
 - [ ] Rol başına deneme:
   - Level designer: Yeni level sahnesi + kütüphane parçaları + NavMesh + siper noktaları + Buradan oyna.
-  - Ses: Ses Tanımı'na bir klip koyup Vitrin'de duymak; mixer ses düzeyleri.
+  - Ses: SFX Lab'da bir ön ayarı değiştirip varyasyonlu kaydetmek; Ses Tanımı'na klip koyup Vitrin'de duymak; mixer ses düzeyleri.
   - UI/görsel: Palet değiştirip malzemeleri yeniden üretmek; Atmosfer penceresi.
   - Çaylak: F8 ile deneme hata kaydı (sonra silinir), Sandbox sahnesi.
 - [ ] Windows build alındı, başka bir bilgisayarda açıldı.

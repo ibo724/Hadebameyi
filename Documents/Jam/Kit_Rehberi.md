@@ -22,7 +22,7 @@ Planın tamamı: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`.
 | Ateş / nişan | Sol / sağ fare | sağ / sol tetik |
 | Şarjör | R | X |
 | Yakın dövüş | V | sağ çubuğa bas |
-| Özel kullanım / fener | Q / F | yön sağ / yön yukarı |
+| El bombası / fener | Q / F | yön sağ / yön yukarı |
 | Silah seç | 1–4, tekerlek | omuz tuşları |
 | Duraklat | Esc | Start |
 
@@ -63,7 +63,15 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Ses Tanımı** (`Create → Hadebameyi → Ses Tanımı`, ön ek `Cue_`): klip çeşitleri, rastgele perde ve ses düzeyi, bekleme süresi, 2B/3B, grup. Ses sorumlusu klipleri burada değiştirir; kod ve sahneler yalnız tanımı kullanır.
 - Koddan: `AudioService.Play(cue, konum)`, `AudioService.Play2D(cue)`, müzik için `AudioService.PlayMusic(cue)`, bastırmak için `AudioService.DuckMusic(0.5f, 1f)`.
 - **Ses Kaynağı** bileşeni bir nesneden ses çalar (olaydan `Play()`, döngü için "Etkinleşince çal").
-- Yer tutucu sesler: `Assets/_JamKit/Audio/Placeholder/SFX_Yer_*.wav` (Villa'nın sentez sesleri). Jam'de gerçek seslerle değiştirilecek.
+- Yer tutucu sesler: `Assets/_JamKit/Audio/Placeholder/SFX_Yer_*.wav` (Villa'nın sentez sesleri; patlama, roket, dipçik ve bomba sekmesi SFX Lab'dan). Jam'de gerçek seslerle değiştirilecek.
+
+### SFX Lab (A5)
+- **Tools → Hadebameyi → Ses → SFX Lab.** Sesi katmanlardan kurar: ton (sinüs, üçgen, kare, testere, armonikli), metal çınlama ya da gürültü. Her katmanda zarf (vuruş, kabarma, sürekli), perde kayması, alt/üst kesme, tekrar ve yarım ton dizisi (arpej: `0 4 7 12`), ses düzeyi dalgalanması var. Genel ayarlar: süre, sertlik, yankı, döngü.
+- **Ön ayar:** Villa'nın 14 sesi, arayüz seti (tık, üzerine gelme, onay, geri, hata, bildirim, panel), nişancı sesleri (tabanca, tüfek, pompalı, roket, patlama, sekme, dipçik, isabet, toplama), kapı, alarm, hırlama ve üç ortam döngüsü (rüzgâr, su, oda uğultusu).
+- **Rastgele** seçili kategoride yeni bir ses üretir, **Mutasyon** mevcut sesi biraz değiştirir, **Geri al** önceki hale döner. Her değişiklikte ses çalar (boşluk ya da dalga görüntüsüne tıklama da çalar).
+- **Kaydet:** `Assets/_Game/Audio/SFX/SFX_<Kategori>_<Ad>.wav` (44,1 kHz mono). **Varyasyon** 2–6 seçilirse `_01`, `_02`... diye hafif farklı çekimler yazar; **Ses Tanımı da oluştur** hepsini tek bir `Cue_<Kategori>_<Ad>` tanımında toplar (adım ve atış sesi tekrar ediyormuş gibi duyulmaz).
+- Tarif klibin `.meta` dosyasında saklanır: klibe sağ tıklayıp **SFX Lab'da aç** ile düzenlemeye devam edilir.
+- Üretilen ses bir başlangıç noktasıdır. Ses sorumlusu "AI sesi" gibi duyulmaması için onu gerçek kayıtla katmanlayabilir ya da tamamen değiştirebilir; tanım (`Cue_`) aynı kaldığı için oyunda başka bir şey değişmez.
 
 ### Oyun hissi (T9)
 - **Geri Bildirim** bileşeni tek yerden sarsıntı, hit-stop, ekran flaşı, ölçek vuruşu, görüş açısı vuruşu, ses ve efekt verir. Herhangi bir olaydan `Play()` çağır. Vitrin'deki "Oyun hissi" odasında üç örnek var.
@@ -95,10 +103,13 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Görev Zinciri:** sırayla hedefler (sinyal bekle, nesneyi kullan, N eşya topla, alana ulaş, hedefleri yok et, süre boyunca dayan, elle). HUD'a hedef ve işaret yazar; son adım oyunu kazandırabilir.
 - Oyuncu Doğma Noktası'nda "kontrol noktasında yeniden doğ" ve "hak sayısı" ayarları var.
 
-### Nişancı paketi (C1, C3–C5)
-- **Silah** (`Create → Hadebameyi → Silah`, `WPN_`): atış hızı, tek / otomatik / seri, hasar, saçma sayısı, yayılma (belden ve nişanda), menzil, şarjör ve yedek, doldurma süresi, geri tepme, nişan alınca görüş açısı ve yavaşlama, sarsıntı, sesler. Hazır: `WPN_Tabanca`, `WPN_Tufek`, `WPN_Pompali`.
+### Nişancı paketi (C1–C5)
+- **Silah** (`Create → Hadebameyi → Silah`, `WPN_`): atış hızı, tek / otomatik / seri, hasar, saçma sayısı, yayılma (belden ve nişanda), menzil, şarjör ve yedek, doldurma süresi, geri tepme, nişan alınca görüş açısı ve yavaşlama, sarsıntı, sesler. Hazır: `WPN_Tabanca`, `WPN_Tufek`, `WPN_Pompali`, `WPN_Roketatar`.
 - Oyuncudaki **Oyuncu Silahları**: 4 yuva; 1–4, tekerlek ve omuz tuşlarıyla geçiş; R ile şarjör; sağ tık ile nişan. Silah görünüşü koddan kutularla kurulur ve ayrı bir kamerada çizilir, duvara girmez. İsabet izleri ve kıvılcımlar havuzludur.
-- Oyuncu Doğma Noktası'nda "Başlangıç silahları" listesi var. Toplanabilir'in "Silah" ve "Cephane" türleri silah ya da mermi verir.
+- Oyuncu Doğma Noktası'nda "Başlangıç silahları" listesi var. Toplanabilir'in "Silah", "Cephane" ve "El bombası" türleri silah, mermi ya da bomba verir.
+- **Mermi atan silah:** Silah dosyasında "Mermi atan silah" açılınca anlık atış yerine görünen bir mermi uçar (hız, yerçekimi, patlama yarıçapı, boyut, patlama sesi). Hazır: `WPN_Roketatar`. Mermi nişangâhın baktığı noktaya gider; atan kişi kendi patlamasından %40 hasar alır.
+- **Yakın dövüş (V):** önündeki ilk hedefe 35 hasar, 0,7 sn bekleme; silah görünüşü savrulur. **El bombası (Q):** sayı HUD'da cephanenin yanında görünür (başlangıç 2, en fazla 4); seker, 2,2 sn sonra patlar. Değerler Oyuncu Silahları bileşeninde.
+- Koddan kendi mermini atmak için: `Projectile.Template(ad, renk, boyut)` ile bir kalıp kur, `Pool.Spawn` ile kopyala, `Launch(konum, yön, atan)` çağır.
 - **Düşman** (`Create → Hadebameyi → Düşman`, `ENM_`) ve **Düşman** bileşeni (`EnemyBrain`). Döngü: devriye → sese gitme → uyarı (tepki süresi) → çatışma → arama → devriye.
   - Algı: görüş konisi ve görüş hattı (camdan görür), silah seslerini duyar (`NoiseSystem`), görünce yakındaki arkadaşlarına haber verir.
   - Aynı anda en fazla 2 düşman ateş eder (`AttackTokens.Max`).
