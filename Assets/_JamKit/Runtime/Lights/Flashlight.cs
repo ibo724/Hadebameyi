@@ -12,8 +12,8 @@ public sealed class Flashlight : MonoBehaviour
 {
     [Tooltip("Başta oyuncuda fener var. Kapalıysa 'Fener' toplanabiliriyle bulunur.")] public bool owned = true;
     [Tooltip("Oyun açıldığında yanık mı?")] public bool startOn;
-    [Min(0.1f)] public float intensity = 18f;
-    [Min(1f)] public float range = 22f;
+    [Min(0.1f)] public float intensity = 40f;
+    [Min(1f)] public float range = 25f;
     [Range(10f, 120f)] public float angle = 60f;
     public Color color = new Color(1f, 0.94f, 0.82f);
     public bool shadows = true;
@@ -58,6 +58,7 @@ public sealed class Flashlight : MonoBehaviour
         spot.color = color;
         spot.shadows = shadows ? LightShadows.Soft : LightShadows.None;
         spot.shadowBias = 0.02f;
+        spot.cullingMask = ~GameLayers.Bit(GameLayers.Viewmodel); // light the world, not the gun in hand
         spot.enabled = false;
         SetOn(startOn && owned);
     }

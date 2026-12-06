@@ -54,6 +54,10 @@ Shader "Jam/Matte"
             half _DissolveScale;
         CBUFFER_END
 
+        // Global, set by LightingZone: 0 = normal, 1 = sun, ambient and the brightness floor are gone
+        // and only additional lights (flashlight, lamps) and accent glow remain. Dark interiors.
+        half _JamDarkness;
+
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
 
@@ -183,6 +187,8 @@ Shader "Jam/Matte"
                     AmbientOcclusionFactor ao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
                     color *= lerp(1.0h, ao.indirectAmbientOcclusion, 0.4h);
                 #endif
+                half daylight = 1.0h - saturate(_JamDarkness);
+                color *= daylight;
 
                 #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0;
@@ -209,7 +215,7 @@ Shader "Jam/Matte"
 
                 half3 viewDirWS = SafeNormalize(GetWorldSpaceViewDir(input.positionWS));
                 half rim = pow(1.0h - saturate(dot(normalWS, viewDirWS)), _RimPower);
-                color += _RimColor.rgb * rim * _RimStrength;
+                color += _RimColor.rgb * rim * _RimStrength * daylight;
 
                 if (_Dissolve > 0.001)
                 {

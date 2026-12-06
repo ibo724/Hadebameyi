@@ -14,7 +14,7 @@ Shader "Jam/WorldText"
         Pass
         {
             Name "JamWorldText"
-            Cull Off
+            Cull Back // seen from behind, a sign is not drawn mirrored
             ZWrite Off
             ZTest LEqual
             Blend SrcAlpha OneMinusSrcAlpha

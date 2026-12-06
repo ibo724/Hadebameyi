@@ -144,6 +144,17 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Hedef Mankeni:** atış talimi; vurulunca parlar, düşer, 2,5 sn sonra kalkar.
 - Düşmanların siper kullanması için level'da önce **NavMesh'i bake et**, **Kütüphane parçalarına otomatik rol ata**, **Siper noktalarını üret** (Tools → Hadebameyi → Level).
 
+### Fener ve ışık kiti (G1)
+- **Fener** oyuncuda hazır: **F** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:
+  - "Başta oyuncuda fener var" kapatılırsa fener bulunarak alınır (Toplanabilir → **Fener**).
+  - Pil (varsayılan 150 sn) yanarken azalır, %20'nin altında titreyip kısılır, bitince söner. HUD'da canın üstünde **FENER** çubuğu görünür. Toplanabilir → **Fener pili** ("Doldurma oranı").
+  - Koddan: `Flashlight.Current.Flicker(1.5f)` (korkutma anı), `SetOn`, `AddCharge`.
+- **Işık Bölgesi** (`Hadebameyi/Hacim/Işık Bölgesi`): oyuncu içerideyken güneşi, ortam ışığını, yansımaları ve sisi kısar; gündüz dışarıdan karanlık binaya girilir. Palet malzemeleri (`Jam/Matte`) de kararır; yalnız fener, lambalar ve parlayan renkler kalır. Çıkınca her şey geri gelir.
+- **Titreyen Işık** (bir Light'a eklenir): titreme, arızalı (ara sıra söner), nabız, yanıp sönme ya da harf deseni (`a` sönük, `m` normal, `z` iki kat; saniyede 10 harf). "Yalnız yanarken görünen nesneler" ampul parıltısı için; söndüğünde cızırtı sesi çalabilir.
+- **Alarm Işığı**: dönen çakar (iki karşılıklı huzme), nabız ya da yanıp sönme; paletin Tehlike rengi. `Activate` / `Deactivate` / `Toggle`, döngülü siren sesi, istenirse açıkken müziği çatışma düzeyinde tutar.
+- **Işık Grubu**: altındaki ışıkları birlikte açar, kapatır, titretir. `Blackout()`: lambalar en uzaktan oyuncuya doğru sırayla titreyip söner. Bir **Tetik Hacmi**'nin `onEnter` olayına bağla: "koridorun ışıkları söner" anı.
+- Vitrin'deki "Işık ve karanlık" odası: karanlık bölge, sırayla sönen lamba dizisi (sona yürü, düğmeyle yeniden yak), arızalı ve desenli lamba, alarm düğmesi, fener pili.
+
 ### Efektler ve decal'ler (A12, C6)
 - `Vfx.Play(VfxKind.Patlama..., konum, yön)`: patlama (duman ve ışık flaşıyla), kıvılcım, sıvı sıçraması, toplama parıltısı, toz, konfeti. Renkler etkin paletten gelir, havuzludur. Geri Bildirim bileşeninde "Kitin hazır efektlerinden biri" alanıyla da seçilir.
 - `Decals.Spawn(DecalKind..., nokta, normal, boyut, ömür)`: mermi izi, yanık, leke (URP Decal). Palet değişince **Tools → Hadebameyi → Kurulum → Efekt ve decal varlıklarını kur** ile yeniden üret.

@@ -71,7 +71,7 @@ public static class VitrinRooms_Light
         pickup.charge = 0.5f;
         pickup.respawnSeconds = 10f;
         pickup.sound = JamKitAudioSetup.Cue("Toplama");
-        ctx.Label("Fener pili (pil azalınca alınır)", new Vector3(0f, 1.8f, 0.6f), 0f, 0.035f);
+        ctx.Label("Fener pili (pil azalınca alınır)", new Vector3(0f, 2.2f, 1.35f), 0f, 0.03f);
     }
 
     /// <summary>A ceiling lamp: a point light and a small glowing plate. Returns the plate.</summary>
