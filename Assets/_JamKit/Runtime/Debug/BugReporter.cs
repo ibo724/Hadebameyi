@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
@@ -17,7 +19,8 @@ public sealed class BugReporter : MonoBehaviour
     private readonly Queue<string> recentErrors = new Queue<string>();
     private bool open;
     private string description = "";
-    private string pendingScreenshot;
+    private Texture2D pendingImage;
+    private EventSystem pausedEventSystem;
     private Vector3 pendingPosition;
     private string pendingScene;
     private GUIStyle style;
@@ -47,12 +50,19 @@ public sealed class BugReporter : MonoBehaviour
 
     private void Update()
     {
-        if (open || Keyboard.current == null || !Keyboard.current.f8Key.wasPressedThisFrame) return;
-        string folder = Path.Combine(ReportFolder, "Hatalar");
-        Directory.CreateDirectory(folder);
-        string file = $"hata_{DateTime.Now:yyyyMMdd_HHmmss}.png";
-        ScreenCapture.CaptureScreenshot(Path.Combine(folder, file));
-        pendingScreenshot = "Hatalar/" + file;
+        if (open || capturing || Keyboard.current == null || !Keyboard.current.f8Key.wasPressedThisFrame) return;
+        StartCoroutine(CaptureThenOpen());
+    }
+
+    private bool capturing;
+
+    /// <summary>Grabs the frame before the dialog is drawn, so the screenshot shows the game, not the form.</summary>
+    private IEnumerator CaptureThenOpen()
+    {
+        capturing = true;
+        yield return new WaitForEndOfFrame();
+        pendingImage = ScreenCapture.CaptureScreenshotAsTexture();
+        capturing = false;
         pendingScene = SceneManager.GetActiveScene().name;
         pendingPosition = PlayerMotor.Current != null ? PlayerMotor.Current.transform.position : Vector3.zero;
         description = "";
@@ -60,6 +70,9 @@ public sealed class BugReporter : MonoBehaviour
         GameLoop.PauseHandledElsewhere = true;
         GameInput.PushLock(this);
         GameInput.SetCursorLocked(false);
+        // Menus behind the form must not react to Enter/Esc while the player types.
+        pausedEventSystem = EventSystem.current;
+        if (pausedEventSystem != null) pausedEventSystem.enabled = false;
     }
 
     private void OnGUI()
@@ -87,10 +100,20 @@ public sealed class BugReporter : MonoBehaviour
 
     private void Save()
     {
+        string screenshot = null;
+        if (pendingImage != null)
+        {
+            string folder = Path.Combine(ReportFolder, "Hatalar");
+            Directory.CreateDirectory(folder);
+            string file = $"hata_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+            File.WriteAllBytes(Path.Combine(folder, file), pendingImage.EncodeToPNG());
+            screenshot = "Hatalar/" + file;
+        }
+        if (string.IsNullOrWhiteSpace(description)) description = "(açıklama yazılmadı)";
         string path = Path.Combine(ReportFolder, "Hata_Listesi.md");
         string row = BuildRow(NextNumber(path), DateTime.Now, Environment.UserName,
             $"{pendingScene} ({Num(pendingPosition.x)}; {Num(pendingPosition.y)}; {Num(pendingPosition.z)})",
-            description, string.Join(" / ", recentErrors), pendingScreenshot, Application.version);
+            description, string.Join(" / ", recentErrors), screenshot, Application.version);
         if (!File.Exists(path)) File.WriteAllText(path, Header, new UTF8Encoding(false));
         string existing = File.ReadAllText(path);
         File.AppendAllText(path, (existing.EndsWith("\n") ? "" : "\n") + row + "\n", new UTF8Encoding(false));
@@ -101,6 +124,10 @@ public sealed class BugReporter : MonoBehaviour
     private void Close()
     {
         open = false;
+        if (pendingImage != null) Destroy(pendingImage);
+        pendingImage = null;
+        if (pausedEventSystem != null) pausedEventSystem.enabled = true;
+        pausedEventSystem = null;
         GameLoop.PauseHandledElsewhere = false;
         GameInput.PopLock(this);
         if (GameLoop.Current != null && GameLoop.Current.IsRunning) GameInput.SetCursorLocked(true);

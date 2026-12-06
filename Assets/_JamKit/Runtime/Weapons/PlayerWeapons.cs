@@ -379,8 +379,8 @@ public sealed class PlayerWeapons : MonoBehaviour
         float speed = motor.HorizontalSpeed;
         float bobT = Time.time * (motor.IsSprinting ? 11f : 8f);
         float bob = motor.Grounded ? Mathf.Clamp01(speed / 6f) : 0f;
-        Vector3 hip = new Vector3(0.18f, -0.17f, 0.35f);
-        Vector3 aim = new Vector3(0f, -0.085f, 0.3f);
+        Vector3 hip = new Vector3(0.2f, -0.2f, 0.48f);
+        Vector3 aim = new Vector3(0f, -0.085f, 0.36f);
         Vector3 target = Aiming ? aim : hip;
         target += new Vector3(Mathf.Sin(bobT) * 0.012f, -Mathf.Abs(Mathf.Cos(bobT)) * 0.012f, 0f) * bob * (Aiming ? 0.3f : 1f);
         target += new Vector3(0f, 0f, -0.06f) * kick;
