@@ -63,11 +63,24 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Ses Tanımı** (`Create → Hadebameyi → Ses Tanımı`, ön ek `Cue_`): klip çeşitleri, rastgele perde ve ses düzeyi, bekleme süresi, 2B/3B, grup. Ses sorumlusu klipleri burada değiştirir; kod ve sahneler yalnız tanımı kullanır.
 - Koddan: `AudioService.Play(cue, konum)`, `AudioService.Play2D(cue)`, müzik için `AudioService.PlayMusic(cue)`, bastırmak için `AudioService.DuckMusic(0.5f, 1f)`.
 - **Ses Kaynağı** bileşeni bir nesneden ses çalar (olaydan `Play()`, döngü için "Etkinleşince çal").
+- **Ses Bölgesi** (`Hadebameyi/Hacim/Ses Bölgesi`): oyuncu içerideyken döngülü bir ortam sesini yumuşakça açar (oda uğultusu, yağmur, makine).
 - Yer tutucu sesler: `Assets/_JamKit/Audio/Placeholder/SFX_Yer_*.wav` (Villa'nın sentez sesleri; patlama, roket, dipçik ve bomba sekmesi SFX Lab'dan). Jam'de gerçek seslerle değiştirilecek.
+
+### Müzik ve yüzeyler (A7)
+- **Müzik Yönetmeni** (`Hadebameyi/Ses/Müzik Yönetmeni`): bir **Müzik Seti**nin katmanlarını aynı anda, senkron çalar ve gerilime göre açıp kapatır. Düzey 0 sakin, 1 gerilim, 2 çatışma. Düzeyi şunların en yükseği belirler:
+  - yakındaki düşmanlar (sese gidiyor ya da arıyor = 1, uyarı ya da çatışma = 2; sakinleşince 6 sn daha sürer),
+  - oyuncunun içinde olduğu **Müzik Bölgesi** (`Hadebameyi/Hacim/Müzik Bölgesi`) ve LD aracının Gerilim / Çatışma bölgeleri (1),
+  - koddan ya da bir olaydan `HoldLevel(2)` (senaryolu korku, alarm).
+- Kazanınca ve kaybedince katmanlar susar, setin vurgu sesi çalar. Duraklatınca müzik kısılır. Müzik Bölgesi'ne başka bir set verilirse içerideyken o set çalar (boss odası).
+- **Müzik Seti** (`Create → Hadebameyi → Müzik Seti`, `MSET_`): katmanlar (klip, ses düzeyi, en düşük ve en yüksek düzey), açılma ve kapanma süresi, setler arası geçiş, çatışma / kazanma / kaybetme vurguları. Katmanlar aynı tempoda ve aynı uzunlukta döngüler olmalı (müzisyen her katmanı ayrı dışa aktarır).
+- Yer tutucu: `Assets/_JamKit/Audio/MSET_Yer_Nisanci` (100 BPM, Am–F; zemin, gerilim, çatışma katmanları, `MUS_Yer_*.wav`). **Yeni level sahnesi** müzik yönetmenini bu setle kurar; ses sorumlusu kendi setini verir.
+- **Yüzeye göre ses:** adım, iniş ve mermi isabeti zeminin cinsine göre değişir (beton, metal, ahşap, çim/toprak, su, yumuşak). Cins önce nesnedeki **Yüzey** bileşeninden, yoksa fizik ya da görüntü malzemesinin adından okunur: `M_LVL_Metal`, `Tahta_Fizik`, `GrassTexture` kendiliğinden tanınır. Eşleme ve anahtar kelimeler: `Assets/_JamKit/Resources/JamKitSurfaces`.
+- Vitrin'deki "Müzik ve yüzeyler" odasında altı zemin şeridi, bir müzik bölgesi ve çatışma düğmesi var.
 
 ### SFX Lab (A5)
 - **Tools → Hadebameyi → Ses → SFX Lab.** Sesi katmanlardan kurar: ton (sinüs, üçgen, kare, testere, armonikli), metal çınlama ya da gürültü. Her katmanda zarf (vuruş, kabarma, sürekli), perde kayması, alt/üst kesme, tekrar ve yarım ton dizisi (arpej: `0 4 7 12`), ses düzeyi dalgalanması var. Genel ayarlar: süre, sertlik, yankı, döngü.
-- **Ön ayar:** Villa'nın 14 sesi, arayüz seti (tık, üzerine gelme, onay, geri, hata, bildirim, panel), nişancı sesleri (tabanca, tüfek, pompalı, roket, patlama, sekme, dipçik, isabet, toplama), kapı, alarm, hırlama ve üç ortam döngüsü (rüzgâr, su, oda uğultusu).
+- **Ön ayar:** Villa'nın 14 sesi, arayüz seti (tık, üzerine gelme, onay, geri, hata, bildirim, panel), nişancı sesleri (tabanca, tüfek, pompalı, roket, patlama, sekme, dipçik, isabet, toplama), kapı, alarm, hırlama, üç ortam döngüsü (rüzgâr, su, oda uğultusu), yüzey sesleri (6 adım, 5 isabet) ve üç müzik katmanı.
+- **Müzik katmanı** kategorisi `MUS_<Ad>.wav` olarak `Assets/_Game/Audio/Music`'e kaydeder. Mutasyon müzikte bütün katmanları birlikte aktarır, ritmi bozmaz. Bunlar yer tutucudur; asıl müzik insan elinden çıkmalı.
 - **Rastgele** seçili kategoride yeni bir ses üretir, **Mutasyon** mevcut sesi biraz değiştirir, **Geri al** önceki hale döner. Her değişiklikte ses çalar (boşluk ya da dalga görüntüsüne tıklama da çalar).
 - **Kaydet:** `Assets/_Game/Audio/SFX/SFX_<Kategori>_<Ad>.wav` (44,1 kHz mono). **Varyasyon** 2–6 seçilirse `_01`, `_02`... diye hafif farklı çekimler yazar; **Ses Tanımı da oluştur** hepsini tek bir `Cue_<Kategori>_<Ad>` tanımında toplar (adım ve atış sesi tekrar ediyormuş gibi duyulmaz).
 - Tarif klibin `.meta` dosyasında saklanır: klibe sağ tıklayıp **SFX Lab'da aç** ile düzenlemeye devam edilir.
