@@ -29,7 +29,8 @@ public sealed class PlayerWeapons : MonoBehaviour
     [Min(0.5f)] public float grenadeRadius = 4.5f;
     [Min(0.2f)] public float grenadeFuse = 2.2f;
     [Min(1f)] public float throwSpeed = 14f;
-    public SoundCue grenadeSound;
+    [Tooltip("Patlama sesi.")] public SoundCue grenadeSound;
+    public SoundCue grenadeBounceSound;
 
     [Serializable]
     public sealed class Slot
@@ -253,6 +254,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         projectile.fuse = 0f;
         projectile.bounce = false;
         projectile.impactSound = d.explosionSound;
+        projectile.bounceSound = null;
         projectile.Launch(muzzle, (target - muzzle).normalized, gameObject);
     }
 
@@ -300,6 +302,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         g.fuse = grenadeFuse;
         g.bounce = true;
         g.impactSound = grenadeSound;
+        g.bounceSound = grenadeBounceSound;
         g.Launch(start, (eye.forward + eye.up * 0.18f).normalized, gameObject, motor.Velocity * 0.5f);
         RefreshHud();
     }

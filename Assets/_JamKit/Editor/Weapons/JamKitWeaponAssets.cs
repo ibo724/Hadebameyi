@@ -24,7 +24,8 @@ public static class JamKitWeaponAssets
             rocket.explosionRadius = 4.5f;
             rocket.projectileSize = 0.16f;
             rocket.force = 12f;
-            rocket.explosionSound = JamKitAudioSetup.Cue("Silah_Ates");
+            rocket.fireSound = JamKitAudioSetup.Cue("Roket_Ates") ?? rocket.fireSound;
+            rocket.explosionSound = JamKitAudioSetup.Cue("Patlama") ?? JamKitAudioSetup.Cue("Silah_Ates");
             Palette palette = Palette.Active;
             if (palette != null && palette.Has("Tehlike")) rocket.tracerColor = palette.Get("Tehlike");
             EditorUtility.SetDirty(rocket);
@@ -66,7 +67,7 @@ public static class JamKitWeaponAssets
             collider.radius = 0.3f;
             root.AddComponent<Health>().maximum = 30f;
             var explosive = root.AddComponent<ExplosiveProp>();
-            explosive.sound = JamKitAudioSetup.Cue("Silah_Ates");
+            explosive.sound = JamKitAudioSetup.Cue("Patlama") ?? JamKitAudioSetup.Cue("Silah_Ates");
             PrefabUtility.SaveAsPrefabAsset(root, BarrelPath);
         }
         finally

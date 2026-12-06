@@ -40,6 +40,15 @@ public static class JamKitAudioSetup
         ("VO_Generated_Ambience_PoolWater_Loop", "Amb_Su", AudioBus.Ambient, true, 1f),
     };
 
+    // Placeholders the Villa set lacks, rendered from SFX Lab presets (recipe kept in the .meta).
+    private static readonly (string preset, string name, float volume)[] Generated =
+    {
+        ("Nişancı/Patlama", "Patlama", 0.9f),
+        ("Nişancı/Roket fırlatma", "Roket_Ates", 0.8f),
+        ("Nişancı/Dipçik", "Dipcik", 0.7f),
+        ("Nişancı/Bomba sekmesi", "Bomba_Sekme", 0.6f),
+    };
+
     [MenuItem("Tools/Hadebameyi/Kurulum/Ses temelini kur")]
     public static void Apply()
     {
@@ -144,6 +153,27 @@ public static class JamKitAudioSetup
             cue.spatialBlend = spatial;
             cue.volume = loop ? 0.35f : 0.8f;
             if (name.StartsWith("Adim")) cue.volume = 0.45f;
+            AssetDatabase.CreateAsset(cue, cuePath);
+        }
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        foreach ((string preset, string name, float volume) in Generated)
+        {
+            string wav = $"{PlaceholderFolder}/SFX_Yer_{name}.wav";
+            if (!File.Exists(Path.Combine(root, wav)))
+            {
+                SfxPatch patch = SfxPresets.Get(preset);
+                float[] samples = SfxSynth.Render(patch);
+                File.WriteAllBytes(Path.Combine(root, wav), SfxSynth.ToWav(samples));
+                AssetDatabase.ImportAsset(wav, ImportAssetOptions.ForceSynchronousImport);
+                SfxLabWindow.ConfigureImporter(wav, patch, samples.Length);
+            }
+            string cuePath = $"{CueFolder}/Cue_{name}.asset";
+            if (AssetDatabase.LoadAssetAtPath<SoundCue>(cuePath) != null) continue;
+            var cue = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(wav);
+            cue.clips = clip != null ? new[] { clip } : new AudioClip[0];
+            cue.volume = volume;
+            cue.spatialBlend = 1f;
             AssetDatabase.CreateAsset(cue, cuePath);
         }
     }

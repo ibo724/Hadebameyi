@@ -18,6 +18,7 @@ public sealed class Projectile : MonoBehaviour
     public float lifetime = 8f;
     [Range(0f, 1f), Tooltip("Atan kişi kendi patlamasından bu oranda hasar alır.")] public float selfDamage = 0.4f;
     public SoundCue impactSound;
+    [Tooltip("Sekince çalar (el bombası).")] public SoundCue bounceSound;
 
     private Vector3 velocity;
     private float bornAt;
@@ -68,6 +69,7 @@ public sealed class Projectile : MonoBehaviour
         if (bounce && Damage.Find(best.collider) == null)
         {
             transform.position = point + best.normal * (radius + 0.02f);
+            if (bounceSound != null && velocity.sqrMagnitude > 4f) AudioService.Play(bounceSound, point);
             velocity = Vector3.Reflect(velocity, best.normal) * 0.45f;
             if (velocity.magnitude < 1f) velocity = Vector3.zero;
             return;

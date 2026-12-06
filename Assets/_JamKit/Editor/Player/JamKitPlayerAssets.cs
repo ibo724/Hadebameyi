@@ -22,6 +22,10 @@ public static class JamKitPlayerAssets
         audio.footstep = JamKitAudioSetup.Cue("Adim");
         audio.land = JamKitAudioSetup.Cue("Adim_Yumusak");
         audio.hurt = JamKitAudioSetup.Cue("Oyuncu_Hasar");
+        var weapons = motor.GetComponent<PlayerWeapons>();
+        weapons.meleeSound = JamKitAudioSetup.Cue("Dipcik");
+        weapons.grenadeSound = JamKitAudioSetup.Cue("Patlama");
+        weapons.grenadeBounceSound = JamKitAudioSetup.Cue("Bomba_Sekme");
         try
         {
             PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);
