@@ -234,6 +234,7 @@ public static class JamKitEnemyAssets
         Palette palette = Palette.Active;
         mesh.color = palette != null ? palette.uiAccent : Color.yellow;
         go.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
+        go.AddComponent<WorldText>(); // a shout must not give away an enemy behind a wall
         go.SetActive(false);
         return mesh;
     }

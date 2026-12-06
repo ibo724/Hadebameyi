@@ -98,6 +98,7 @@ public sealed class VitrinContext
         mesh.alignment = TextAlignment.Center;
         mesh.color = new Color(0.15f, 0.2f, 0.24f);
         go.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
+        go.AddComponent<WorldText>(); // hidden behind walls in Play
         return go;
     }
 

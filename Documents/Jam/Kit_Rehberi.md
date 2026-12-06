@@ -158,7 +158,7 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Tools → Hadebameyi → Level:** NavMesh'i bake et, siper noktalarını üret, kütüphane parçalarına otomatik rol ata, **Buradan oyna (Ctrl+Shift+P)**, seçimi bölüm prefab'ı yap (`_Game/Levels`).
 
 ## Bilinen notlar
-- Vitrin'deki yazılar (`TextMesh`) duvarların arkasından da görünüyor; arkadaki odanın yazısı öndeki duvarın üstünde belirebilir. Oyun etkilenmez.
+- Sahneye 3B yazı (`TextMesh`) koyarsan **Dünya Yazısı** bileşenini (`Hadebameyi/Görünüm/Dünya Yazısı`) de ekle. Yoksa yazı Play'de duvarların arkasından görünür (ekrandaki HUD, Unity'nin yazı malzemesini "her şeyin önüne çiz" moduna sokuyor). Vitrin yazıları ve düşman haykırışları bunu kullanıyor.
 - Unity bir sahne açıkken test çalıştırınca "Scene(s) Have Been Modified" diye sorabilir; önce sahneyi kaydet.
 - Bir modülün kodu yeniden derlendikten sonraki ilk Play'de görüntü bir anlığına eksik görünebilir (shader'lar arka planda derleniyor).
 - Villa'nın 8–11 katmanları ve menüleri kitle çakışmaz; "Prepare game scene" yine de kullanılmamalı.

@@ -37,6 +37,7 @@ public static class JamKitVfxAssets
         config.unlit = Shader.Find("Universal Render Pipeline/Unlit");
         config.particlesUnlit = Shader.Find("Universal Render Pipeline/Particles/Unlit");
         config.matte = Shader.Find("Jam/Matte");
+        config.worldText = Shader.Find("Jam/WorldText");
         EditorUtility.SetDirty(config);
         AssetDatabase.SaveAssets();
     }

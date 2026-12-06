@@ -13,7 +13,7 @@ public sealed class VfxConfig : ScriptableObject
     public const string ResourcePath = "JamKitVfx";
     public Material bulletHole, scorch, splat;
     [Tooltip("Build'e girsin diye kodun Shader.Find ile aradığı shader'lar burada tutulur.")]
-    public Shader unlit, particlesUnlit, matte;
+    public Shader unlit, particlesUnlit, matte, worldText;
 
     private static VfxConfig loaded;
     public static VfxConfig Instance => loaded != null ? loaded : (loaded = Resources.Load<VfxConfig>(ResourcePath));
@@ -27,6 +27,7 @@ public sealed class VfxConfig : ScriptableObject
             if (c.unlit != null && c.unlit.name == name) return c.unlit;
             if (c.particlesUnlit != null && c.particlesUnlit.name == name) return c.particlesUnlit;
             if (c.matte != null && c.matte.name == name) return c.matte;
+            if (c.worldText != null && c.worldText.name == name) return c.worldText;
         }
         return Shader.Find(name);
     }
