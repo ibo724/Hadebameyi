@@ -20,6 +20,7 @@ public static class ImpactEffects
     {
         Ensure();
         EmitSparks(hit.point, hit.normal, character ? 6 : 10);
+        if (character) Vfx.Play(VfxKind.Splash, hit.point, hit.normal, 0.7f);
         if (character || hit.collider.attachedRigidbody != null && !hit.collider.attachedRigidbody.isKinematic) return;
         Transform mark = marks.Dequeue();
         if (mark == null) mark = CreateMark();
@@ -48,7 +49,7 @@ public static class ImpactEffects
         var go = new GameObject("[ImpactEffects]");
         Object.DontDestroyOnLoad(go);
         root = go.transform;
-        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        Shader unlit = VfxConfig.Find("Universal Render Pipeline/Unlit");
         markMaterial = new Material(unlit) { color = MarkColor };
         markMaterial.SetColor("_BaseColor", MarkColor);
         markMaterial.SetFloat("_Cull", 0f);

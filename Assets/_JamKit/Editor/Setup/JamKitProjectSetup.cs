@@ -32,6 +32,7 @@ public static class JamKitProjectSetup
         ApplyEditorSettings();
         JamKitInputSetup.Apply();
         JamKitAudioSetup.Apply();
+        JamKitVfxAssets.Build();
         AssetDatabase.SaveAssets();
         Debug.Log("JAMKIT_SETUP_READY");
     }

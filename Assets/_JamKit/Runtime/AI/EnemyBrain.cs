@@ -78,7 +78,7 @@ public sealed class EnemyBrain : MonoBehaviour
         tracer.transform.SetParent(transform, false);
         tracer.positionCount = 2;
         tracer.widthMultiplier = 0.025f;
-        tracer.material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        tracer.material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
         tracer.material.SetColor("_BaseColor", new Color(1f, 0.45f, 0.3f));
         tracer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         tracer.enabled = false;
@@ -465,6 +465,8 @@ public sealed class EnemyBrain : MonoBehaviour
         if (D.attack == EnemyAttack.Explode)
         {
             Damage.Radial(transform.position + Vector3.up, D.explodeRadius, D.damage, DamageType.Explosion, gameObject, 10f);
+            Vfx.Play(VfxKind.Explosion, transform.position + Vector3.up * 0.6f, Vector3.up, 1.2f);
+            Decals.Spawn(DecalKind.Scorch, transform.position + Vector3.up * 0.1f, Vector3.up, 3f, 30f);
             CameraShake.Add(0.6f);
             NoiseSystem.Emit(transform.position, 30f, gameObject);
         }

@@ -293,7 +293,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         tracer.transform.SetParent(transform, false);
         tracer.positionCount = 2;
         tracer.widthMultiplier = 0.02f;
-        tracer.material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        tracer.material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
         tracer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         tracer.enabled = false;
     }
@@ -346,7 +346,7 @@ public sealed class PlayerWeapons : MonoBehaviour
 
     private static Material Flat(Color color)
     {
-        Shader shader = Shader.Find("Jam/Matte") ?? Shader.Find("Universal Render Pipeline/Lit");
+        Shader shader = VfxConfig.Find("Jam/Matte") ?? Shader.Find("Universal Render Pipeline/Lit");
         var m = new Material(shader);
         m.SetColor("_BaseColor", color);
         m.SetColor("_ShadeColor", new Color(color.r * 0.62f, color.g * 0.7f, color.b * 0.78f));
@@ -355,7 +355,7 @@ public sealed class PlayerWeapons : MonoBehaviour
 
     private static Material Emissive(Color color)
     {
-        var m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        var m = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
         m.SetColor("_BaseColor", color * 2f);
         return m;
     }

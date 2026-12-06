@@ -94,6 +94,7 @@ public sealed class Pickup : MonoBehaviour, IInteractable
                 break;
         }
         if (sound != null) AudioService.Play(sound, transform.position);
+        Vfx.Play(VfxKind.PickupBurst, transform.position, Vector3.up);
         onCollected.Invoke();
         if (respawnSeconds > 0f)
         {

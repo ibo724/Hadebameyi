@@ -39,6 +39,8 @@ public sealed class PlayerAudio : MonoBehaviour
 
     private void OnLand(float speed)
     {
-        if (speed >= landSoundSpeed) AudioService.Play2D(land);
+        if (speed < landSoundSpeed) return;
+        AudioService.Play2D(land);
+        Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.05f, Vector3.up);
     }
 }

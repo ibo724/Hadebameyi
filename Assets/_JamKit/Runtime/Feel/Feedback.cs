@@ -27,6 +27,7 @@ public sealed class Feedback : MonoBehaviour
 
     [Header("Ses ve efekt")]
     public SoundCue sound;
+    [Tooltip("Kitin hazır efektlerinden biri.")] public VfxKind vfx = VfxKind.None;
     [Tooltip("Havuzdan çıkarılacak efekt prefab'ı (parçacık).")] public GameObject effect;
     [Min(0f)] public float effectLifetime = 2f;
 
@@ -44,6 +45,7 @@ public sealed class Feedback : MonoBehaviour
         if (flashColor.a > 0f) ScreenFlash.Flash(flashColor, flashDuration);
         if (sound != null) AudioService.Play(sound, position);
         if (effect != null) Pool.Spawn(effect, position, transform.rotation, effectLifetime);
+        if (vfx != VfxKind.None) Vfx.Play(vfx, position, Vector3.up);
         if (punchScale > 0f && isActiveAndEnabled)
         {
             if (punchRoutine != null) StopCoroutine(punchRoutine);
