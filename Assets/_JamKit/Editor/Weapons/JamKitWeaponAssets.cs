@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Creates the starter weapon assets (pistol, rifle, shotgun) with placeholder sounds.</summary>
+/// <summary>Creates the starter weapon assets (pistol, rifle, shotgun, rocket launcher) with placeholder sounds.</summary>
 public static class JamKitWeaponAssets
 {
     public const string Folder = "Assets/_JamKit/Weapons";
@@ -15,6 +15,20 @@ public static class JamKitWeaponAssets
         Make("WPN_Tabanca", "Tabanca", FireMode.Semi, 6f, 25f, 1, 1.2f, 0.2f, 12, 48, 96, 1.2f, 1.6f, 0.3f, new Vector2(0.22f, 0.08f), 0.05f);
         Make("WPN_Tufek", "Tüfek", FireMode.Auto, 9f, 18f, 1, 2.8f, 0.5f, 30, 90, 180, 1.9f, 0.7f, 0.35f, new Vector2(0.45f, 0.25f), 0.05f);
         Make("WPN_Pompali", "Pompalı", FireMode.Semi, 1.3f, 11f, 8, 6f, 4f, 6, 24, 48, 2.4f, 3.5f, 0.8f, new Vector2(0.5f, 0.3f), 0.18f);
+        WeaponData rocket = Make("WPN_Roketatar", "Roketatar", FireMode.Semi, 0.9f, 110f, 1, 1.5f, 0.3f, 1, 5, 10, 1.7f, 5f, 0.6f, new Vector2(0.7f, 0.4f), 0.3f);
+        if (rocket != null)
+        {
+            rocket.projectile = true;
+            rocket.projectileSpeed = 26f;
+            rocket.projectileGravity = 0f;
+            rocket.explosionRadius = 4.5f;
+            rocket.projectileSize = 0.16f;
+            rocket.force = 12f;
+            rocket.explosionSound = JamKitAudioSetup.Cue("Silah_Ates");
+            Palette palette = Palette.Active;
+            if (palette != null && palette.Has("Tehlike")) rocket.tracerColor = palette.Get("Tehlike");
+            EditorUtility.SetDirty(rocket);
+        }
         AssetDatabase.SaveAssets();
     }
 
@@ -61,11 +75,12 @@ public static class JamKitWeaponAssets
         }
     }
 
-    private static void Make(string file, string name, FireMode mode, float rate, float damage, int pellets, float hip, float aim,
+    /// <summary>Creates the asset if missing and returns it; returns null when it already existed (left untouched).</summary>
+    private static WeaponData Make(string file, string name, FireMode mode, float rate, float damage, int pellets, float hip, float aim,
         int magazine, int reserve, int maxReserve, float reload, float recoilUp, float recoilSide, Vector2 size, float shake)
     {
         string path = $"{Folder}/{file}.asset";
-        if (AssetDatabase.LoadAssetAtPath<WeaponData>(path) != null) return;
+        if (AssetDatabase.LoadAssetAtPath<WeaponData>(path) != null) return null;
         var w = ScriptableObject.CreateInstance<WeaponData>();
         w.displayName = name;
         w.mode = mode;
@@ -95,5 +110,6 @@ public static class JamKitWeaponAssets
             w.tracerColor = palette.uiAccent;
         }
         AssetDatabase.CreateAsset(w, path);
+        return w;
     }
 }

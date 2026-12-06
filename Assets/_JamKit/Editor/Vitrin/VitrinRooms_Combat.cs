@@ -5,13 +5,15 @@ using UnityEngine;
 /// <summary>Showcase rooms for weapons, practice targets and an enemy encounter.</summary>
 public static class VitrinRooms_Combat
 {
-    [VitrinRoom(50, "SİLAHLAR\n1-4 / tekerlek: silah · sol tık: ateş · sağ tık: nişan · R: şarjör")]
+    [VitrinRoom(50, "SİLAHLAR\n1-4 / tekerlek: silah · sol tık: ateş · sağ tık: nişan · R: şarjör · V: dipçik · Q: bomba")]
     public static void Room_Silahlar(VitrinContext ctx)
     {
-        Pickup(ctx, "Tufek", new Vector3(-4f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Tufek"));
-        Pickup(ctx, "Pompali", new Vector3(0f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Pompali"));
-        Pickup(ctx, "Cephane", new Vector3(4f, 0f, -4f), PickupKind.Ammo, null);
-        ctx.Label("Tüfek · Pompalı · Cephane", new Vector3(0f, 2.2f, -4.8f));
+        Pickup(ctx, "Tufek", new Vector3(-6f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Tufek"));
+        Pickup(ctx, "Pompali", new Vector3(-2.5f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Pompali"));
+        Pickup(ctx, "Roketatar", new Vector3(1f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Roketatar"));
+        Pickup(ctx, "Cephane", new Vector3(4.5f, 0f, -4f), PickupKind.Ammo, null);
+        Pickup(ctx, "Bomba", new Vector3(7f, 0f, -4f), PickupKind.Grenade, null);
+        ctx.Label("Tüfek · Pompalı · Roketatar · Cephane · Bomba", new Vector3(0.5f, 2.2f, -4.8f));
 
         for (int i = 0; i < 3; i++)
         {
@@ -39,15 +41,17 @@ public static class VitrinRooms_Combat
         var root = new GameObject("Al_" + name);
         root.transform.SetParent(ctx.Root, false);
         root.transform.localPosition = position + new Vector3(0f, 1.15f, 0f);
-        GameObject visual = ctx.Box("Gorsel", Vector3.zero, kind == PickupKind.Ammo ? new Vector3(0.3f, 0.2f, 0.2f) : new Vector3(0.12f, 0.12f, 0.7f),
-            kind == PickupKind.Ammo ? "M_LVL_Tirmanma" : "M_LVL_Pervaz", root.transform);
+        bool small = kind == PickupKind.Ammo || kind == PickupKind.Grenade;
+        GameObject visual = ctx.Box("Gorsel", Vector3.zero, small ? new Vector3(0.3f, 0.2f, 0.2f) : new Vector3(0.12f, 0.12f, 0.7f),
+            kind == PickupKind.Grenade ? "M_LVL_Tehlike" : small ? "M_LVL_Tirmanma" : "M_LVL_Pervaz", root.transform);
         Object.DestroyImmediate(visual.GetComponent<Collider>());
         root.AddComponent<SphereCollider>().radius = 0.7f;
         var pickup = root.AddComponent<Pickup>();
         pickup.kind = kind;
         pickup.weapon = weapon;
         pickup.ammo = 60;
-        pickup.respawnSeconds = kind == PickupKind.Ammo ? 8f : 0f;
+        if (kind == PickupKind.Grenade) pickup.amount = 2;
+        pickup.respawnSeconds = small ? 8f : 0f;
         pickup.sound = JamKitAudioSetup.Cue("Toplama");
     }
 

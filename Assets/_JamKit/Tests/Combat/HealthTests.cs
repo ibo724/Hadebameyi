@@ -90,4 +90,27 @@ public sealed class HealthTests
         Assert.AreEqual(0.5f, Damage.Falloff(2f, 4f), 1e-6f);
         Assert.AreEqual(0f, Damage.Falloff(5f, 4f));
     }
+
+    [Test]
+    public void Radial_ScalesDamageToTheSource()
+    {
+        go.transform.position = new Vector3(500f, 500f, 500f);
+        go.AddComponent<SphereCollider>();
+        var other = new GameObject("Other");
+        try
+        {
+            other.transform.position = go.transform.position;
+            other.AddComponent<SphereCollider>();
+            var otherHealth = other.AddComponent<Health>();
+            otherHealth.maximum = 100f;
+            Physics.SyncTransforms();
+            Damage.Radial(go.transform.position, 3f, 50f, DamageType.Explosion, go, 0f, false, 0.4f);
+            Assert.AreEqual(80f, health.Current, 1e-3f);
+            Assert.AreEqual(50f, otherHealth.Current, 1e-3f);
+        }
+        finally
+        {
+            Object.DestroyImmediate(other);
+        }
+    }
 }

@@ -7,6 +7,7 @@ public enum PickupKind
     [InspectorName("Can")] Health,
     [InspectorName("Silah")] Weapon,
     [InspectorName("Cephane")] Ammo,
+    [InspectorName("El bombası")] Grenade,
     [InspectorName("Yalnız olay")] EventOnly
 }
 
@@ -85,6 +86,11 @@ public sealed class Pickup : MonoBehaviour, IInteractable
                 WeaponData type = weapon != null ? weapon : guns != null && guns.Active != null ? guns.Active.data : null;
                 if (guns == null || type == null || !guns.AddAmmo(type, ammo)) return false;
                 HudController.Toast($"+{ammo} MERMİ", 1.5f);
+                break;
+            case PickupKind.Grenade:
+                var thrower = collector.GetComponent<PlayerWeapons>();
+                if (thrower == null || !thrower.AddGrenades(amount)) return false;
+                HudController.Toast($"+{amount} BOMBA", 1.5f);
                 break;
             case PickupKind.Item:
                 var inventory = collector.GetComponent<PlayerInventory>();

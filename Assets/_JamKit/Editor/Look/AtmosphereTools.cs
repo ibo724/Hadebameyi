@@ -91,26 +91,34 @@ public sealed class AtmosphereTools : EditorWindow
             profile = CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
         }
+        // Existing components are updated in place, so rebuilding with the same preset leaves the
+        // file unchanged (recreating them gives new sub-asset ids and a noisy diff every time).
+        bool wantWhiteBalance = Mathf.Abs(preset.whiteBalance) > 0.01f;
+        bool wantLut = preset.lut != null;
         foreach (VolumeComponent c in profile.components.ToArray())
         {
-            profile.Remove(c.GetType());
+            System.Type t = c.GetType();
+            bool keep = t == typeof(Tonemapping) || t == typeof(Bloom) || t == typeof(Vignette) || t == typeof(ColorAdjustments)
+                || (t == typeof(WhiteBalance) && wantWhiteBalance) || (t == typeof(ColorLookup) && wantLut);
+            if (keep) continue;
+            profile.Remove(t);
             Object.DestroyImmediate(c, true);
         }
 
-        var tone = Add<Tonemapping>(profile);
+        var tone = Ensure<Tonemapping>(profile);
         tone.mode.Override(preset.acesTonemapping ? TonemappingMode.ACES : TonemappingMode.Neutral);
-        var bloom = Add<Bloom>(profile);
+        var bloom = Ensure<Bloom>(profile);
         bloom.intensity.Override(preset.bloomIntensity);
         bloom.threshold.Override(preset.bloomThreshold);
-        var vignette = Add<Vignette>(profile);
+        var vignette = Ensure<Vignette>(profile);
         vignette.intensity.Override(preset.vignette);
-        var color = Add<ColorAdjustments>(profile);
+        var color = Ensure<ColorAdjustments>(profile);
         color.saturation.Override(preset.saturation);
         color.contrast.Override(preset.contrast);
-        if (Mathf.Abs(preset.whiteBalance) > 0.01f) Add<WhiteBalance>(profile).temperature.Override(preset.whiteBalance);
-        if (preset.lut != null)
+        if (wantWhiteBalance) Ensure<WhiteBalance>(profile).temperature.Override(preset.whiteBalance);
+        if (wantLut)
         {
-            var lut = Add<ColorLookup>(profile);
+            var lut = Ensure<ColorLookup>(profile);
             lut.texture.Override(preset.lut);
             lut.contribution.Override(preset.lutContribution);
         }
@@ -119,13 +127,15 @@ public sealed class AtmosphereTools : EditorWindow
         return profile;
     }
 
-    private static T Add<T>(VolumeProfile profile) where T : VolumeComponent
+    private static T Ensure<T>(VolumeProfile profile) where T : VolumeComponent
     {
+        if (profile.TryGet(out T existing)) return existing;
         T component = profile.Add<T>(true);
         component.name = typeof(T).Name;
         AssetDatabase.AddObjectToAsset(component, profile);
         return component;
     }
+
 
     public static AtmospherePreset Preset(string name) =>
         AssetDatabase.LoadAssetAtPath<AtmospherePreset>($"{PresetFolder}/{name}.asset");

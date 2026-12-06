@@ -43,6 +43,14 @@ public sealed class WeaponData : ScriptableObject
     public Color accentColor = new Color(0.84f, 0.6f, 0.3f);
     public Color tracerColor = new Color(1f, 0.82f, 0.5f);
 
+    [Header("Mermi atan silah (roket, ok, ateş topu)")]
+    [Tooltip("Açıksa anlık atış yerine görünen bir mermi fırlatır.")] public bool projectile;
+    [Min(1f)] public float projectileSpeed = 25f;
+    [Tooltip("Mermiye yerçekimi (eksi değer aşağı çeker; roket 0, bomba -15).")] public float projectileGravity;
+    [Min(0f), Tooltip("Patlama yarıçapı (0 = yalnız çarptığına vurur).")] public float explosionRadius = 4f;
+    [Range(0.03f, 0.5f)] public float projectileSize = 0.14f;
+    [Tooltip("Mermi çarpınca / patlayınca çalar.")] public SoundCue explosionSound;
+
     [Header("Ses")]
     public SoundCue fireSound, emptySound, reloadSound, readySound;
 

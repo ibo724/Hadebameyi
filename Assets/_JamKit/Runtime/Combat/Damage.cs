@@ -34,7 +34,7 @@ public static class Damage
     /// optionally only when nothing solid is between the centre and the target.
     /// </summary>
     public static int Radial(Vector3 center, float radius, float damage, DamageType type, GameObject source,
-        float force = 8f, bool needsLineOfSight = true)
+        float force = 8f, bool needsLineOfSight = true, float selfScale = 1f)
     {
         int count = Physics.OverlapSphereNonAlloc(center, radius, overlap, ~GameLayers.Bit(GameLayers.Viewmodel),
             QueryTriggerInteraction.Ignore);
@@ -49,6 +49,7 @@ public static class Damage
             if (health != null && !seen.Add(health)) continue;
             if (needsLineOfSight && Blocked(center, closest, c)) continue;
             float scale = Falloff(distance, radius);
+            if (source != null && c.transform.IsChildOf(source.transform)) scale *= selfScale;
             Vector3 direction = closest - center;
             if (direction.sqrMagnitude < 1e-4f) direction = Vector3.up;
             var info = new DamageInfo(damage * scale, type, source, closest, direction + Vector3.up * 0.3f, force * scale);
