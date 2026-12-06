@@ -315,4 +315,4 @@ Bitti, açık Unity'de Claude tarafından denendi (Halil'in elle denemesi beklen
 
 Kalan P1 sırası: G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
 
-Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil` → `halil/kit-c2-silahlar` → `halil/kit-a5-sfx-lab` → `halil/kit-a7-muzik` → `halil/kit-e5-tasima`. Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.
+Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil` → `halil/kit-c2-silahlar` → `halil/kit-a5-sfx-lab` → `halil/kit-a7-muzik` → `halil/kit-e5-tasima` → `halil/kit-vitrin-yazi` (Vitrin yazıları duvar arkasından görünmüyor). Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.
