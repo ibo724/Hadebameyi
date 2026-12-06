@@ -91,6 +91,11 @@ public static class VitrinRooms_Combat
         cleared.flashColor = new Color(1f, 0.9f, 0.6f, 0.3f);
         UnityEventTools.AddPersistentListener(encounter.onCleared, cleared.Play);
 
+        // Explosive barrels near the spawn side: shoot one and the next goes too.
+        ctx.Prefab(JamKitWeaponAssets.BarrelPath, new Vector3(-2.5f, 0f, 6.5f));
+        ctx.Prefab(JamKitWeaponAssets.BarrelPath, new Vector3(-1.7f, 0f, 6.9f));
+        ctx.Label("Patlayan variller", new Vector3(-2f, 2f, 6f));
+
         GameObject turret = ctx.Prefab($"{JamKitEnemyAssets.PrefabFolder}/Enemy_Taret.prefab", new Vector3(6.5f, 0f, 7f), 200f);
         if (turret != null) turret.name = "Taret";
         ctx.Label("Taret: göz (kırmızı) zayıf nokta", new Vector3(6.5f, 2.6f, 6f));

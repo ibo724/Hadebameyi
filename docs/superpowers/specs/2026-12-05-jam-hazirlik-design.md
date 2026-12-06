@@ -306,8 +306,10 @@ Bitti, açık Unity'de Claude tarafından denendi (Halil'in elle denemesi beklen
 | C1, C3, C4, C5 (silahlar, düşman beyni, 4 düşman türü, dalgalar) | Bitti |
 | C2 | Kısmen: silah ve cephane toplanabilirleri var; oyuncu için mermi atan silah, yakın dövüş ve el bombası yok. |
 | S1 Jam oyun kitabı | Bitti: `Documents/Jam/Jam_Oyun_Kitabi.md` |
+| A12 Efekt ve decal kütüphanesi | Bitti (P1) |
+| C6 Ölüm ve vuruş geri bildirimi | Bitti (P1): patlayan varil eklendi; devrilme, isabet işareti ve eşya bırakma C3'te vardı. |
 | S2 Ekip tanıtımı | 10 Aralık, Halil |
 
-Kalan P1 sırası: A12 → C6 → C2 (kalanı) → A5 → A7 → E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
+Kalan P1 sırası: C2 (kalanı) → A5 → A7 → E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
 
-Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma`. Hepsi `halil/kit-c-catisma`'nın içinde; bu tek dal `main`'e birleştirilebilir. Push yapılmadı.
+Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil`. Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.

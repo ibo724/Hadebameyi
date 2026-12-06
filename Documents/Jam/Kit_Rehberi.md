@@ -110,6 +110,13 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Hedef Mankeni:** atış talimi; vurulunca parlar, düşer, 2,5 sn sonra kalkar.
 - Düşmanların siper kullanması için level'da önce **NavMesh'i bake et**, **Kütüphane parçalarına otomatik rol ata**, **Siper noktalarını üret** (Tools → Hadebameyi → Level).
 
+### Efektler ve decal'ler (A12, C6)
+- `Vfx.Play(VfxKind.Patlama..., konum, yön)`: patlama (duman ve ışık flaşıyla), kıvılcım, sıvı sıçraması, toplama parıltısı, toz, konfeti. Renkler etkin paletten gelir, havuzludur. Geri Bildirim bileşeninde "Kitin hazır efektlerinden biri" alanıyla da seçilir.
+- `Decals.Spawn(DecalKind..., nokta, normal, boyut, ömür)`: mermi izi, yanık, leke (URP Decal). Palet değişince **Tools → Hadebameyi → Kurulum → Efekt ve decal varlıklarını kur** ile yeniden üret.
+- **Ortam Tozu** bileşeni: bir kutu içinde yavaşça süzülen toz; iç mekânları canlı gösterir.
+- **Patlayıcı Nesne** ve `Prop_PatlayanVaril` prefab'ı: canı bitince kısa bir gecikmeyle patlar (variller zincirleme patlar), alan hasarı, yanık izi, sarsıntı ve düşmanların duyduğu bir ses çıkarır.
+- Düşmanlar vurulunca sıvı sıçrar, patlayan düşman yanık izi bırakır, toplanabilirler parıltı, sert inişler toz çıkarır.
+
 ### Test, hata ve build (A1, A14–A16)
 - **F1:** hile paneli (ölümsüzlük, uçma, zaman ölçeği, ışınlanma, düşmanları öldür, hedefi atla, kazan/kaybet). **F3:** FPS ve durum katmanı. Yalnız editörde ve geliştirme build'inde çalışır.
 - **F8:** hata bildir. Ekran görüntüsü `Documents/Jam/Hatalar/` altına kaydedilir ve `Documents/Jam/Hata_Listesi.md`'ye satır eklenir. Build'de dosyalar oyunun kayıt klasörüne yazılır.
