@@ -20,6 +20,8 @@ public sealed class HudController : MonoBehaviour
     public Image holdFill;
     public Image healthFill;
     public TextMeshProUGUI healthText;
+    [Tooltip("Fener pili göstergesi (fener pil kullanıyorsa görünür).")] public GameObject batteryRoot;
+    public Image batteryFill;
     public GameObject ammoRoot;
     public TextMeshProUGUI ammoText;
     public GameObject objectiveRoot;
@@ -84,6 +86,7 @@ public sealed class HudController : MonoBehaviour
         Health h = player != null ? player.GetComponent<Health>() : null;
         if (h != health) Bind(h);
         UpdateHealth(dt);
+        UpdateBattery(player);
         UpdatePrompt();
         UpdateToast();
         if (subtitleGroup != null) subtitleGroup.alpha = Mathf.MoveTowards(subtitleGroup.alpha, Time.unscaledTime < subtitleUntil ? 1f : 0f, dt * 5f);
@@ -111,6 +114,18 @@ public sealed class HudController : MonoBehaviour
         healthFill.fillAmount = healthShown;
         healthFill.color = target <= 0.35f ? dangerColor : accentColor;
         if (healthText != null) healthText.text = health != null ? Mathf.CeilToInt(health.Current).ToString() : "";
+    }
+
+    private void UpdateBattery(PlayerMotor player)
+    {
+        if (batteryRoot == null) return;
+        Flashlight torch = player != null ? player.GetComponent<Flashlight>() : null;
+        bool show = torch != null && torch.owned && torch.usesBattery;
+        if (batteryRoot.activeSelf != show) batteryRoot.SetActive(show);
+        if (!show || batteryFill == null) return;
+        batteryFill.fillAmount = torch.Charge;
+        bool low = torch.Charge < torch.lowBattery;
+        batteryFill.color = low ? dangerColor : torch.On ? accentColor : mutedColor;
     }
 
     private void UpdatePrompt()

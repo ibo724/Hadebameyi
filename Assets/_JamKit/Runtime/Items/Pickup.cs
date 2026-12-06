@@ -1,14 +1,17 @@
 using UnityEngine;
 using UnityEngine.Events;
 
+/// <summary>Values are saved in scenes as numbers: never renumber, add new kinds at the end.</summary>
 public enum PickupKind
 {
-    [InspectorName("Eşya (anahtar, parça)")] Item,
-    [InspectorName("Can")] Health,
-    [InspectorName("Silah")] Weapon,
-    [InspectorName("Cephane")] Ammo,
-    [InspectorName("El bombası")] Grenade,
-    [InspectorName("Yalnız olay")] EventOnly
+    [InspectorName("Eşya (anahtar, parça)")] Item = 0,
+    [InspectorName("Can")] Health = 1,
+    [InspectorName("Silah")] Weapon = 2,
+    [InspectorName("Cephane")] Ammo = 3,
+    [InspectorName("El bombası")] Grenade = 5,
+    [InspectorName("Fener")] Flashlight = 6,
+    [InspectorName("Fener pili")] Battery = 7,
+    [InspectorName("Yalnız olay")] EventOnly = 4
 }
 
 /// <summary>
@@ -25,6 +28,7 @@ public sealed class Pickup : MonoBehaviour, IInteractable
     [Tooltip("Can paketi miktarı.")] public float healAmount = 35f;
     [Tooltip("Silah ya da cephane türü (cephanede boşsa elindeki silah).")] public WeaponData weapon;
     [Min(1), Tooltip("Cephane miktarı.")] public int ammo = 30;
+    [Range(0.05f, 1f), Tooltip("Fener pili: dolu pilin bu oranı kadar doldurur.")] public float charge = 0.5f;
     [Tooltip("Açık: üstünden geçince alınır. Kapalı: bakıp E'ye basınca.")] public bool collectOnTouch = true;
     [Tooltip("Bu kadar saniye sonra yeniden çıkar (0 = bir kez).")] public float respawnSeconds;
     [Tooltip("Hareketli görsel (boşsa ilk çocuk).")] public Transform visual;
@@ -91,6 +95,18 @@ public sealed class Pickup : MonoBehaviour, IInteractable
                 var thrower = collector.GetComponent<PlayerWeapons>();
                 if (thrower == null || !thrower.AddGrenades(amount)) return false;
                 HudController.Toast($"+{amount} BOMBA", 1.5f);
+                break;
+            case PickupKind.Flashlight:
+                var torch = collector.GetComponent<Flashlight>();
+                if (torch == null || torch.owned) return false;
+                torch.Give();
+                torch.SetOn(true);
+                HudController.Toast("FENER  ·  F: aç / kapa", 2.5f);
+                break;
+            case PickupKind.Battery:
+                var light = collector.GetComponent<Flashlight>();
+                if (light == null || !light.owned || !light.AddCharge(charge)) return false;
+                HudController.Toast("+ FENER PİLİ", 1.5f);
                 break;
             case PickupKind.Item:
                 var inventory = collector.GetComponent<PlayerInventory>();

@@ -47,6 +47,9 @@ public static class SfxPresets
         yield return ("Dünya/Kayan kapı", SlidingDoor);
         yield return ("Dünya/Alarm", Alarm);
         yield return ("Dünya/Hırlama", Growl);
+        yield return ("Dünya/Fener düğmesi", TorchClick);
+        yield return ("Dünya/Elektrik cızırtısı", Zap);
+        yield return ("Dünya/Siren döngüsü", SirenLoop);
         yield return ("Ortam döngüsü/Rüzgâr", Wind);
         yield return ("Ortam döngüsü/Su", Water);
         yield return ("Ortam döngüsü/Oda uğultusu", RoomTone);
@@ -393,6 +396,34 @@ public static class SfxPresets
         p.drive = 0.3f;
         p.Add(SfxSource.Saw, 110f, 0.3f, 0.08f, 0.5f).Shape(SfxShape.Swell).Glide(70f, 0.4f).Low(900f).Lfo(24f, 0.5f);
         p.Add(SfxSource.Noise, 0f, 0.15f, 0.08f, 0.5f).Shape(SfxShape.Swell).Band(200f, 900f).Lfo(24f, 0.5f);
+        return p;
+    }
+
+    private static SfxPatch TorchClick()
+    {
+        var p = P("FenerDugme", SfxCategory.Mechanism, 0.06f, 44);
+        p.Add(SfxSource.Metal, 2300f, 0.12f, 0.0004f, 0.008f);
+        p.Add(SfxSource.Noise, 0f, 0.15f, 0.0003f, 0.004f).High(2500f);
+        p.Add(SfxSource.Sine, 900f, 0.05f, 0.0005f, 0.006f, 0.012f);
+        return p;
+    }
+
+    private static SfxPatch Zap()
+    {
+        var p = P("Elektrik", SfxCategory.Mechanism, 0.2f, 45);
+        p.drive = 0.4f;
+        p.Add(SfxSource.Noise, 0f, 0.35f, 0.0005f, 0.015f).High(2000f).Repeat(3, 0.035f);
+        p.Add(SfxSource.Square, 120f, 0.12f, 0.001f, 0.03f).Low(2500f).Repeat(2, 0.05f);
+        return p;
+    }
+
+    private static SfxPatch SirenLoop()
+    {
+        var p = P("Siren", SfxCategory.Alert, 2f, 46);
+        p.loop = true;
+        p.normalize = true;
+        p.volume = 0.6f;
+        p.Add(SfxSource.Triangle, 660f, 0.22f, 0.05f, 0.45f).Shape(SfxShape.Swell).Low(3000f).Repeat(4, 0.5f, "0 -4");
         return p;
     }
 

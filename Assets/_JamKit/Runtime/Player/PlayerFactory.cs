@@ -38,6 +38,7 @@ public static class PlayerFactory
         root.AddComponent<PlayerAudio>();
         root.AddComponent<PlayerInventory>();
         root.AddComponent<Carrier>();
+        root.AddComponent<Flashlight>();
         root.AddComponent<PlayerWeapons>();
         return motor;
     }

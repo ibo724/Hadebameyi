@@ -26,6 +26,7 @@ public static class JamKitPlayerAssets
         weapons.meleeSound = JamKitAudioSetup.Cue("Dipcik");
         weapons.grenadeSound = JamKitAudioSetup.Cue("Patlama");
         weapons.grenadeBounceSound = JamKitAudioSetup.Cue("Bomba_Sekme");
+        motor.GetComponent<Flashlight>().toggleSound = JamKitAudioSetup.Cue("Fener_Dugme");
         try
         {
             PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);

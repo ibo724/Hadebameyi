@@ -58,6 +58,9 @@ public static class JamKitAudioSetup
         ("Yüzey/İsabet toprak", "Isabet_Toprak", 0.6f, 2, 1f),
         ("Yüzey/İsabet su", "Isabet_Su", 0.6f, 2, 1f),
         ("Nişancı/Ete isabet", "Isabet_Et", 0.6f, 2, 1f),
+        ("Dünya/Fener düğmesi", "Fener_Dugme", 0.5f, 1, 0f),
+        ("Dünya/Elektrik cızırtısı", "Elektrik", 0.5f, 2, 1f),
+        ("Dünya/Siren döngüsü", "Siren", 0.45f, 1, 1f),
     };
 
     public const string SurfacePath = "Assets/_JamKit/Resources/JamKitSurfaces.asset";
@@ -186,6 +189,8 @@ public static class JamKitAudioSetup
             cue.volume = volume;
             cue.spatialBlend = spatial;
             cue.pitchVariance = takes > 1 ? 0.08f : 0.06f;
+            cue.loop = SfxPresets.Get(preset)?.loop ?? false;
+            if (cue.loop) cue.pitchVariance = 0f;
             AssetDatabase.CreateAsset(cue, cuePath);
         }
     }

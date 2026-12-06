@@ -102,6 +102,15 @@ public static class JamKitHudBuilder
         hud.healthFill = UiBuild.Filled(UiBuild.Stretch(barBack, "Cubuk"), white, accent, Image.FillMethod.Horizontal);
         hud.healthText = UiBuild.Text(UiBuild.Rect(healthRoot, "Sayi", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(64f, 40f)), font, "100", 28f, text, TextAlignmentOptions.Right);
 
+        // Flashlight battery (above health, only while the player has a battery flashlight).
+        RectTransform batteryRoot = UiBuild.Rect(t, "Fener", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 116f), new Vector2(380f, 36f));
+        hud.batteryRoot = batteryRoot.gameObject;
+        UiBuild.Image(batteryRoot, white, panel);
+        UiBuild.Text(UiBuild.Rect(batteryRoot, "Etiket", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(80f, 30f)), font, "FENER", 18f, UiBuild.WithAlpha(text, 0.7f), TextAlignmentOptions.Left);
+        RectTransform batteryBack = UiBuild.Rect(batteryRoot, "CubukArka", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(96f, 0f), new Vector2(200f, 8f));
+        UiBuild.Image(batteryBack, white, UiBuild.Darken(text, 0.25f));
+        hud.batteryFill = UiBuild.Filled(UiBuild.Stretch(batteryBack, "Cubuk"), white, accent, Image.FillMethod.Horizontal);
+
         // Ammo slot (bottom right).
         RectTransform ammo = UiBuild.Rect(t, "Cephane", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 44f), new Vector2(260f, 84f));
         hud.ammoRoot = ammo.gameObject;
