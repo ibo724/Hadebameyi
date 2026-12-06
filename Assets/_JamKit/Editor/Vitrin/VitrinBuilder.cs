@@ -68,6 +68,7 @@ public static class VitrinBuilder
             rooms[i].method.Invoke(null, new object[] { ctx });
             if (i < rooms.Count - 1) ctx.BuildCorridor(RoomStep - RoomSize);
         }
+        UnflagMovingParts();
 
         JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Vitrin");
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -84,6 +85,24 @@ public static class VitrinBuilder
         EditorSceneManager.SaveScene(scene, ScenePath);
         Debug.Log($"VITRIN_READY: {rooms.Count} oda");
         return scene;
+    }
+
+    /// <summary>
+    /// Room boxes are marked for static batching. Parts that move (door leaves, dummies, plates,
+    /// dials, physics props) must not be, or in a build they move in physics but not on screen.
+    /// </summary>
+    private static void UnflagMovingParts()
+    {
+        var movers = new List<Component>();
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<Door>(FindObjectsSortMode.None));
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<TargetDummy>(FindObjectsSortMode.None));
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None));
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<Switch>(FindObjectsSortMode.None));
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<CodeDial>(FindObjectsSortMode.None));
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None));
+        foreach (Component mover in movers)
+            foreach (Transform t in mover.GetComponentsInChildren<Transform>(true))
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, GameObjectUtility.GetStaticEditorFlags(t.gameObject) & ~StaticEditorFlags.BatchingStatic);
     }
 
     private static List<(VitrinRoomAttribute, MethodInfo)> FindRooms()

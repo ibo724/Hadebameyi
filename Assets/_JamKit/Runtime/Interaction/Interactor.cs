@@ -26,6 +26,8 @@ public sealed class Interactor : MonoBehaviour
 
     private float held;
     private readonly RaycastHit[] hits = new RaycastHit[16];
+    private Carrier carrier;
+    private bool carrierChecked;
 
     private void OnEnable() { Current = this; }
 
@@ -37,6 +39,22 @@ public sealed class Interactor : MonoBehaviour
 
     private void Update()
     {
+        if (!carrierChecked)
+        {
+            carrier = GetComponent<Carrier>();
+            carrierChecked = true;
+        }
+        // While carrying, E belongs to the carried object: drop it or place it into a socket.
+        if (carrier != null && carrier.Holding != null)
+        {
+            SetTarget(null);
+            Prompt = GameInput.GameplayEnabled ? carrier.Prompt : "";
+            Available = true;
+            HoldProgress = held = 0f;
+            if (GameInput.InteractPressed) carrier.Release();
+            return;
+        }
+
         Transform from = Eye;
         SetTarget(from != null && GameInput.GameplayEnabled ? Probe(from.position, from.forward) : null);
         if (Target == null)

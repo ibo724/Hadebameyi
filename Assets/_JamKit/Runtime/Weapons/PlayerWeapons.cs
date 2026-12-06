@@ -65,10 +65,13 @@ public sealed class PlayerWeapons : MonoBehaviour
     private float nextMelee, meleeSwing;
     private readonly Dictionary<WeaponData, GameObject> projectileTemplates = new Dictionary<WeaponData, GameObject>();
     private GameObject grenadeTemplate;
+    private Carrier carrier;
+    private float handsBusy;
 
     private void Awake()
     {
         motor = GetComponent<PlayerMotor>();
+        carrier = GetComponent<Carrier>();
         foreach (WeaponData w in loadout) Give(w);
     }
 
@@ -109,7 +112,9 @@ public sealed class PlayerWeapons : MonoBehaviour
 
     private void Update()
     {
-        if (GameInput.GameplayEnabled && !motor.ExternalControl)
+        bool busy = carrier != null && carrier.BlocksWeapons;
+        handsBusy = Mathf.MoveTowards(handsBusy, busy ? 1f : 0f, Time.deltaTime * 5f);
+        if (GameInput.GameplayEnabled && !motor.ExternalControl && !busy)
         {
             if (GameInput.MeleePressed && Time.time >= nextMelee) Melee();
             if (GameInput.UsePressed && grenades > 0) ThrowGrenade();
@@ -124,6 +129,13 @@ public sealed class PlayerWeapons : MonoBehaviour
         }
         HandleSwitching();
         slot = Active;
+        if (busy)
+        {
+            // Carrying something: the gun is lowered and does not fire.
+            SetAim(false);
+            AnimateViewmodel(slot);
+            return;
+        }
         if (Reloading)
         {
             if (reloadUntil - Time.time <= Time.deltaTime) FinishReload(slot);
@@ -498,7 +510,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         target += new Vector3(0f, 0f, -0.06f) * kick;
         float reload = Reloading ? Mathf.Sin(Mathf.Clamp01(1f - (reloadUntil - Time.time) / slot.data.reloadSeconds) * Mathf.PI) : 0f;
         float switching = Mathf.Clamp01((switchUntil - Time.time) / 0.35f);
-        target += Vector3.down * (0.12f * reload + 0.3f * switching);
+        target += Vector3.down * (0.12f * reload + 0.3f * switching + 0.45f * handsBusy);
         model.localPosition = Vector3.Lerp(model.localPosition, target, 1f - Mathf.Exp(-18f * dt));
         float swing = Mathf.Sin(meleeSwing * Mathf.PI);
         target += new Vector3(-0.12f, 0.05f, 0.12f) * swing;
