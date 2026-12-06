@@ -144,27 +144,27 @@ public sealed class JamHubWindow : EditorWindow
         DrawRoleCard("Ses ve Müzik", "Ses Bankası, A6 Toplu WAV İşleyici, Müzik Senkron, Yüzey Testi",
             ("Ses Stüdyosu", () => JamAudioStudioWindow.Open()),
             ("SFX Lab (A5)", () => SfxLabWindow.Open()));
-        DrawRoleCard("Görsel ve Sanat", "Palet & Greybox→Sanat (A3), Doku İşleyici (A9), Model Doktoru (A10), Slop (A13)",
+        DrawRoleCard("Görsel ve Sanat", "Palet & Greybox→Sanat (A3), Doku (A9), Model (A10), Prop (A11), Işık (G1)",
             ("Sanat Stüdyosu", () => JamArtStudioWindow.Open()),
-            ("Atmosfer", () => EditorApplication.ExecuteMenuItem("Tools/Hadebameyi/Görünüm/Atmosfer")));
+            ("Prop Atölyesi", () => JamPropWorkshopWindow.Open()));
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.BeginHorizontal();
-        DrawRoleCard("Arayüz (UI)", "WCAG Kontrast, Türkçe Yazı Tipi Testi, Krediler/Kontrol/Not Panelleri",
+        DrawRoleCard("Arayüz (UI) & Metin", "WCAG Kontrast, Türkçe Yazı Tipi, Hazır Ekranlar, Düşman Replik & Kopya",
             ("UI Stüdyosu", () => JamUiStudioWindow.Open()),
-            ("HUD Yeniden Kur", () => JamKitHudBuilder.Build()));
-        DrawRoleCard("Game Dev & Tasarım", "Silah TTK Matrisi, Kodsuz Düşman Sihirbazı, Sinyal Haritası, Hazır Bulmacalar",
+            ("Metin & Bark", () => JamNarrativeStudioWindow.Open()));
+        DrawRoleCard("Game Dev & Işık", "Silah TTK Matrisi, Düşman Sihirbazı, Bulmaca Kurucu, G1 Işık Mikseri",
             ("Oynanış Stüdyosu", () => JamDesignStudioWindow.Open()),
-            ("Sahneyi Doğrula", () => { tab = Tab.Dogrulama; RunValidation(); }));
+            ("Işık & Atmosfer", () => JamLightingStudioWindow.Open()));
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.BeginHorizontal();
-        DrawRoleCard("Level Designer", "LD Ders & Denetim Penceresi, Prefab Paleti (A2), NavMesh & Siper Hızlı Menü",
+        DrawRoleCard("Level Designer", "LD Ders & Denetim Penceresi, Prefab Paleti (A2), Sahne Doğrulayıcı (A4)",
             ("Yerleştirme Paleti", () => JamAssetPaletteWindow.Open()),
             ("LD Ders Penceresi", () => EditorApplication.ExecuteMenuItem("Tools/Level Design/Ders Penceresi")));
-        DrawRoleCard("Çaylak / QA / İtch.io", "Hata Panosu, Konuma Işınlanma, Ekran Görüntüsü & İtch.io Kapak (630×500)",
-            ("Hata Panosu", () => { tab = Tab.HataPanosu; LoadBugs(); }),
-            ("Medya & İtch", () => { tab = Tab.MedyaImport; ScanImports(); }));
+        DrawRoleCard("Çaylak / Akademi / QA", "5 Dal Canlı Ders & Sözlük, Hata Panosu, İtch.io Kapak (630×500)",
+            ("Jam Akademisi", () => JamAcademyWindow.Open()),
+            ("Hata Panosu", () => { tab = Tab.HataPanosu; LoadBugs(); }));
         EditorGUILayout.EndHorizontal();
 
         // Theme Arrived interactive checklist
