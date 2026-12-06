@@ -116,6 +116,16 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Görev Zinciri:** sırayla hedefler (sinyal bekle, nesneyi kullan, N eşya topla, alana ulaş, hedefleri yok et, süre boyunca dayan, elle). HUD'a hedef ve işaret yazar; son adım oyunu kazandırabilir.
 - Oyuncu Doğma Noktası'nda "kontrol noktasında yeniden doğ" ve "hak sayısı" ayarları var.
 
+### Taşı, fırlat, yerleştir (E5)
+- **Taşınabilir** (`Hadebameyi/Etkileşim/Taşınabilir`): Rigidbody'si olan nesneye eklenir. E ile alınır, E ile bırakılır, sol tıkla fırlatılır. Hafif nesne hızlı, ağır nesne yavaş uçar; 40 kg'dan ağır olan alınamaz ("Çok ağır"), ama oyuncu yürüyerek iter.
+  - Sert çarpınca nesnenin yüzey sesi çalar (metal kutu metal sesi) ve düşmanlar sesi duyar: şişe fırlatıp muhafızın dikkatini dağıtmak için.
+  - Fırlatılınca ilk çarptığı canlıya hasar verir (varsayılan 15).
+  - "key" alanı yuvaların onu tanıdığı addır (`Pil`, `Kafatasi`).
+- Taşırken silah aşağı iner ve ateş etmez; nesne fizikle tutulur, duvardan geçmez, bir yere takılıp çok geride kalırsa düşer.
+- **Yuva** (`Hadebameyi/Dünya/Yuva`): doğru anahtarlı nesne yakına getirilince istem "Yerleştir" olur; yanlış nesnede "Bırak (buraya uymuyor)". Yakına bırakılan ya da fırlatılan doğru nesne de kendiliğinden oturur. `onFilled` / `onEmptied` olayları ve isteğe bağlı sinyal; "Nesne kilitlensin" açıksa bir daha alınamaz. "Bütün yuvaları doldur" bulmacası: yuvaların `onFilled` olayını bir **Sayaç**'ın `Add`'ine bağla.
+- Basınç Plakası'nda "En az kütle" verilirse taşınan kasa da plakaya basar.
+- Vitrin'deki "Taşı · fırlat · yerleştir" odası: iki pil ve iki yuva (kapı açılır), kasa ve plaka (ikinci kapı), itilecek ağır kasa, mankene fırlatılacak kutular.
+
 ### Nişancı paketi (C1–C5)
 - **Silah** (`Create → Hadebameyi → Silah`, `WPN_`): atış hızı, tek / otomatik / seri, hasar, saçma sayısı, yayılma (belden ve nişanda), menzil, şarjör ve yedek, doldurma süresi, geri tepme, nişan alınca görüş açısı ve yavaşlama, sarsıntı, sesler. Hazır: `WPN_Tabanca`, `WPN_Tufek`, `WPN_Pompali`, `WPN_Roketatar`.
 - Oyuncudaki **Oyuncu Silahları**: 4 yuva; 1–4, tekerlek ve omuz tuşlarıyla geçiş; R ile şarjör; sağ tık ile nişan. Silah görünüşü koddan kutularla kurulur ve ayrı bir kamerada çizilir, duvara girmez. İsabet izleri ve kıvılcımlar havuzludur.
@@ -148,6 +158,7 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Tools → Hadebameyi → Level:** NavMesh'i bake et, siper noktalarını üret, kütüphane parçalarına otomatik rol ata, **Buradan oyna (Ctrl+Shift+P)**, seçimi bölüm prefab'ı yap (`_Game/Levels`).
 
 ## Bilinen notlar
+- Vitrin'deki yazılar (`TextMesh`) duvarların arkasından da görünüyor; arkadaki odanın yazısı öndeki duvarın üstünde belirebilir. Oyun etkilenmez.
 - Unity bir sahne açıkken test çalıştırınca "Scene(s) Have Been Modified" diye sorabilir; önce sahneyi kaydet.
 - Bir modülün kodu yeniden derlendikten sonraki ilk Play'de görüntü bir anlığına eksik görünebilir (shader'lar arka planda derleniyor).
 - Villa'nın 8–11 katmanları ve menüleri kitle çakışmaz; "Prepare game scene" yine de kullanılmamalı.

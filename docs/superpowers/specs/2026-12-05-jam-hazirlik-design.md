@@ -310,8 +310,9 @@ Bitti, açık Unity'de Claude tarafından denendi (Halil'in elle denemesi beklen
 | C6 Ölüm ve vuruş geri bildirimi | Bitti (P1): patlayan varil eklendi; devrilme, isabet işareti ve eşya bırakma C3'te vardı. |
 | A5 SFX Lab | Bitti (P1): katmanlı sentezleyici penceresi, 38 ön ayar (Villa 14, arayüz 7, nişancı 11, dünya 3, ortam döngüsü 3), kategoriye göre rastgele, mutasyon, varyasyonlu kayıt ve Ses Tanımı; tarif klibin `.meta`'sında. Önizleme sesi Claude tarafından dinlenemedi: kulakla kontrol Halil'de. |
 | A7 Müzik ve ambiyans | Bitti (P1): `MusicDirector` (senkron katmanlar; düşman durumu, `MusicZone` ve `LDZone` ile düzey; kazanma/kaybetme vurgusu), `MusicSet`, yüzeye göre adım ve isabet sesleri (`Surface`, `SurfaceAudio`, malzeme adından tanıma). Ambiyans bölgesi T8'deki `AudioZone`. Yer tutucu müzik SFX Lab'ın müzik katmanı ön ayarlarıyla üretildi; kulakla kontrol Halil'de. |
+| E5 Taşı, fırlat, yerleştir | Bitti (P1): `Carryable`, oyuncuda `Carrier` (fizikle tutma, kütleye göre fırlatma, yürüyerek itme, taşırken silah iner), `Socket` (anahtar, olay, sinyal). Play'de sanal gamepad ile gerçek girdiyle denendi. Vitrin kurucusu hareketli parçaları statik birleştirmeden çıkarıyor. |
 | S2 Ekip tanıtımı | 10 Aralık, Halil |
 
-Kalan P1 sırası: E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
+Kalan P1 sırası: G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
 
-Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil` → `halil/kit-c2-silahlar` → `halil/kit-a5-sfx-lab` → `halil/kit-a7-muzik`. Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.
+Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma` → `halil/kit-a12-vfx` → `halil/kit-c6-varil` → `halil/kit-c2-silahlar` → `halil/kit-a5-sfx-lab` → `halil/kit-a7-muzik` → `halil/kit-e5-tasima`. Hepsi en sondaki dalın içinde; o tek dal `main`'e birleştirilebilir. Push yapılmadı.
