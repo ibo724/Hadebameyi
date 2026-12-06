@@ -13,6 +13,7 @@ using UnityEngine;
 public sealed class SfxLabWindow : EditorWindow
 {
     public const string DefaultFolder = "Assets/_Game/Audio/SFX";
+    public const string MusicFolder = "Assets/_Game/Audio/Music";
     private const string MetaTag = "sfxlab:";
     private const string PrefKey = "Hadebameyi.SfxLab.Patch";
 
@@ -153,7 +154,14 @@ public sealed class SfxLabWindow : EditorWindow
     {
         EditorGUILayout.Space(4f);
         patch.name = EditorGUILayout.TextField("Ad", patch.name);
+        SfxCategory before = patch.category;
         patch.category = (SfxCategory)EditorGUILayout.EnumPopup("Kategori", patch.category);
+        // Music goes to the music folder unless the user picked a folder of their own.
+        if (patch.category != before && (patch.category == SfxCategory.Music) != (before == SfxCategory.Music))
+        {
+            if (patch.category == SfxCategory.Music && folder == DefaultFolder) folder = MusicFolder;
+            else if (patch.category != SfxCategory.Music && folder == MusicFolder) folder = DefaultFolder;
+        }
         EditorGUILayout.LabelField(" ", SfxPresets.FileName(patch) + ".wav", EditorStyles.miniLabel);
         patch.loop = EditorGUILayout.Toggle(new GUIContent("Döngü (ortam sesi)", "Dikişsiz döner; süre = döngü uzunluğu."), patch.loop);
         patch.duration = EditorGUILayout.Slider(new GUIContent("Süre (sn)", patch.loop ? "Döngü uzunluğu." : "En uzun süre; sondaki sessizlik kırpılır."),
@@ -302,6 +310,8 @@ public sealed class SfxLabWindow : EditorWindow
     {
         if (next == null) return;
         patch = next;
+        if (patch.category == SfxCategory.Music && folder == DefaultFolder) folder = MusicFolder;
+        else if (patch.category != SfxCategory.Music && folder == MusicFolder) folder = DefaultFolder;
         open.Clear();
         if (patch.layers.Count <= 2) for (int i = 0; i < patch.layers.Count; i++) open.Add(i);
         GUIUtility.keyboardControl = 0;
@@ -489,8 +499,9 @@ public sealed class SfxLabWindow : EditorWindow
         bool created = cue == null;
         if (created) cue = CreateInstance<SoundCue>();
         cue.clips = clips.ToArray();
-        bool flat = patch.category == SfxCategory.UI || patch.category == SfxCategory.Ambience;
-        cue.bus = patch.category == SfxCategory.UI ? AudioBus.Ui : patch.category == SfxCategory.Ambience ? AudioBus.Ambient : AudioBus.Sfx;
+        bool flat = patch.category == SfxCategory.UI || patch.category == SfxCategory.Ambience || patch.category == SfxCategory.Music;
+        cue.bus = patch.category == SfxCategory.UI ? AudioBus.Ui : patch.category == SfxCategory.Ambience ? AudioBus.Ambient
+            : patch.category == SfxCategory.Music ? AudioBus.Music : AudioBus.Sfx;
         cue.loop = patch.loop;
         cue.spatialBlend = flat ? 0f : 1f;
         cue.pitchVariance = patch.category == SfxCategory.Footstep ? 0.08f : flat ? 0f : 0.05f;

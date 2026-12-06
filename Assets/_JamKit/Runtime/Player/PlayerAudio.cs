@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Player body sounds: footsteps, jump, landing, hurt.</summary>
+/// <summary>Player body sounds: footsteps, jump, landing, hurt. Steps and landings follow the ground surface (SurfaceAudio).</summary>
 [RequireComponent(typeof(PlayerMotor))]
 [AddComponentMenu("Hadebameyi/Oyuncu/Oyuncu Sesleri")]
 public sealed class PlayerAudio : MonoBehaviour
@@ -33,14 +33,16 @@ public sealed class PlayerAudio : MonoBehaviour
         if (health != null) health.Damaged -= OnHurt;
     }
 
-    private void OnFootstep() => AudioService.Play2D(footstep);
+    private void OnFootstep() => AudioService.Play2D(Either(SurfaceAudio.Footstep(motor.GroundCollider), footstep));
     private void OnJump() => AudioService.Play2D(jump);
     private void OnHurt(DamageInfo info) => AudioService.Play2D(hurt);
+
+    private static SoundCue Either(SoundCue surface, SoundCue fallback) => surface != null ? surface : fallback;
 
     private void OnLand(float speed)
     {
         if (speed < landSoundSpeed) return;
-        AudioService.Play2D(land);
+        AudioService.Play2D(Either(SurfaceAudio.Land(motor.GroundCollider), land));
         Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.05f, Vector3.up);
     }
 }

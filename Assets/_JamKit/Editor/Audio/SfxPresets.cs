@@ -50,6 +50,20 @@ public static class SfxPresets
         yield return ("Ortam döngüsü/Rüzgâr", Wind);
         yield return ("Ortam döngüsü/Su", Water);
         yield return ("Ortam döngüsü/Oda uğultusu", RoomTone);
+        yield return ("Yüzey/Adım beton", () => Renamed(VillaStep(), "AdimBeton"));
+        yield return ("Yüzey/Adım metal", StepMetal);
+        yield return ("Yüzey/Adım ahşap", StepWood);
+        yield return ("Yüzey/Adım çim", StepGrass);
+        yield return ("Yüzey/Adım su", StepWater);
+        yield return ("Yüzey/Adım yumuşak", () => Renamed(VillaSoftStep(), "AdimYumusak"));
+        yield return ("Yüzey/İsabet beton", () => Renamed(BulletWall(), "IsabetBeton"));
+        yield return ("Yüzey/İsabet metal", HitMetal);
+        yield return ("Yüzey/İsabet ahşap", HitWood);
+        yield return ("Yüzey/İsabet toprak", HitDirt);
+        yield return ("Yüzey/İsabet su", HitWater);
+        yield return ("Müzik katmanı/Zemin (100 BPM, Am–F)", () => Stem("Zemin", 0, 100f, 110f, 60));
+        yield return ("Müzik katmanı/Gerilim (100 BPM, Am–F)", () => Stem("Gerilim", 1, 100f, 110f, 61));
+        yield return ("Müzik katmanı/Çatışma (100 BPM, Am–F)", () => Stem("Catisma", 2, 100f, 110f, 62));
     }
 
     /// <summary>A preset by its menu path ("Nişancı/Patlama"), or null.</summary>
@@ -420,6 +434,134 @@ public static class SfxPresets
         return p;
     }
 
+    // ---- Surfaces ----
+
+    private static SfxPatch Renamed(SfxPatch p, string name)
+    {
+        p.name = name;
+        return p;
+    }
+
+    private static SfxPatch StepMetal()
+    {
+        var p = P("AdimMetal", SfxCategory.Footstep, 0.15f, 70);
+        p.Add(SfxSource.Noise, 0f, 0.35f, 0.001f, 0.02f).Band(400f, 3000f);
+        p.Add(SfxSource.Metal, 820f, 0.08f, 0.0005f, 0.03f);
+        p.Add(SfxSource.Metal, 1370f, 0.04f, 0.0005f, 0.02f);
+        p.Add(SfxSource.Sine, 110f, 0.1f, 0.001f, 0.015f);
+        return p;
+    }
+
+    private static SfxPatch StepWood()
+    {
+        var p = P("AdimAhsap", SfxCategory.Footstep, 0.13f, 71);
+        p.Add(SfxSource.Sine, 150f, 0.25f, 0.001f, 0.025f).Glide(110f, 0.01f);
+        p.Add(SfxSource.Noise, 0f, 0.3f, 0.0015f, 0.02f).Band(250f, 1800f);
+        p.Add(SfxSource.Sine, 420f, 0.03f, 0.001f, 0.03f);
+        return p;
+    }
+
+    private static SfxPatch StepGrass()
+    {
+        var p = P("AdimCim", SfxCategory.Footstep, 0.12f, 72);
+        p.Add(SfxSource.Noise, 0f, 0.3f, 0.01f, 0.07f).Shape(SfxShape.Swell).Band(1500f, 7000f);
+        p.Add(SfxSource.Noise, 0f, 0.2f, 0.002f, 0.03f).Low(400f);
+        return p;
+    }
+
+    private static SfxPatch StepWater()
+    {
+        var p = P("AdimSu", SfxCategory.Footstep, 0.2f, 73);
+        p.Add(SfxSource.Noise, 0f, 0.35f, 0.005f, 0.12f).Shape(SfxShape.Swell).Band(300f, 2500f);
+        p.Add(SfxSource.Sine, 350f, 0.06f, 0.002f, 0.04f, 0.02f).Glide(900f, 0.03f);
+        p.Add(SfxSource.Noise, 0f, 0.15f, 0.001f, 0.02f).Low(300f);
+        return p;
+    }
+
+    private static SfxPatch HitMetal()
+    {
+        var p = P("IsabetMetal", SfxCategory.Impact, 0.25f, 74);
+        p.Add(SfxSource.Metal, 2400f, 0.25f, 0.0003f, 0.05f);
+        p.Add(SfxSource.Metal, 3700f, 0.1f, 0.0003f, 0.03f);
+        p.Add(SfxSource.Noise, 0f, 0.4f, 0.0003f, 0.01f).High(2000f);
+        return p;
+    }
+
+    private static SfxPatch HitWood()
+    {
+        var p = P("IsabetAhsap", SfxCategory.Impact, 0.12f, 75);
+        p.Add(SfxSource.Noise, 0f, 0.5f, 0.0005f, 0.02f).Band(300f, 2500f);
+        p.Add(SfxSource.Sine, 220f, 0.3f, 0.001f, 0.02f).Glide(150f, 0.01f);
+        return p;
+    }
+
+    private static SfxPatch HitDirt()
+    {
+        var p = P("IsabetToprak", SfxCategory.Impact, 0.2f, 76);
+        p.Add(SfxSource.Noise, 0f, 0.55f, 0.001f, 0.04f).Low(700f);
+        p.Add(SfxSource.Noise, 0f, 0.2f, 0.002f, 0.08f, 0.01f).Band(800f, 3000f);
+        return p;
+    }
+
+    private static SfxPatch HitWater()
+    {
+        var p = P("IsabetSu", SfxCategory.Impact, 0.25f, 77);
+        p.Add(SfxSource.Noise, 0f, 0.4f, 0.003f, 0.15f).Shape(SfxShape.Swell).Band(500f, 5000f);
+        p.Add(SfxSource.Sine, 600f, 0.05f, 0.002f, 0.04f, 0.01f).Glide(1500f, 0.03f);
+        return p;
+    }
+
+    // ---- Music stems ----
+
+    /// <summary>
+    /// A four-bar placeholder loop in a minor key (i–VI): kind 0 = pad, 1 = pulse, 2 = drums and bass.
+    /// Stems with the same tempo have the same length, so a MusicSet can stack them.
+    /// </summary>
+    public static SfxPatch Stem(string name, int kind, float bpm, float root, int seed)
+    {
+        float beat = 60f / Mathf.Clamp(bpm, 40f, 220f);
+        float bar = beat * 4f;
+        var p = P(name, SfxCategory.Music, bar * 4f, seed);
+        p.loop = true;
+        p.normalize = true;
+        string bass = Halves(32, "0", "-4");
+        switch (kind)
+        {
+            case 0:
+                p.volume = 0.5f;
+                p.room = 0.4f;
+                p.roomSize = 0.8f;
+                p.Add(SfxSource.Warm, root, 0.14f, bar * 0.6f, bar * 1.4f).Shape(SfxShape.Swell).Low(1200f).Repeat(2, bar * 2f, "0 -4");
+                p.Add(SfxSource.Warm, root * Mathf.Pow(2f, 3f / 12f), 0.09f, bar * 0.6f, bar * 1.4f).Shape(SfxShape.Swell).Low(1200f).Repeat(2, bar * 2f, "0 0");
+                p.Add(SfxSource.Warm, root * Mathf.Pow(2f, 7f / 12f), 0.08f, bar * 0.6f, bar * 1.4f).Shape(SfxShape.Swell).Low(1200f).Repeat(2, bar * 2f, "0 1");
+                p.Add(SfxSource.Noise, 0f, 0.02f, 0f, 0f).Shape(SfxShape.Sustain).Band(400f, 2000f).Lfo(1f / (bar * 4f), 0.6f);
+                break;
+            case 1:
+                p.volume = 0.5f;
+                p.drive = 0.15f;
+                p.Add(SfxSource.Saw, root * 0.5f, 0.3f, 0.003f, beat * 0.12f).Low(700f).Repeat(32, beat * 0.5f, bass);
+                p.Add(SfxSource.Noise, 0f, 0.06f, 0.001f, 0.015f).High(5000f).Repeat(64, beat * 0.25f);
+                break;
+            default:
+                p.volume = 0.55f;
+                p.drive = 0.35f;
+                p.Add(SfxSource.Sine, 65f, 0.8f, 0.001f, beat * 0.2f).Glide(42f, 0.03f).Repeat(16, beat);
+                p.Add(SfxSource.Noise, 0f, 0.45f, 0.001f, beat * 0.15f, beat).Band(900f, 6000f).Repeat(8, beat * 2f);
+                p.Add(SfxSource.Sine, 190f, 0.2f, 0.001f, 0.05f, beat).Repeat(8, beat * 2f);
+                p.Add(SfxSource.Noise, 0f, 0.12f, 0.0005f, 0.02f, beat * 0.5f).High(7000f).Repeat(16, beat);
+                p.Add(SfxSource.Square, root * 0.5f, 0.18f, 0.003f, beat * 0.15f).Low(900f).Repeat(32, beat * 0.5f, bass);
+                break;
+        }
+        return p;
+    }
+
+    private static string Halves(int count, string first, string second)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < count; i++) sb.Append(i > 0 ? " " : "").Append(i < count / 2 ? first : second);
+        return sb.ToString();
+    }
+
     // ---- Random and mutation ----
 
     public static SfxPatch Random(SfxCategory category, int seed)
@@ -544,6 +686,13 @@ public static class SfxPresets
                     .Band(Log(150f, 400f), Log(700f, 1600f)).Lfo(rate, R(0.3f, 0.6f));
                 break;
             }
+            case SfxCategory.Music:
+            {
+                float bpm = Mathf.Round(R(85f, 130f));
+                float root = 110f * Mathf.Pow(2f, rng.Next(-5, 3) / 12f);
+                p = Stem("Rastgele", rng.Next(3), bpm, root, seed);
+                break;
+            }
             default:
             {
                 p.loop = true;
@@ -564,16 +713,21 @@ public static class SfxPresets
         return p;
     }
 
-    /// <summary>Copy with every layer nudged: amount 0.15 is a clear variation, 0.05 a subtle take of the same sound.</summary>
+    /// <summary>
+    /// Copy with every layer nudged: amount 0.15 is a clear variation, 0.05 a subtle take of the same
+    /// sound. Music keeps its timing and transposes all layers together so it stays in tune.
+    /// </summary>
     public static SfxPatch Mutate(SfxPatch source, int seed, float amount)
     {
         SfxPatch p = source.Clone();
         var rng = new System.Random(seed);
         float Jitter(float value, float a) => value * (1f + ((float)rng.NextDouble() * 2f - 1f) * a);
+        bool music = p.category == SfxCategory.Music;
+        float shared = Mathf.Pow(2f, Mathf.Round(((float)rng.NextDouble() * 2f - 1f) * amount * 20f) / 12f);
         foreach (SfxLayer l in p.layers)
         {
             l.gain = Jitter(l.gain, amount);
-            float ratio = Mathf.Pow(2f, ((float)rng.NextDouble() * 2f - 1f) * amount * 4f / 12f);
+            float ratio = music ? shared : Mathf.Pow(2f, ((float)rng.NextDouble() * 2f - 1f) * amount * 4f / 12f);
             l.pitch *= ratio;
             l.pitchEnd *= ratio;
             l.attack = Jitter(l.attack, amount * 0.5f);
@@ -581,7 +735,7 @@ public static class SfxPresets
             l.sweep = Jitter(l.sweep, amount);
             if (l.lowCut > 0f) l.lowCut = Jitter(l.lowCut, amount);
             if (l.highCut < 20000f) l.highCut = Jitter(l.highCut, amount);
-            if (l.delay > 0f) l.delay = Jitter(l.delay, amount * 0.5f);
+            if (l.delay > 0f && !music) l.delay = Jitter(l.delay, amount * 0.5f);
         }
         if (p.drive > 0f) p.drive = Mathf.Clamp01(Jitter(p.drive, amount));
         if (p.room > 0f) p.room = Mathf.Clamp01(Jitter(p.room, amount));
@@ -631,5 +785,6 @@ public static class SfxPresets
         }
     }
 
-    public static string FileName(SfxPatch patch) => $"SFX_{patch.category}_{SafeName(patch.name)}";
+    public static string FileName(SfxPatch patch) =>
+        patch.category == SfxCategory.Music ? $"MUS_{SafeName(patch.name)}" : $"SFX_{patch.category}_{SafeName(patch.name)}";
 }

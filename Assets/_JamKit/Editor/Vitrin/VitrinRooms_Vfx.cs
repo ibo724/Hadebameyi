@@ -20,7 +20,7 @@ public static class VitrinRooms_Vfx
             var feedback = spot.AddComponent<Feedback>();
             feedback.vfx = kinds[i];
             feedback.shake = kinds[i] == VfxKind.Explosion ? 0.5f : 0f;
-            feedback.sound = kinds[i] == VfxKind.Explosion ? JamKitAudioSetup.Cue("Silah_Ates") : JamKitAudioSetup.Cue("Toplama");
+            feedback.sound = kinds[i] == VfxKind.Explosion ? JamKitAudioSetup.Cue("Patlama") : JamKitAudioSetup.Cue("Toplama");
             var interactable = button.AddComponent<Interactable>();
             interactable.prompt = names[i];
             interactable.cooldown = 0.25f;

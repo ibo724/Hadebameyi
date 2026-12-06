@@ -85,6 +85,9 @@ public sealed class AudioService : MonoBehaviour
         s.duckUntil = Time.unscaledTime + seconds;
     }
 
+    /// <summary>Current music multiplier from DuckMusic (1 = not ducked). MusicDirector applies it too.</summary>
+    public static float MusicDuck => instance != null && Time.unscaledTime < instance.duckUntil ? 1f - instance.duckAmount : 1f;
+
     /// <summary>Sets a bus (or master when null) volume, 0..1 linear.</summary>
     public static void SetVolume(AudioBus? bus, float linear)
     {

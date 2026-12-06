@@ -41,13 +41,27 @@ public static class JamKitAudioSetup
     };
 
     // Placeholders the Villa set lacks, rendered from SFX Lab presets (recipe kept in the .meta).
-    private static readonly (string preset, string name, float volume)[] Generated =
+    // takes > 1 writes _01.._NN variations into one cue; spatial 0 = the player's own sounds.
+    private static readonly (string preset, string name, float volume, int takes, float spatial)[] Generated =
     {
-        ("Nişancı/Patlama", "Patlama", 0.9f),
-        ("Nişancı/Roket fırlatma", "Roket_Ates", 0.8f),
-        ("Nişancı/Dipçik", "Dipcik", 0.7f),
-        ("Nişancı/Bomba sekmesi", "Bomba_Sekme", 0.6f),
+        ("Nişancı/Patlama", "Patlama", 0.9f, 1, 1f),
+        ("Nişancı/Roket fırlatma", "Roket_Ates", 0.8f, 1, 1f),
+        ("Nişancı/Dipçik", "Dipcik", 0.7f, 1, 1f),
+        ("Nişancı/Bomba sekmesi", "Bomba_Sekme", 0.6f, 1, 1f),
+        ("Yüzey/Adım metal", "Adim_Metal", 0.45f, 3, 0f),
+        ("Yüzey/Adım ahşap", "Adim_Ahsap", 0.45f, 3, 0f),
+        ("Yüzey/Adım çim", "Adim_Cim", 0.45f, 3, 0f),
+        ("Yüzey/Adım su", "Adim_Su", 0.45f, 3, 0f),
+        ("Yüzey/İsabet beton", "Isabet_Beton", 0.6f, 2, 1f),
+        ("Yüzey/İsabet metal", "Isabet_Metal", 0.55f, 2, 1f),
+        ("Yüzey/İsabet ahşap", "Isabet_Ahsap", 0.6f, 2, 1f),
+        ("Yüzey/İsabet toprak", "Isabet_Toprak", 0.6f, 2, 1f),
+        ("Yüzey/İsabet su", "Isabet_Su", 0.6f, 2, 1f),
+        ("Nişancı/Ete isabet", "Isabet_Et", 0.6f, 2, 1f),
     };
+
+    public const string SurfacePath = "Assets/_JamKit/Resources/JamKitSurfaces.asset";
+    public const string MusicSetPath = "Assets/_JamKit/Audio/MSET_Yer_Nisanci.asset";
 
     [MenuItem("Tools/Hadebameyi/Kurulum/Ses temelini kur")]
     public static void Apply()
@@ -55,6 +69,8 @@ public static class JamKitAudioSetup
         AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath) ?? CreateMixer();
         EnsureConfig(mixer);
         CreatePlaceholderCues();
+        CreateSurfaceAudio();
+        CreateMusicSet();
         AssetDatabase.SaveAssets();
     }
 
@@ -155,26 +171,84 @@ public static class JamKitAudioSetup
             if (name.StartsWith("Adim")) cue.volume = 0.45f;
             AssetDatabase.CreateAsset(cue, cuePath);
         }
-        string root = Directory.GetParent(Application.dataPath).FullName;
-        foreach ((string preset, string name, float volume) in Generated)
+        foreach ((string preset, string name, float volume, int takes, float spatial) in Generated)
         {
-            string wav = $"{PlaceholderFolder}/SFX_Yer_{name}.wav";
-            if (!File.Exists(Path.Combine(root, wav)))
+            var clips = new System.Collections.Generic.List<AudioClip>();
+            for (int i = 0; i < takes; i++)
             {
-                SfxPatch patch = SfxPresets.Get(preset);
-                float[] samples = SfxSynth.Render(patch);
-                File.WriteAllBytes(Path.Combine(root, wav), SfxSynth.ToWav(samples));
-                AssetDatabase.ImportAsset(wav, ImportAssetOptions.ForceSynchronousImport);
-                SfxLabWindow.ConfigureImporter(wav, patch, samples.Length);
+                AudioClip clip = Placeholder(preset, takes > 1 ? $"SFX_Yer_{name}_{i + 1:00}" : $"SFX_Yer_{name}", i);
+                if (clip != null) clips.Add(clip);
             }
             string cuePath = $"{CueFolder}/Cue_{name}.asset";
             if (AssetDatabase.LoadAssetAtPath<SoundCue>(cuePath) != null) continue;
             var cue = ScriptableObject.CreateInstance<SoundCue>();
-            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(wav);
-            cue.clips = clip != null ? new[] { clip } : new AudioClip[0];
+            cue.clips = clips.ToArray();
             cue.volume = volume;
-            cue.spatialBlend = 1f;
+            cue.spatialBlend = spatial;
+            cue.pitchVariance = takes > 1 ? 0.08f : 0.06f;
             AssetDatabase.CreateAsset(cue, cuePath);
         }
+    }
+
+    /// <summary>Renders an SFX Lab preset (take 0 as is, later takes mutated) into the placeholder folder once.</summary>
+    private static AudioClip Placeholder(string preset, string file, int take)
+    {
+        string wav = $"{PlaceholderFolder}/{file}.wav";
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        if (!File.Exists(Path.Combine(root, wav)))
+        {
+            SfxPatch patch = SfxPresets.Get(preset);
+            if (patch == null)
+            {
+                Debug.LogError($"Ses temeli: '{preset}' ön ayarı yok.");
+                return null;
+            }
+            if (take > 0) patch = SfxPresets.Mutate(patch, patch.seed + take * 7919, 0.06f);
+            float[] samples = SfxSynth.Render(patch);
+            File.WriteAllBytes(Path.Combine(root, wav), SfxSynth.ToWav(samples));
+            AssetDatabase.ImportAsset(wav, ImportAssetOptions.ForceSynchronousImport);
+            SfxLabWindow.ConfigureImporter(wav, patch, samples.Length);
+        }
+        return AssetDatabase.LoadAssetAtPath<AudioClip>(wav);
+    }
+
+    private static void CreateSurfaceAudio()
+    {
+        var surfaces = AssetDatabase.LoadAssetAtPath<SurfaceAudio>(SurfacePath);
+        if (surfaces != null) return;
+        surfaces = ScriptableObject.CreateInstance<SurfaceAudio>();
+        SurfaceAudio.Entry Entry(SurfaceType type, string step, string impact, string land = null)
+        {
+            string words = "";
+            foreach ((SurfaceType t, string w) in SurfaceAudio.DefaultKeywords) if (t == type) words = w;
+            return new SurfaceAudio.Entry { type = type, footstep = Cue(step), impact = Cue(impact), land = land != null ? Cue(land) : null, keywords = words };
+        }
+        surfaces.entries = new[]
+        {
+            Entry(SurfaceType.Concrete, "Adim", "Isabet_Beton", "Adim_Yumusak"),
+            Entry(SurfaceType.Metal, "Adim_Metal", "Isabet_Metal"),
+            Entry(SurfaceType.Wood, "Adim_Ahsap", "Isabet_Ahsap"),
+            Entry(SurfaceType.Grass, "Adim_Cim", "Isabet_Toprak"),
+            Entry(SurfaceType.Water, "Adim_Su", "Isabet_Su"),
+            Entry(SurfaceType.Soft, "Adim_Yumusak", "Isabet_Toprak"),
+        };
+        surfaces.characterImpact = Cue("Isabet_Et");
+        AssetDatabase.CreateAsset(surfaces, SurfacePath);
+        SurfaceAudio.ClearCache();
+    }
+
+    private static void CreateMusicSet()
+    {
+        if (AssetDatabase.LoadAssetAtPath<MusicSet>(MusicSetPath) != null) return;
+        var set = ScriptableObject.CreateInstance<MusicSet>();
+        set.layers = new[]
+        {
+            new MusicSet.Layer { name = "Zemin", clip = Placeholder("Müzik katmanı/Zemin (100 BPM, Am–F)", "MUS_Yer_Zemin", 0), volume = 0.7f, minLevel = 0 },
+            new MusicSet.Layer { name = "Gerilim", clip = Placeholder("Müzik katmanı/Gerilim (100 BPM, Am–F)", "MUS_Yer_Gerilim", 0), volume = 0.55f, minLevel = 1 },
+            new MusicSet.Layer { name = "Catisma", clip = Placeholder("Müzik katmanı/Çatışma (100 BPM, Am–F)", "MUS_Yer_Catisma", 0), volume = 0.6f, minLevel = 2 },
+        };
+        set.victoryStinger = Cue("Kazanma");
+        set.defeatStinger = Cue("Kaybetme");
+        AssetDatabase.CreateAsset(set, MusicSetPath);
     }
 }

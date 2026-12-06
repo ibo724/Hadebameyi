@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c06f57ec65aabf5438c153ce83a43d45, type: 3}
+  m_Name: JamKitSurfaces
+  m_EditorClassIdentifier: JamKit::SurfaceAudio
+  entries:
+  - type: 0
+    footstep: {fileID: 11400000, guid: f169699ac10da214b9a07e33e4b4326c, type: 2}
+    land: {fileID: 11400000, guid: da9cb1253a13a9844b75cb70b613638e, type: 2}
+    impact: {fileID: 11400000, guid: 2bc8a035419376546ab0319b490399f1, type: 2}
+    keywords: "beton,tas,ta\u015F,concrete,stone,zemin,duvar,floor,wall"
+  - type: 1
+    footstep: {fileID: 11400000, guid: 6f55cfbdbac768e4cba588e2139b5510, type: 2}
+    land: {fileID: 0}
+    impact: {fileID: 11400000, guid: 101b903744080e245bdac9812ce0a5dd, type: 2}
+    keywords: "metal,demir,celik,\xE7elik,steel,iron,izgara,grate,sac"
+  - type: 2
+    footstep: {fileID: 11400000, guid: edb9fd619d69223468abae23d64668ea, type: 2}
+    land: {fileID: 0}
+    impact: {fileID: 11400000, guid: 84911da1a437b0c41bd6349beac3c2b5, type: 2}
+    keywords: "ahsap,ah\u015Fap,tahta,wood,plank,parke,kasa,crate"
+  - type: 3
+    footstep: {fileID: 11400000, guid: 31843c263aad76b41a51a673521a2bfa, type: 2}
+    land: {fileID: 0}
+    impact: {fileID: 11400000, guid: 3d34f60f9b0c04d4085095ea1bc1ffec, type: 2}
+    keywords: "cim,\xE7im,toprak,grass,dirt,mud,camur,\xE7amur,bahce,bah\xE7e,garden,terrain"
+  - type: 4
+    footstep: {fileID: 11400000, guid: b865ae41942b24b4ebf66ba0b389b735, type: 2}
+    land: {fileID: 0}
+    impact: {fileID: 11400000, guid: f5c0185c9d0f48941855130164a32b84, type: 2}
+    keywords: su,water,havuz,pool,puddle,birikinti
+  - type: 5
+    footstep: {fileID: 11400000, guid: da9cb1253a13a9844b75cb70b613638e, type: 2}
+    land: {fileID: 0}
+    impact: {fileID: 11400000, guid: 3d34f60f9b0c04d4085095ea1bc1ffec, type: 2}
+    keywords: "hali,hal\u0131,kum,sand,carpet,kumas,kuma\u015F,cloth,yumusak,yumu\u015Fak"
+  characterImpact: {fileID: 11400000, guid: f293cdadcd5bb2d4f8870f3cc4d0ebbd, type: 2}

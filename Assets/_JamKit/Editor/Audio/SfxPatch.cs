@@ -20,7 +20,7 @@ public enum SfxShape
     [InspectorName("Sürekli (tüm ses boyunca)")] Sustain
 }
 
-/// <summary>The enum name goes into the file name (SFX_Weapon_Ates), so keep these ASCII.</summary>
+/// <summary>The enum name goes into the file name (SFX_Weapon_Ates; music is MUS_Ad), so keep these ASCII.</summary>
 public enum SfxCategory
 {
     [InspectorName("Silah")] Weapon,
@@ -32,7 +32,8 @@ public enum SfxCategory
     [InspectorName("Mekanizma (kapı, kol)")] Mechanism,
     [InspectorName("Uyarı / alarm")] Alert,
     [InspectorName("Yaratık")] Creature,
-    [InspectorName("Ortam döngüsü")] Ambience
+    [InspectorName("Ortam döngüsü")] Ambience,
+    [InspectorName("Müzik katmanı")] Music
 }
 
 /// <summary>One sound source inside a patch: oscillator or noise, envelope, pitch glide, filters, repeats.</summary>

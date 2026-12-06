@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Creates a ready-to-play level scene: game loop, player spawn, HUD, menus, EventSystem,
-/// atmosphere and a 32x32 floor. Real levels go to _Game/Scenes (and Build Settings),
+/// layered music, atmosphere and a 32x32 floor. Real levels go to _Game/Scenes (and Build Settings),
 /// personal tests to _Game/Scenes/Sandbox.
 /// </summary>
 public sealed class NewLevelWizard : EditorWindow
@@ -77,6 +77,9 @@ public sealed class NewLevelWizard : EditorWindow
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var loop = new GameObject("Akis").AddComponent<GameLoop>();
         loop.startImmediately = !titleScreen;
+
+        var music = loop.gameObject.AddComponent<MusicDirector>();
+        music.set = AssetDatabase.LoadAssetAtPath<MusicSet>(JamKitAudioSetup.MusicSetPath);
 
         var spawn = new GameObject("OyuncuGirisi").AddComponent<PlayerSpawn>();
         spawn.transform.position = Vector3.zero;

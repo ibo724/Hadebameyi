@@ -30,6 +30,8 @@ public sealed class PlayerMotor : MonoBehaviour
     /// <summary>When true the motor neither reads input nor moves (cutscenes, ladders, stuns).</summary>
     public bool ExternalControl { get; set; }
     public bool Grounded { get; private set; }
+    /// <summary>What the player stands on (null in the air); used for surface footsteps.</summary>
+    public Collider GroundCollider { get; private set; }
     public bool IsCrouching { get; private set; }
     public bool IsSprinting { get; private set; }
     public Vector3 Velocity => planarVelocity + externalVelocity + Vector3.up * verticalSpeed;
@@ -121,16 +123,17 @@ public sealed class PlayerMotor : MonoBehaviour
         if (Grounded)
         {
             lastGroundedTime = Time.time;
+            FindGround();
             if (!wasGrounded)
             {
                 landOffset = -Mathf.Clamp01((fallSpeed - 3f) / 9f) * d.landingDip;
                 Landed?.Invoke(Mathf.Max(0f, fallSpeed));
             }
-            FindGround();
         }
         else
         {
             ground = null;
+            GroundCollider = null;
         }
 
         UpdateCamera(d, dt);
@@ -209,12 +212,14 @@ public sealed class PlayerMotor : MonoBehaviour
                 QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
         {
             ground = hit.transform;
+            GroundCollider = hit.collider;
             groundLocalPoint = ground.InverseTransformPoint(transform.position);
             groundLastYaw = ground.eulerAngles.y;
         }
         else
         {
             ground = null;
+            GroundCollider = null;
         }
     }
 

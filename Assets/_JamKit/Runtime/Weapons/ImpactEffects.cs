@@ -19,6 +19,7 @@ public static class ImpactEffects
     public static void Hit(RaycastHit hit, bool character)
     {
         Ensure();
+        AudioService.Play(character ? SurfaceAudio.CharacterImpact : SurfaceAudio.Impact(hit.collider), hit.point);
         EmitSparks(hit.point, hit.normal, character ? 6 : 10);
         if (character) Vfx.Play(VfxKind.Splash, hit.point, hit.normal, 0.7f);
         if (character || hit.collider.attachedRigidbody != null && !hit.collider.attachedRigidbody.isKinematic) return;
