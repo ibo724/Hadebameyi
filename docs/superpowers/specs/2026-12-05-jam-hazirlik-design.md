@@ -293,3 +293,21 @@ Takvim sıkı ve saatler kaba tahmin. Özellikle 6 ve 9 Aralık yüklü; yan hat
 5. Ekip listesindeki isimler ve 5. üyenin görevi (UI ya da görsel). S2'deki rol eşleşmesi buna göre yapılır.
 
 **Uygulayıcıya bırakılanlar:** sınıf ve dosya adları; her parçanın iç tasarımı (her parça başlamadan kısa bir uygulama planı yazılır); test kapsamı; Vitrin odalarının yerleşimi; paket sürümlerinin seçimi.
+
+## 11. İlerleme (6 Aralık sabahı)
+
+Bitti, açık Unity'de Claude tarafından denendi (Halil'in elle denemesi bekleniyor):
+
+| Parça | Durum |
+|---|---|
+| T1–T11, U1, U2, V1, V2 | Bitti |
+| E1–E4 (kapı, kilit, eşya, şalter, plaka, şifreli kilit, mantık, hacimler, görev zinciri) | Bitti |
+| A1, A14, A15, A16 (level menüsü, hile paneli, hata bildirici, build) | Bitti; Windows build alındı ve 12 sn hatasız çalıştı. `Tools/Build-Jam.ps1` denenmedi. |
+| C1, C3, C4, C5 (silahlar, düşman beyni, 4 düşman türü, dalgalar) | Bitti |
+| C2 | Kısmen: silah ve cephane toplanabilirleri var; oyuncu için mermi atan silah, yakın dövüş ve el bombası yok. |
+| S1 Jam oyun kitabı | Bitti: `Documents/Jam/Jam_Oyun_Kitabi.md` |
+| S2 Ekip tanıtımı | 10 Aralık, Halil |
+
+Kalan P1 sırası: A12 → C6 → C2 (kalanı) → A5 → A7 → E5 → G1 → A2 → A4 → A13 → A8 → A9 → A6 → E7 → E8 → E9 → G2 → A3 → A17 → A18 → A19 → A21 → A22 → E6 → S3.
+
+Kit dalları zincir hâlinde: `halil/jam-hazirlik-plani` → `halil/kit-t1-pipeline` → … → `halil/kit-c-catisma`. Hepsi `halil/kit-c-catisma`'nın içinde; bu tek dal `main`'e birleştirilebilir. Push yapılmadı.

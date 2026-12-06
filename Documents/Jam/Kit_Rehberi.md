@@ -95,6 +95,21 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Görev Zinciri:** sırayla hedefler (sinyal bekle, nesneyi kullan, N eşya topla, alana ulaş, hedefleri yok et, süre boyunca dayan, elle). HUD'a hedef ve işaret yazar; son adım oyunu kazandırabilir.
 - Oyuncu Doğma Noktası'nda "kontrol noktasında yeniden doğ" ve "hak sayısı" ayarları var.
 
+### Nişancı paketi (C1, C3–C5)
+- **Silah** (`Create → Hadebameyi → Silah`, `WPN_`): atış hızı, tek / otomatik / seri, hasar, saçma sayısı, yayılma (belden ve nişanda), menzil, şarjör ve yedek, doldurma süresi, geri tepme, nişan alınca görüş açısı ve yavaşlama, sarsıntı, sesler. Hazır: `WPN_Tabanca`, `WPN_Tufek`, `WPN_Pompali`.
+- Oyuncudaki **Oyuncu Silahları**: 4 yuva; 1–4, tekerlek ve omuz tuşlarıyla geçiş; R ile şarjör; sağ tık ile nişan. Silah görünüşü koddan kutularla kurulur ve ayrı bir kamerada çizilir, duvara girmez. İsabet izleri ve kıvılcımlar havuzludur.
+- Oyuncu Doğma Noktası'nda "Başlangıç silahları" listesi var. Toplanabilir'in "Silah" ve "Cephane" türleri silah ya da mermi verir.
+- **Düşman** (`Create → Hadebameyi → Düşman`, `ENM_`) ve **Düşman** bileşeni (`EnemyBrain`). Döngü: devriye → sese gitme → uyarı (tepki süresi) → çatışma → arama → devriye.
+  - Algı: görüş konisi ve görüş hattı (camdan görür), silah seslerini duyar (`NoiseSystem`), görünce yakındaki arkadaşlarına haber verir.
+  - Aynı anda en fazla 2 düşman ateş eder (`AttackTokens.Max`).
+  - Asker, LD aracının ürettiği siper noktalarına koşar; görülünce ya da 6 saniye sonra yer değiştirir. Kuşatıcı olan arkadaşından farklı açı seçer.
+  - Başının üstünde Türkçe haykırışlar çıkar ("Orada!", "Yandan dolanıyorum!"). Ölünce devrilip çözülerek kaybolur.
+- Hazır düşmanlar (`Assets/_JamKit/Prefabs/Enemies`): `Enemy_Asker` (siper, kuşatma, seri atış), `Enemy_Kosucu` (yakın dövüş), `Enemy_Taret` (sabit, kırmızı göz zayıf nokta), `Enemy_Patlayan` (koşup patlar). Kafa ×2 hasar alır.
+- **Devriye Yolu:** çocuk nesneler sırayla devriye noktaları olur.
+- **Çatışma Dalgaları** (`Encounter`): tetik hacmine girince, oyun başlayınca ya da elle başlar. Dalga listesi (prefab, sayı, bekleme, "ölmeden sonrakini başlatma"). Doğma noktaları çocuk nesneler, yoksa yakındaki LD "Düşman girişi" işaretleri. Oyuncunun görmediği noktayı seçer. Bitince sinyal ve olay verir; görev zincirinde "Sinyal bekle" adımıyla kullanılır.
+- **Hedef Mankeni:** atış talimi; vurulunca parlar, düşer, 2,5 sn sonra kalkar.
+- Düşmanların siper kullanması için level'da önce **NavMesh'i bake et**, **Kütüphane parçalarına otomatik rol ata**, **Siper noktalarını üret** (Tools → Hadebameyi → Level).
+
 ### Test, hata ve build (A1, A14–A16)
 - **F1:** hile paneli (ölümsüzlük, uçma, zaman ölçeği, ışınlanma, düşmanları öldür, hedefi atla, kazan/kaybet). **F3:** FPS ve durum katmanı. Yalnız editörde ve geliştirme build'inde çalışır.
 - **F8:** hata bildir. Ekran görüntüsü `Documents/Jam/Hatalar/` altına kaydedilir ve `Documents/Jam/Hata_Listesi.md`'ye satır eklenir. Build'de dosyalar oyunun kayıt klasörüne yazılır.
