@@ -1,6 +1,6 @@
 # Hadebameyi Jam Stüdyosu — Ekip Rehberi ve Diğer AI (Claude) Devir Notu
 
-> **Oluşturan:** Antigravity · **Tarih:** 2026-12-06  
+> **Oluşturan:** Antigravity · **Tarih:** 2026-12-06 / 2026-12-07  
 > **Dal:** `halil/antigravity-jam-studyosu` (taban: `halil/kit-g1-isik` @ `d5eb859`)  
 > **İzolasyon Garantisi:** `halil/kit-g1-isik`, `main`, `CLAUDE.md`, `.claude/*`, `docs/superpowers/*`, `Documents/Jam/Kit_Rehberi.md`, `Assets/_JamKit/Runtime/*`, `Assets/_JamKit/Vitrin/*` ve `Assets/_LevelProject/*` dosyalarından **hiçbiri değiştirilmedi**. Tüm yeni araçlar yalnızca `Assets/_JamKit/Editor/Studio/` ve `Assets/_JamKit/Tests/Studio/` altındaki yeni dosyalardadır.
 
@@ -8,7 +8,7 @@
 
 ## 1. Ekip İçin Jam Stüdyosu Araç Haritası
 
-Level Design dışındaki bütün dalların jam boyunca hızla ve kod yazmadan çalışabilmesi için **10 yeni Editör penceresi** ve **A22 Inspector geliştirmeleri** eklendi. Hepsine tek noktadan **Tools → Hadebameyi → Jam Merkezi (Tüm Araçlar)** penceresinden ulaşılır.
+Level Design dışındaki bütün dalların jam boyunca hızla ve kod yazmadan çalışabilmesi için **13 yeni Editör penceresi** ve **A22 Inspector geliştirmeleri** eklendi. Hepsine tek noktadan **Tools → Hadebameyi → Jam Merkezi (Tüm Araçlar)** penceresinden ulaşılır.
 
 | Rol | Pencere / Menü | Ne İşe Yarar? |
 |---|---|---|
@@ -22,6 +22,9 @@ Level Design dışındaki bütün dalların jam boyunca hızla ve kod yazmadan �
 | **Yazar / Tasarımcı / Çaylak** | **Metin, Görev ve Haykırış Stüdyosu** (`Tools → Hadebameyi → Stüdyolar → Metin, Görev ve Haykırış Stüdyosu`) | Tüm düşman haykırışlarının (6 replik) tek ekranda düzenlenmesi + 4 ton ön ayarı (Askeri Taktik, Korku/Tarikat, Robot, Komedi) ve aktif sahnedeki bütün oyuncu metinlerinin (`ObjectiveSequence`, `Interactable`, `Door`, `Switch`, `Carryable`, `Counter`, `TextMesh`, `TMP_Text`) tek listede yazım/ton düzenlemesi + Markdown dışa aktarım. |
 | **Level / Sanat / Çaylak** | **Hızlı Yerleştirme Paleti (A2)** (`Tools → Hadebameyi → Stüdyolar → Hızlı Yerleştirme Paleti (A2)`) | `_JamKit/Prefabs`, `_Game` ve `PrefabKutuphanesi` prefab'larını küçük resim ve aramayla listeler; SceneView'de `0,25 m` ızgara, `R` ile 90° döndürme ve tek tıkla yerleştirme fırçası sunar. |
 | **Çaylak / Ekip Tanıtımı (S2)** | **Jam Akademisi** (`Tools → Hadebameyi → Stüdyolar → Jam Akademisi (Rol Dersleri & Sözlük)`) | `LDLessonWindow` modelinde ama diğer 5 dal için (Ses, Sanat, UI, Oynanış, QA/Çaylak) canlı otomatik kontrollü adım adım dersler, bilgi testleri ve 19 terimli ortak Türkçe Jam Sözlüğü. |
+| **Game Dev / Görsel (T9/A12)** | **Oyun Hissi ve Efekt Stüdyosu** (`Tools → Hadebameyi → Stüdyolar → Oyun Hissi ve Efekt Stüdyosu`) | Sahnedeki `Feedback` bileşenlerine 6 tek tıkla oyun hissi ("juice") tarifi ve Play modunda canlı tetikleme, `VfxConfig` kontrolü, tek tıkla `AmbientMotes` ortam tozu kurulumları, canlı VFX/Decal testi ve animasyonlu `Ease` eğri galerisi. |
+| **Takım Lideri / WebGL** | **Performans ve Build Doktoru** (`Tools → Hadebameyi → Stüdyolar → Performans ve Build Doktoru`) | Aktif sahne üçgen/gölge/collider röntgeni, en ağır 15 mesh listesi, hareketli nesneleri hariç tutan tek tıkla `BatchingStatic` optimizasyonu, `_Game`/`_JamKit` disk boyut bütçesi ve WebGL/itch.io yayın kontrol listesi. |
+| **QA / Çaylak / Game Dev** | **Hızlı Oyun Testi Masası** (`Tools → Hadebameyi → Stüdyolar → Hızlı Oyun Testi Masası (QA)`) | Play modunda canlı telemetri (`GameLoop`, `PlayerMotor`, `Health`, `PlayerWeapons`, `Flashlight`, `MusicDirector`, `ObjectiveSequence`, `EnemyBrain` durumları & `AttackTokens`), tek tıkla test aksiyonları, hızlı sahne değiştirici (`_Game`, `Sandbox`, `Vitrin`) ve doğma/kontrol noktasına ışınlanma. |
 
 ---
 
@@ -31,7 +34,7 @@ Level Design dışındaki bütün dalların jam boyunca hızla ve kod yazmadan �
 - **Dal zinciri:** `halil/kit-g1-isik` (`d5eb859`, **dokunulmadı**) → `halil/antigravity-jam-studyosu` (tüm yeni commit'ler burada).
 - **Çakışma riski:** Sıfır. Var olan hiçbir dosya düzenlenmedi; `CLAUDE.md`, `.claude/`, `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`, `Kit_Rehberi.md` ve `Vitrin.unity` olduğu gibi bırakıldı.
 - **Assembly:** Yeni `.asmdef` açılmadı. Tüm yeni editör kodları `Assets/_JamKit/Editor/Studio/` altında (`JamKit.Editor.asmdef` kapsamında), tüm yeni EditMode testleri `Assets/_JamKit/Tests/Studio/` altında (`JamKit.Tests.asmdef` kapsamında). Runtime build'e sıfır ek yük biner.
-- **Doğrulama:** Unity 6000.3.11f1 açık editörde 0 derleme hatası, 0 uyarı; `JamKit.Tests` EditMode **90/90 test geçti** (70 mevcut + 20 yeni Studio testi); `Tools/Denetim.sh` **0 hata** ile geçti.
+- **Doğrulama:** Unity 6000.3.11f1 açık editörde 0 derleme hatası, 0 uyarı; `JamKit.Tests` EditMode **96/96 test geçti** (70 mevcut + 26 yeni Studio testi); `LevelDesign.Tests` **184/184 test geçti**; `Tools/Denetim.sh` **0 hata, 0 uyarı** ile geçti.
 
 ### `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md` Katalog Eşleşmesi
 
@@ -51,7 +54,7 @@ Aşağıdaki araç kalemleri bu dalda **Editör aracı olarak tamamlandı** — 
 | **A20** | Ekran görüntüsü ve itch kapağı | `Studio/Hub/JamMediaCapture.cs` + `JamHubWindow.cs` (Sekme 4) |
 | **A21** | Jam Merkezi penceresi | `Studio/Hub/JamHubWindow.cs` |
 | **A22** | Ayar profili inspector'u (varsayılana dön) | `Studio/Design/JamDataResetContextMenu.cs` (`WeaponData`, `EnemyData`, `PlayerData`) |
-| **Ekstra** | Rol Akademisi (5 dal), Metin/Bark Stüdyosu, Işık Mikseri, Sinyal Haritası & 7 Bulmaca Şablonu, Hata Panosu (XYZ ışınlanma) | `Studio/Academy/`, `Studio/Narrative/`, `Studio/Lighting/`, `Studio/Design/`, `Studio/Hub/JamBugBoard.cs` |
+| **Ekstra** | Rol Akademisi (5 dal), Metin/Bark Stüdyosu, Işık Mikseri, Sinyal Haritası & 7 Bulmaca Şablonu, Hata Panosu (XYZ ışınlanma), His & VFX Stüdyosu, Performans & WebGL Doktoru, Canlı Oyun Testi Masası | `Studio/Academy/`, `Studio/Narrative/`, `Studio/Lighting/`, `Studio/Design/`, `Studio/Hub/JamBugBoard.cs`, `Studio/Feel/`, `Studio/Perf/`, `Studio/QA/` |
 
 ---
 
