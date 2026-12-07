@@ -69,7 +69,17 @@ public static class JamKitEnemyAssets
             d.reaction = 0.2f;
             d.barkSpotted = "!!!";
         });
-        foreach (EnemyData d in new[] { soldier, rusher, turret, exploder })
+        EnemyData dummy = Data("ENM_Manken", d =>
+        {
+            d.displayName = "Manken asker";
+            d.passive = true;
+            d.hearing = 0f;
+            d.useCover = false;
+            d.canFlank = false;
+            d.barkSpotted = "";
+            d.barkLost = "";
+        });
+        foreach (EnemyData d in new[] { soldier, rusher, turret, exploder, dummy })
         {
             d.alertSound = JamKitAudioSetup.Cue("Dusman_Uyari");
             d.attackSound = JamKitAudioSetup.Cue("Silah_Ates");
@@ -81,6 +91,7 @@ public static class JamKitEnemyAssets
         SavePrefab("Enemy_Kosucu", BuildHumanoid(rusher, "Tehlike", "Koyu", false, 0.9f));
         SavePrefab("Enemy_Taret", BuildTurret(turret));
         SavePrefab("Enemy_Patlayan", BuildExploder(exploder));
+        SavePrefab("Enemy_Manken", BuildHumanoid(dummy, "Karakter", "Karakter_Ikincil", true, 1f));
         AssetDatabase.SaveAssets();
     }
 
@@ -130,40 +141,161 @@ public static class JamKitEnemyAssets
         return root;
     }
 
-    private static GameObject BuildHumanoid(EnemyData data, string bodyRole, string accentRole, bool gun, float scale)
+    /// <summary>
+    /// A jointed puppet (EnemyBody): hips, torso, head, two-part arms and legs. Every bone has a box or
+    /// sphere collider, a kinematic rigidbody, a character joint for the ragdoll and a hitbox
+    /// (head ×2 weak point, torso ×1, limbs ×0.75).
+    /// </summary>
+    private static GameObject BuildHumanoid(EnemyData data, string bodyRole, string accentRole, bool gun, float s)
     {
         GameObject root = Root("Enemy", data, true, out EnemyBrain brain);
-        var body = root.AddComponent<CapsuleCollider>();
-        body.center = new Vector3(0f, 0.85f, 0f);
-        body.height = 1.5f;
-        body.radius = 0.32f;
         Transform visual = new GameObject("Gorsel").transform;
         visual.SetParent(root.transform, false);
         brain.visual = visual;
-        Part(visual, PrimitiveType.Capsule, "Govde", new Vector3(0f, 0.85f, 0f), new Vector3(0.6f, 0.75f, 0.42f) * scale, Mat(bodyRole), false);
-        Part(visual, PrimitiveType.Cube, "Kemer", new Vector3(0f, 0.72f, 0f), new Vector3(0.62f, 0.12f, 0.45f) * scale, Mat(accentRole), false);
-        GameObject head = Part(visual, PrimitiveType.Sphere, "Kafa", new Vector3(0f, 1.58f, 0f), Vector3.one * 0.34f * scale, Mat(accentRole), true);
-        var headBox = head.AddComponent<Hitbox>();
-        headBox.multiplier = 2f;
-        headBox.weakPoint = true;
-        Part(visual, PrimitiveType.Cube, "Vizor", new Vector3(0f, 1.6f, 0.15f), new Vector3(0.26f, 0.07f, 0.06f) * scale, Mat("Vurgu"), false);
+        Material body = Mat(bodyRole), accent = Mat(accentRole), dark = Mat("Koyu");
+        var puppet = root.AddComponent<EnemyBody>();
+
+        Transform hips = Bone(visual, "Kalca", new Vector3(0f, 0.98f, 0f) * s, 10f, new Vector3(0.34f, 0.22f, 0.24f) * s, Vector3.zero, BodyPart.Torso, 1f);
+        Part(hips, PrimitiveType.Cube, "Kemer", Vector3.zero, new Vector3(0.36f, 0.2f, 0.26f) * s, accent, false);
+        Transform spine = Bone(hips, "Govde", new Vector3(0f, 0.1f, 0f) * s, 12f, new Vector3(0.46f, 0.52f, 0.28f) * s, new Vector3(0f, 0.28f, 0f) * s, BodyPart.Torso, 1f);
+        Joint(spine, -15f, 30f, 15f, 15f);
+        Part(spine, PrimitiveType.Cube, "Gogus", new Vector3(0f, 0.28f, 0f) * s, new Vector3(0.46f, 0.52f, 0.28f) * s, body, false);
+        Part(spine, PrimitiveType.Cube, "Yelek", new Vector3(0f, 0.3f, 0.02f) * s, new Vector3(0.48f, 0.3f, 0.3f) * s, dark, false);
+
+        Transform head = Bone(spine, "Kafa", new Vector3(0f, 0.56f, 0f) * s, 4f, Vector3.zero, new Vector3(0f, 0.14f, 0f) * s, BodyPart.Head, 2f, 0.14f * s);
+        Joint(head, -40f, 40f, 30f, 30f);
+        Part(head, PrimitiveType.Sphere, "Yuz", new Vector3(0f, 0.14f, 0f) * s, Vector3.one * 0.27f * s, accent, false);
+        Part(head, PrimitiveType.Cube, "Kask", new Vector3(0f, 0.22f, -0.01f) * s, new Vector3(0.3f, 0.12f, 0.31f) * s, dark, false);
+        Part(head, PrimitiveType.Cube, "Vizor", new Vector3(0f, 0.15f, 0.13f) * s, new Vector3(0.22f, 0.06f, 0.05f) * s, Mat("Vurgu"), false);
         brain.eye = new GameObject("Goz").transform;
-        brain.eye.SetParent(visual, false);
-        brain.eye.localPosition = new Vector3(0f, 1.58f, 0.2f);
+        brain.eye.SetParent(head, false);
+        brain.eye.localPosition = new Vector3(0f, 0.15f, 0.16f) * s;
+
+        Transform[] arms = new Transform[4];
+        for (int side = 0; side < 2; side++)
+        {
+            float x = side == 0 ? -0.29f : 0.29f;
+            string tag = side == 0 ? "Sol" : "Sag";
+            Transform upper = Bone(spine, "Kol_Ust_" + tag, new Vector3(x, 0.5f, 0f) * s, 2.5f, new Vector3(0.12f, 0.32f, 0.12f) * s, new Vector3(0f, -0.15f, 0f) * s, BodyPart.Arm, 0.75f);
+            Joint(upper, -90f, 60f, 70f, 40f);
+            Part(upper, PrimitiveType.Cube, "Pazu", new Vector3(0f, -0.15f, 0f) * s, new Vector3(0.12f, 0.32f, 0.12f) * s, body, false);
+            Transform lower = Bone(upper, "Kol_Alt_" + tag, new Vector3(0f, -0.3f, 0f) * s, 1.5f, new Vector3(0.11f, 0.3f, 0.11f) * s, new Vector3(0f, -0.14f, 0f) * s, BodyPart.Arm, 0.75f);
+            Joint(lower, -130f, 0f, 5f, 5f);
+            Part(lower, PrimitiveType.Cube, "Onkol", new Vector3(0f, -0.13f, 0f) * s, new Vector3(0.105f, 0.28f, 0.105f) * s, body, false);
+            Part(lower, PrimitiveType.Cube, "El", new Vector3(0f, -0.3f, 0f) * s, Vector3.one * 0.1f * s, accent, false);
+            arms[side * 2] = upper;
+            arms[side * 2 + 1] = lower;
+        }
+        Transform[] legs = new Transform[4];
+        for (int side = 0; side < 2; side++)
+        {
+            float x = side == 0 ? -0.11f : 0.11f;
+            string tag = side == 0 ? "Sol" : "Sag";
+            Transform thigh = Bone(hips, "Bacak_Ust_" + tag, new Vector3(x, -0.08f, 0f) * s, 6f, new Vector3(0.16f, 0.44f, 0.16f) * s, new Vector3(0f, -0.22f, 0f) * s, BodyPart.Leg, 0.75f);
+            Joint(thigh, -90f, 30f, 35f, 20f);
+            Part(thigh, PrimitiveType.Cube, "Uyluk", new Vector3(0f, -0.22f, 0f) * s, new Vector3(0.16f, 0.44f, 0.16f) * s, body, false);
+            Transform shin = Bone(thigh, "Bacak_Alt_" + tag, new Vector3(0f, -0.44f, 0f) * s, 3.5f, new Vector3(0.14f, 0.42f, 0.14f) * s, new Vector3(0f, -0.2f, 0f) * s, BodyPart.Leg, 0.75f);
+            Joint(shin, 0f, 130f, 5f, 5f);
+            Part(shin, PrimitiveType.Cube, "Baldir", new Vector3(0f, -0.2f, 0f) * s, new Vector3(0.14f, 0.4f, 0.14f) * s, body, false);
+            Part(shin, PrimitiveType.Cube, "Bot", new Vector3(0f, -0.42f, 0.04f) * s, new Vector3(0.15f, 0.09f, 0.26f) * s, dark, false);
+            legs[side * 2] = thigh;
+            legs[side * 2 + 1] = shin;
+        }
+
+        puppet.hips = hips;
+        puppet.spine = spine;
+        puppet.head = head;
+        puppet.upperArmLeft = arms[0];
+        puppet.lowerArmLeft = arms[1];
+        puppet.upperArmRight = arms[2];
+        puppet.lowerArmRight = arms[3];
+        puppet.thighLeft = legs[0];
+        puppet.shinLeft = legs[1];
+        puppet.thighRight = legs[2];
+        puppet.shinRight = legs[3];
+
         if (gun)
         {
-            Part(visual, PrimitiveType.Cube, "Silah", new Vector3(0.22f, 1.12f, 0.35f), new Vector3(0.07f, 0.1f, 0.55f), Mat("Koyu"), false);
+            // The AssetPack rifle held at the chest; it follows the torso's aim and drops on death.
+            Transform weapon = new GameObject("Silah").transform;
+            weapon.SetParent(spine, false);
+            weapon.localPosition = new Vector3(0.1f, 0.34f, 0.26f) * s;
+            GameObject model = JamKitWeaponAssets.Model("Tufek");
+            if (model != null)
+            {
+                GameObject copy = Object.Instantiate(model, weapon, false);
+                copy.name = "Model";
+                foreach (Collider c in copy.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                foreach (MonoBehaviour m in copy.GetComponentsInChildren<MonoBehaviour>()) Object.DestroyImmediate(m);
+            }
+            else Part(weapon, PrimitiveType.Cube, "Govde", new Vector3(0f, 0.04f, 0.15f), new Vector3(0.07f, 0.1f, 0.6f), dark, false);
+            puppet.gun = weapon;
             brain.muzzle = new GameObject("Namlu").transform;
-            brain.muzzle.SetParent(visual, false);
-            brain.muzzle.localPosition = new Vector3(0.22f, 1.14f, 0.66f);
+            brain.muzzle.SetParent(weapon, false);
+            brain.muzzle.localPosition = new Vector3(0f, 0.062f, 0.72f);
         }
         else
         {
-            Part(visual, PrimitiveType.Cube, "Kol_Sol", new Vector3(-0.38f, 1.0f, 0.25f), new Vector3(0.12f, 0.12f, 0.6f) * scale, Mat(bodyRole), false);
-            Part(visual, PrimitiveType.Cube, "Kol_Sag", new Vector3(0.38f, 1.0f, 0.25f), new Vector3(0.12f, 0.12f, 0.6f) * scale, Mat(bodyRole), false);
+            // Rushers carry a knife in the right hand.
+            GameObject knife = JamKitWeaponAssets.Model("Bicak");
+            if (knife != null)
+            {
+                GameObject copy = Object.Instantiate(knife, arms[3], false);
+                copy.name = "Bicak";
+                copy.transform.localPosition = new Vector3(0f, -0.3f, 0.03f) * s;
+                copy.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                foreach (Collider c in copy.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                foreach (MonoBehaviour m in copy.GetComponentsInChildren<MonoBehaviour>()) Object.DestroyImmediate(m);
+            }
         }
-        brain.barkLabel = Label(root.transform, 2.15f);
+        brain.barkLabel = Label(root.transform, 2.2f * s);
         return root;
+    }
+
+    /// <summary>One puppet bone: collider (box, or sphere when radius &gt; 0), kinematic rigidbody and hitbox.</summary>
+    private static Transform Bone(Transform parent, string name, Vector3 position, float mass, Vector3 size, Vector3 center,
+        BodyPart part, float multiplier, float radius = 0f)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = position;
+        if (radius > 0f)
+        {
+            var sphere = go.AddComponent<SphereCollider>();
+            sphere.radius = radius;
+            sphere.center = center;
+        }
+        else
+        {
+            var box = go.AddComponent<BoxCollider>();
+            box.size = size;
+            box.center = center;
+        }
+        var rb = go.AddComponent<Rigidbody>();
+        rb.mass = mass;
+        rb.isKinematic = true;
+        rb.linearDamping = 0.05f;
+        rb.angularDamping = 0.6f;
+        var hitbox = go.AddComponent<Hitbox>();
+        hitbox.part = part;
+        hitbox.multiplier = multiplier;
+        hitbox.weakPoint = part == BodyPart.Head;
+        return go.transform;
+    }
+
+    /// <summary>Ragdoll joint to the parent bone: twist around local X (bend), swing limits around Y and Z.</summary>
+    private static void Joint(Transform bone, float lowTwist, float highTwist, float swing1, float swing2)
+    {
+        var joint = bone.gameObject.AddComponent<CharacterJoint>();
+        joint.connectedBody = bone.parent.GetComponent<Rigidbody>();
+        joint.axis = Vector3.right;
+        joint.swingAxis = Vector3.forward;
+        joint.lowTwistLimit = new SoftJointLimit { limit = lowTwist };
+        joint.highTwistLimit = new SoftJointLimit { limit = highTwist };
+        joint.swing1Limit = new SoftJointLimit { limit = swing1 };
+        joint.swing2Limit = new SoftJointLimit { limit = swing2 };
+        joint.enableProjection = true;
+        joint.enablePreprocessing = false;
     }
 
     private static GameObject BuildTurret(EnemyData data)

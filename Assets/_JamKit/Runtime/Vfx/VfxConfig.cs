@@ -4,7 +4,10 @@ public enum DecalKind
 {
     [InspectorName("Mermi izi")] BulletHole,
     [InspectorName("Yanık")] Scorch,
-    [InspectorName("Leke (kan, sıvı)")] Splat
+    [InspectorName("Leke (kan, sıvı)")] Splat,
+    [InspectorName("Kan damlası")] Blood,
+    [InspectorName("Kan sıçraması")] BloodSpray,
+    [InspectorName("Kan gölü")] BloodPool
 }
 
 /// <summary>Decal materials for the effect library. Lives in Resources so it loads without a reference.</summary>
@@ -12,6 +15,7 @@ public sealed class VfxConfig : ScriptableObject
 {
     public const string ResourcePath = "JamKitVfx";
     public Material bulletHole, scorch, splat;
+    [Tooltip("Kan lekeleri (Vuruş Hissi Profili'ndeki renkle üretilir).")] public Material blood, bloodSpray, bloodPool;
     [Tooltip("Build'e girsin diye kodun Shader.Find ile aradığı shader'lar burada tutulur.")]
     public Shader unlit, particlesUnlit, matte, worldText;
 
@@ -38,6 +42,9 @@ public sealed class VfxConfig : ScriptableObject
         {
             case DecalKind.Scorch: return scorch;
             case DecalKind.Splat: return splat;
+            case DecalKind.Blood: return blood != null ? blood : splat;
+            case DecalKind.BloodSpray: return bloodSpray != null ? bloodSpray : splat;
+            case DecalKind.BloodPool: return bloodPool != null ? bloodPool : splat;
             default: return bulletHole;
         }
     }

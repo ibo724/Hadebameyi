@@ -12,6 +12,7 @@ public static class JamKitUiSprites
     public static Sprite Ring => Load("T_UI_Halka");
     public static Sprite Arc => Load("T_UI_Yay");
     public static Sprite Scope => Load("T_UI_Durbun");
+    public static Sprite Vignette => Load("T_UI_Vinyet");
 
     private static Sprite Load(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Folder}/{name}.png");
 
@@ -42,8 +43,16 @@ public static class JamKitUiSprites
             float post = (ax < 0.012f && y < -0.55f) || (ay < 0.012f && ax > 0.55f) ? 1f : 0f;
             return Mathf.Max(outside, Mathf.Max(thin, post));
         });
+        // Pain vignette: clear centre, ragged blotches thickening toward the edges and corners.
+        Write("T_UI_Vinyet", 512, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            float noise = Mathf.PerlinNoise(x * 3.1f + 7f, y * 3.1f + 3f) * 0.6f + Mathf.PerlinNoise(x * 9f, y * 9f) * 0.4f;
+            float edge = Mathf.Clamp01((r - 0.72f + noise * 0.3f) / 0.4f);
+            return edge * edge * (3f - 2f * edge);
+        });
         AssetDatabase.Refresh();
-        foreach (string name in new[] { "T_UI_Beyaz", "T_UI_Daire", "T_UI_Halka", "T_UI_Yay", "T_UI_Durbun" })
+        foreach (string name in new[] { "T_UI_Beyaz", "T_UI_Daire", "T_UI_Halka", "T_UI_Yay", "T_UI_Durbun", "T_UI_Vinyet" })
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath($"{Folder}/{name}.png");
             importer.textureType = TextureImporterType.Sprite;

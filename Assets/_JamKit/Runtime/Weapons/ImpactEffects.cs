@@ -21,6 +21,7 @@ public static class ImpactEffects
         if (!Application.isPlaying) return; // edit-mode tests fire bullets too
         Ensure();
         AudioService.Play(character ? SurfaceAudio.CharacterImpact : SurfaceAudio.Impact(hit.collider), hit.point);
+        if (character && hit.collider.GetComponentInParent<EnemyBody>() != null) return; // flesh: EnemyBody bleeds instead
         EmitSparks(hit.point, hit.normal, character ? 6 : 10);
         if (character) Vfx.Play(VfxKind.Splash, hit.point, hit.normal, 0.7f);
         if (character || hit.collider.attachedRigidbody != null && !hit.collider.attachedRigidbody.isKinematic) return;

@@ -36,6 +36,8 @@ public sealed class Encounter : MonoBehaviour
     [Min(0.05f)] public float spawnInterval = 0.5f;
     [Tooltip("Oyuncunun gördüğü noktalarda doğurma (mümkünse).")] public bool avoidPlayerView = true;
     [Tooltip("Doğan düşmanlar oyuncunun yerini bilerek gelsin.")] public bool engageOnSpawn = true;
+    [Tooltip("Hepsi ölünce bekleyip baştan başlasın (atış talimi, sonsuz dalga).")] public bool loop;
+    [Min(0f)] public float loopDelay = 3f;
     public GameSignal clearedSignal;
     public UnityEvent onStarted = new UnityEvent();
     public UnityEvent onCleared = new UnityEvent();
@@ -92,6 +94,10 @@ public sealed class Encounter : MonoBehaviour
         Cleared = true;
         if (clearedSignal != null) clearedSignal.Raise();
         onCleared.Invoke();
+        if (!loop) yield break;
+        yield return new WaitForSeconds(loopDelay);
+        Started = Cleared = false;
+        StartEncounter();
     }
 
     private void Spawn(EnemyBrain prefab, List<Transform> points)

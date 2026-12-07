@@ -44,6 +44,30 @@ public static class VitrinRooms_Combat
         ctx.Label("Hedefler: kafa ×2 hasar, düşünce yeniden kalkar", new Vector3(0f, 2.8f, 6.8f));
     }
 
+    [VitrinRoom(52, "KAN VE TEPKİ\nMankenler saldırmaz: vurulan parça savrulur, bacağa ateş sendeletir · magnum / sniper kafayı parçalar · pompalı uzuv koparır · bomba")]
+    public static void Room_Kan(VitrinContext ctx)
+    {
+        var encounter = new GameObject("Mankenler").AddComponent<Encounter>();
+        encounter.transform.SetParent(ctx.Root, false);
+        encounter.start = EncounterStart.OnStart;
+        encounter.engageOnSpawn = false;
+        encounter.avoidPlayerView = false;
+        encounter.spawnInterval = 0.05f;
+        encounter.loop = true;
+        encounter.loopDelay = 4f;
+        foreach (float x in new[] { -4.5f, -1.5f, 1.5f, 4.5f })
+        {
+            var point = new GameObject("Dogma");
+            point.transform.SetParent(encounter.transform, false);
+            point.transform.localPosition = new Vector3(x, 0f, 3.5f);
+            point.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        }
+        encounter.waves = new[] { new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Manken"), count = 4, delay = 0.2f } };
+        Pickup(ctx, "Cephane_Kan", new Vector3(-1f, 0f, -4.5f), PickupKind.Ammo, null);
+        Pickup(ctx, "Bomba_Kan", new Vector3(1f, 0f, -4.5f), PickupKind.Grenade, null);
+        ctx.Label("Hepsi ölünce 4 sn sonra yeniden gelirler · cesetler kalır", new Vector3(0f, 2.9f, ctx.Half - 0.3f));
+    }
+
     private static void Pickup(VitrinContext ctx, string name, Vector3 position, PickupKind kind, WeaponData weapon)
     {
         ctx.Box("Masa_" + name, position + new Vector3(0f, 0.45f, 0f), new Vector3(1.2f, 0.9f, 0.7f), "M_LVL_Metal");

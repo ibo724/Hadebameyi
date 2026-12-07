@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c420569e6ca315479fa37d1e5c0d435, type: 3}
+  m_Name: JamKitHitFeel
+  m_EditorClassIdentifier: JamKit::HitFeelProfile
+  flinch: 1
+  flinchSpring: 14
+  flinchDamping: 0.45
+  staggerThreshold: 1
+  staggerRecovery: 0.8
+  staggerSeconds: 0.7
+  knockback: 0.35
+  ragdollForce: 1
+  ragdollMinPush: 1.5
+  maxCorpses: 14
+  corpseLife: 0
+  bloodColor: {r: 0.42, g: 0.02, b: 0.03, a: 1}
+  bloodAmount: 1
+  splatterDistance: 3.5
+  splatterSize: 1
+  decalLife: 0
+  poolSize: 1.6
+  headGibGore: 0.7
+  limbSeverGore: 0.85
+  explosionLimbs: 2
+  gibChunks: 12
+  gibLife: 25
+  gibSound: {fileID: 11400000, guid: 5d370271ef359474e8f80adea873e65a, type: 2}
+  damageVignette: 0.75
+  lowHealth: 0.3
+  heartbeat: {fileID: 11400000, guid: 3102136ef0e07eb41ad7e406276fe548, type: 2}
+  hitStopScale: 1

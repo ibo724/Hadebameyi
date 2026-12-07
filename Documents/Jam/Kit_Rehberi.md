@@ -148,7 +148,8 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aral�
   - Aynı anda en fazla 2 düşman ateş eder (`AttackTokens.Max`).
   - Asker, LD aracının ürettiği siper noktalarına koşar; görülünce ya da 6 saniye sonra yer değiştirir. Kuşatıcı olan arkadaşından farklı açı seçer.
   - Başının üstünde Türkçe haykırışlar çıkar ("Orada!", "Yandan dolanıyorum!"). Ölünce devrilip çözülerek kaybolur.
-- Hazır düşmanlar (`Assets/_JamKit/Prefabs/Enemies`): `Enemy_Asker` (siper, kuşatma, seri atış), `Enemy_Kosucu` (yakın dövüş), `Enemy_Taret` (sabit, kırmızı göz zayıf nokta), `Enemy_Patlayan` (koşup patlar). Kafa ×2 hasar alır.
+- Hazır düşmanlar (`Assets/_JamKit/Prefabs/Enemies`): `Enemy_Asker` (siper, kuşatma, seri atış), `Enemy_Kosucu` (bıçaklı, yakın dövüş), `Enemy_Taret` (sabit, kırmızı göz zayıf nokta), `Enemy_Patlayan` (koşup patlar), `Enemy_Manken` (saldırmaz, atış talimi). Kafa ×2, kol ve bacak ×0,75 hasar alır.
+- Düşman verisinde **Pasif** açıksa düşman yürümez ve saldırmaz, yalnız vurulunca tepki verir. Çatışma Dalgaları'nda **Döngü** açıksa hepsi ölünce bekleyip baştan başlar.
 - **Devriye Yolu:** çocuk nesneler sırayla devriye noktaları olur.
 - **Çatışma Dalgaları** (`Encounter`): tetik hacmine girince, oyun başlayınca ya da elle başlar. Dalga listesi (prefab, sayı, bekleme, "ölmeden sonrakini başlatma"). Doğma noktaları çocuk nesneler, yoksa yakındaki LD "Düşman girişi" işaretleri. Oyuncunun görmediği noktayı seçer. Bitince sinyal ve olay verir; görev zincirinde "Sinyal bekle" adımıyla kullanılır.
 - **Hedef Mankeni:** atış talimi; vurulunca parlar, düşer, 2,5 sn sonra kalkar.
@@ -175,6 +176,16 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 - **İsabet hissi:** isabet işareti (kafada kırmızı ve büyük, öldürmede çarpı), isabet, kafa ve öldürme sesleri, kısa zaman durması (hit stop). Düşmana giden "sendeleme" ve "kan" gücü A3'te düşman tepkilerini sürer.
 - **Bıçak (V):** dokun: hızlı kesme (sağ, sol diye sırayla, 55 hasar); 0,35 sn basılı tutup bırak: saplama (130). Seni fark etmemiş düşmana arkadan saplama ×10 (sessiz öldürme). Vururken ileri atılırsın.
 - Silah modelleri `AssetPack/Prefabs/04_DisMekan_Silah/AP_WPN_*`; yenisini eklersen Silah dosyasındaki "Model" alanına sürükle, konumları Play'de ayarla.
+
+### Düşman bedeni, kan ve vuruş hissi (savaş çekirdeği A3)
+- Asker, koşucu ve manken **eklemli beden** (`Düşman Bedeni` bileşeni): kalça, gövde, kafa, ikişer parçalı kollar ve bacaklar. Her parça ayrı vuruş bölgesi ve çarpıştırıcı; kod ile yürür, nişan alır (gövde ve kafa oyuncuya döner), alçak siperde çömelir ve ateş etmeden önce doğrulur.
+- **Vurulunca:** vurulan parça mermi yönünde savrulup yay gibi geri döner, gövde sarsılır. Silahların "sendeletme" gücü birikince düşman sendeler: saldırısı ve yürüyüşü kesilir (bacak ve kafa vuruşu daha çok sendeletir). Ağır vuruş geri iter.
+- **Ölüm:** beden ragdoll olur, öldüren vuruş itkisini verir (pompalı ve magnum fırlatır), silah elinden düşer. Ceset kalır, altında kan gölü büyür; en çok 14 ceset (fazlası eskiden başlayarak çözülür).
+- **Kan:** her isabette çıkış yönüne fışkırma ve sis, arkadaki duvara ve yere kalıcı leke. Öldüren kafa vuruşu yeterince güçlüyse (magnum, sniper, yakından pompalı, bıçak saplaması) kafa parçalanır; kol ya da bacağa güçlü öldürücü vuruş uzvu koparır; patlama 2 uzva kadar koparır. Kesik yerlerden kalp atışı ritmiyle kan fışkırır.
+- **Oyuncu:** yaralanınca ekran kenarı kana bular, can %30'un altına inince kalp atışı duyulur ve kenar nabız gibi atar.
+- **Hepsi tek dosyada:** `Assets/_JamKit/Resources/JamKitHitFeel.asset` (**Vuruş Hissi Profili**): savrulma gücü ve yay sertliği, sendeleme eşiği ve süresi, geri itme, ragdoll itkisi, ceset sınırı ve ömrü, kan rengi ve miktarı, leke boyu, kan gölü çapı, kafa parçalanma ve uzuv kopma eşikleri (silahların "kan" değeriyle karşılaştırılır), parça sayısı, kanlı ekran gücü, düşük can eşiği, kalp atışı sesi, hit-stop çarpanı. Play'de değiştir, anında etkilenir. Kan rengini değiştirince lekeler için **Tools → Hadebameyi → Kurulum → Kan lekelerini yeniden üret**.
+- Kan istemeyen bir level için profilde "kan miktarı" 0 ve eşikler 1,01 yeterli.
+- Vitrin'de **Kan ve Tepki** odası: dört manken, ölünce 4 sn sonra yeniden gelir.
 
 ### Fener ve ışık kiti (G1)
 - **Fener** oyuncuda hazır: **T** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:

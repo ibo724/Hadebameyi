@@ -45,6 +45,8 @@ public static class SfxPresets
         yield return ("Nişancı/Bıçak saplama", KnifeStab);
         yield return ("Nişancı/Kafa vuruşu", HeadshotCrack);
         yield return ("Nişancı/Öldürme onayı", KillConfirm);
+        yield return ("Nişancı/Parçalanma", Gib);
+        yield return ("Oyuncu/Kalp atışı", Heartbeat);
         yield return ("Nişancı/Tüfek", Rifle);
         yield return ("Nişancı/Pompalı", Shotgun);
         yield return ("Nişancı/Roket fırlatma", Rocket);
@@ -459,6 +461,26 @@ public static class SfxPresets
         var p = P("Oldurme", SfxCategory.Impact, 0.25f, 90);
         p.Add(SfxSource.Sine, 70f, 0.6f, 0.001f, 0.12f).Glide(45f, 0.05f);
         p.Add(SfxSource.Noise, 0f, 0.3f, 0.0005f, 0.01f).High(3000f);
+        return p;
+    }
+
+    private static SfxPatch Gib()
+    {
+        var p = P("Parcalanma", SfxCategory.Impact, 0.45f, 91);
+        p.drive = 0.5f;
+        p.Add(SfxSource.Noise, 0f, 0.8f, 0.001f, 0.09f).Low(700f);
+        p.Add(SfxSource.Noise, 0f, 0.5f, 0.003f, 0.22f, 0.02f).Band(250f, 1400f).Lfo(28f, 0.7f);
+        p.Add(SfxSource.Noise, 0f, 0.35f, 0.0005f, 0.02f, 0.01f).High(2200f);
+        p.Add(SfxSource.Sine, 80f, 0.5f, 0.001f, 0.08f).Glide(40f, 0.06f);
+        return p;
+    }
+
+    private static SfxPatch Heartbeat()
+    {
+        var p = P("KalpAtisi", SfxCategory.UI, 0.5f, 92);
+        p.Add(SfxSource.Sine, 58f, 0.9f, 0.004f, 0.11f).Glide(42f, 0.08f);
+        p.Add(SfxSource.Noise, 0f, 0.2f, 0.004f, 0.05f).Low(150f);
+        p.Add(SfxSource.Sine, 52f, 0.65f, 0.004f, 0.1f, 0.2f).Glide(38f, 0.08f);
         return p;
     }
 

@@ -100,6 +100,12 @@ public static class JamKitHudBuilder
             UiBuild.Image(s, white, text);
         }
 
+        // Pain: bloody screen edges when hurt, pulsing with the heartbeat when low.
+        RectTransform pain = UiBuild.Stretch(t, "AciKenari");
+        hud.painVignette = UiBuild.Image(pain, JamKitUiSprites.Vignette != null ? JamKitUiSprites.Vignette : white, UiBuild.WithAlpha(danger, 0f));
+        hud.painVignette.raycastTarget = false;
+        pain.SetAsFirstSibling();
+
         // Damage direction arc around the crosshair.
         RectTransform arcRect = UiBuild.Rect(t, "HasarYonu", c, c, c, Vector2.zero, new Vector2(360f, 360f));
         hud.damageArc = UiBuild.Image(arcRect, arc, UiBuild.WithAlpha(danger, 0f));

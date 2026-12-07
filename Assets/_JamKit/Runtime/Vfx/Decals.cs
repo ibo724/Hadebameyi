@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 /// <summary>Pooled URP decals (bullet holes, scorch marks, splats) that fade out after a while.</summary>
 public static class Decals
 {
-    private const int Capacity = 64;
+    private const int Capacity = 192;
     private static readonly Queue<DecalProjector> pool = new Queue<DecalProjector>();
     private static readonly List<(DecalProjector projector, float bornAt, float life)> live = new List<(DecalProjector, float, float)>();
     private static VfxConfig config;

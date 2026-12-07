@@ -371,7 +371,7 @@ public sealed class PlayerWeapons : MonoBehaviour
     {
         HudController.ShowHitMarker(head, kill);
         AudioService.Play2D(kill ? killSound : head ? headshotSound : hitSound);
-        float stop = kill ? d.killHitStop : d.hitStop;
+        float stop = (kill ? d.killHitStop : d.hitStop) * HitFeelProfile.Active.hitStopScale;
         if (stop > 0f) HitStop.Do(stop);
     }
 

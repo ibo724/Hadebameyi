@@ -31,6 +31,7 @@ public sealed class HudController : MonoBehaviour
     public CanvasGroup subtitleGroup;
     public TextMeshProUGUI subtitleText;
     public Image damageArc;
+    [Tooltip("Yaralanınca kızaran ekran kenarı.")] public Image painVignette;
     public CanvasGroup hitMarker;
     [Tooltip("Siperdeyken görünen simge.")] public Image coverIcon;
     [Tooltip("Dürbün görüntüsü (keskin nişancı).")] public CanvasGroup scopeRoot;
@@ -53,7 +54,7 @@ public sealed class HudController : MonoBehaviour
     private float healthShown = 1f;
     private readonly Queue<(string text, float seconds)> toasts = new Queue<(string, float)>();
     private float toastUntil, subtitleUntil, damageUntil, hitUntil;
-    private float damageAngle;
+    private float damageAngle, pain, nextHeartbeat;
     private Transform markerTarget;
     private string interactKey = "F";
 
@@ -71,6 +72,7 @@ public sealed class HudController : MonoBehaviour
         if (toastGroup != null) toastGroup.alpha = 0f;
         if (subtitleGroup != null) subtitleGroup.alpha = 0f;
         if (damageArc != null) damageArc.color = UiBuild.WithAlpha(dangerColor, 0f);
+        if (painVignette != null) painVignette.color = UiBuild.WithAlpha(painVignette.color, 0f);
         if (hitMarker != null) hitMarker.alpha = 0f;
         if (coverIcon != null) coverIcon.color = UiBuild.WithAlpha(coverIcon.color, 0f);
         if (scopeRoot != null) scopeRoot.alpha = 0f;
@@ -194,6 +196,7 @@ public sealed class HudController : MonoBehaviour
 
     private void UpdateDamage(PlayerMotor player)
     {
+        UpdatePain();
         if (damageArc == null) return;
         float alpha = Mathf.Clamp01((damageUntil - Time.unscaledTime) / 0.6f);
         damageArc.color = UiBuild.WithAlpha(dangerColor, alpha * 0.9f);
@@ -224,8 +227,31 @@ public sealed class HudController : MonoBehaviour
             markerText.text = $"{Mathf.RoundToInt(Vector3.Distance(cam.transform.position, markerTarget.position))} m";
     }
 
+    /// <summary>Red edges that flare on each hit, and a heartbeat with pulsing edges while health is low.</summary>
+    private void UpdatePain()
+    {
+        HitFeelProfile profile = HitFeelProfile.Active;
+        pain = Mathf.MoveTowards(pain, 0f, Time.unscaledDeltaTime * 1.1f);
+        float low = 0f;
+        if (health != null && health.Alive && profile.lowHealth > 0f && health.Normalized < profile.lowHealth)
+        {
+            float danger = 1f - health.Normalized / profile.lowHealth;
+            float rate = Mathf.Lerp(1.1f, 1.9f, danger); // beats per second
+            low = (0.5f + 0.3f * Mathf.Sin(Time.unscaledTime * rate * Mathf.PI * 2f)) * (0.6f + danger * 0.4f);
+            if (Time.unscaledTime >= nextHeartbeat)
+            {
+                AudioService.Play2D(profile.heartbeat);
+                nextHeartbeat = Time.unscaledTime + 1f / rate;
+            }
+        }
+        if (painVignette == null) return;
+        float alpha = Mathf.Clamp01(Mathf.Max(pain, low)) * profile.damageVignette;
+        painVignette.color = UiBuild.WithAlpha(Color.Lerp(profile.bloodColor, dangerColor, 0.25f), alpha);
+    }
+
     private void OnDamaged(DamageInfo info)
     {
+        pain = Mathf.Min(1f, pain + 0.35f + info.Amount / Mathf.Max(1f, health.maximum) * 2.5f);
         if (info.Type == DamageType.Fall) return;
         Vector3 from = info.Source != null ? info.Source.transform.position - health.transform.position : -info.Direction;
         if (from.sqrMagnitude < 0.01f) return;

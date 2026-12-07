@@ -23,6 +23,7 @@ public sealed class VfxHost : MonoBehaviour
     {
         Vfx.Tick();
         Decals.Tick();
+        Gore.Tick();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

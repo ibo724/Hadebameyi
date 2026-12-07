@@ -42,6 +42,7 @@ public sealed class EnemyBrain : MonoBehaviour
     public bool IsFlanker { get; set; }
 
     private NavMeshAgent agent;
+    private EnemyBody body;
     private EnemyData D => data;
     private Vector3 lastSeen, investigatePoint;
     private float lastSeenTime = float.NegativeInfinity, reactUntil, nextAttack, searchUntil, nextPerception, nextRepath;
@@ -61,6 +62,7 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         Health = GetComponent<Health>();
         agent = GetComponent<NavMeshAgent>();
+        body = GetComponent<EnemyBody>();
         if (data == null) data = ScriptableObject.CreateInstance<EnemyData>();
         Health.maximum = D.maxHealth;
         Health.Restore();
@@ -105,19 +107,27 @@ public sealed class EnemyBrain : MonoBehaviour
     private void Update()
     {
         if (State == EnemyState.Dead) return;
+        if (D.passive)
+        {
+            UpdateBody();
+            return;
+        }
         if (Time.time >= nextPerception)
         {
             nextPerception = Time.time + 0.1f;
             Perceive();
         }
-        switch (State)
-        {
-            case EnemyState.Patrol: Patrol(); break;
-            case EnemyState.Investigate: Investigate(); break;
-            case EnemyState.Alert: AlertTick(); break;
-            case EnemyState.Combat: Combat(); break;
-            case EnemyState.Search: Search(); break;
-        }
+        if (body != null && body.Staggered) Stop(); // a staggered body cannot move or shoot
+        else
+            switch (State)
+            {
+                case EnemyState.Patrol: Patrol(); break;
+                case EnemyState.Investigate: Investigate(); break;
+                case EnemyState.Alert: AlertTick(); break;
+                case EnemyState.Combat: Combat(); break;
+                case EnemyState.Search: Search(); break;
+            }
+        UpdateBody();
         if (barkLabel != null)
         {
             barkLabel.gameObject.SetActive(Time.time < barkUntil);
@@ -286,6 +296,7 @@ public sealed class EnemyBrain : MonoBehaviour
                 if (distance <= D.meleeRange && canSee && Time.time >= nextAttack)
                 {
                     nextAttack = Time.time + D.attackInterval;
+                    if (body != null) body.PlayAttack();
                     AudioService.Play(D.attackSound, transform.position);
                     Damage.Apply(target.GetComponent<CharacterController>(), new DamageInfo(D.damage, DamageType.Melee, gameObject,
                         target.EyePosition, (target.transform.position - transform.position).normalized, 4f));
@@ -387,10 +398,13 @@ public sealed class EnemyBrain : MonoBehaviour
 
     private IEnumerator Burst()
     {
+        // Behind low cover the body first rises to shoot over it.
+        for (float waited = 0f; body != null && body.CrouchBlend > 0.3f && waited < 0.6f; waited += Time.deltaTime)
+            yield return null;
         for (int i = 0; i < D.burst; i++)
         {
             PlayerMotor target = Target;
-            if (target == null || State != EnemyState.Combat || !canSee) break;
+            if (target == null || State != EnemyState.Combat || !canSee || (body != null && body.Staggered)) break;
             FireAt(target);
             yield return new WaitForSeconds(D.burstInterval);
         }
@@ -404,6 +418,7 @@ public sealed class EnemyBrain : MonoBehaviour
         Vector3 direction = PlayerWeapons.SpreadDirection((aim - from).normalized, Vector3.up,
             Vector3.Cross(Vector3.up, aim - from).normalized, D.spread, Random.value, Random.value);
         AudioService.Play(D.attackSound, from);
+        if (body != null) body.OnFire();
         Vector3 end = from + direction * D.attackRange * 1.5f;
         int count = Physics.RaycastNonAlloc(from, direction, hits, D.attackRange * 1.5f, GameLayers.ShotMask | GameLayers.Bit(GameLayers.Player), QueryTriggerInteraction.Ignore);
         float nearest = float.MaxValue;
@@ -459,7 +474,8 @@ public sealed class EnemyBrain : MonoBehaviour
         AttackTokens.Release(this);
         if (burstRoutine != null) StopCoroutine(burstRoutine);
         if (agent != null && agent.enabled) agent.enabled = false;
-        foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
+        if (body == null)
+            foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
         AudioService.Play(D.deathSound, transform.position);
         if (barkLabel != null) barkLabel.gameObject.SetActive(false);
         if (D.attack == EnemyAttack.Explode)
@@ -472,7 +488,8 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         if (dropOnDeath != null) Instantiate(dropOnDeath, transform.position + Vector3.up * 0.5f, Quaternion.identity);
         onDeath.Invoke();
-        StartCoroutine(Die(info.Direction));
+        if (body != null) body.Die(info); // ragdoll corpse instead of tipping over
+        else StartCoroutine(Die(info.Direction));
     }
 
     private IEnumerator Die(Vector3 direction)
@@ -503,6 +520,19 @@ public sealed class EnemyBrain : MonoBehaviour
     }
 
     // ---- Helpers ----
+
+    /// <summary>Tells the body where to look and whether to stay down behind low cover.</summary>
+    private void UpdateBody()
+    {
+        if (body == null) return;
+        PlayerMotor target = Target;
+        bool fighting = State == EnemyState.Combat || State == EnemyState.Alert;
+        body.Aiming = fighting && D.attack == EnemyAttack.Hitscan;
+        if (target != null) body.AimPoint = canSee ? target.EyePosition - Vector3.up * 0.4f : lastSeen + Vector3.up * 1.2f;
+        bool atLowCover = cover != null && cover.height == LDCoverHeight.Alcak && Arrived()
+            && Flat(transform.position - cover.transform.position).sqrMagnitude < 0.5f;
+        body.Crouch = atLowCover && burstRoutine == null ? 1f : 0f;
+    }
 
     private void Bark(string text, float minGap)
     {

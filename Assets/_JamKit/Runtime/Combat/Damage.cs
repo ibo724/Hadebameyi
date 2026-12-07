@@ -22,7 +22,11 @@ public static class Damage
         Rigidbody body = collider.attachedRigidbody;
         if (body != null && !body.isKinematic && info.Force > 0f)
             body.AddForceAtPosition(info.Direction * info.Force, info.Point, ForceMode.VelocityChange);
-        IDamageable target = Find(collider);
+        return Deliver(collider, Find(collider), info);
+    }
+
+    private static float Deliver(Collider collider, IDamageable target, DamageInfo info)
+    {
         float applied = target != null ? target.ApplyDamage(info) : 0f;
         if (applied > 0f && info.Force > 0f && collider.GetComponentInParent<PlayerMotor>() is PlayerMotor player)
             player.AddImpulse(info.Direction * info.Force);
@@ -52,8 +56,17 @@ public static class Damage
             if (source != null && c.transform.IsChildOf(source.transform)) scale *= selfScale;
             Vector3 direction = closest - center;
             if (direction.sqrMagnitude < 1e-4f) direction = Vector3.up;
-            var info = new DamageInfo(damage * scale, type, source, closest, direction + Vector3.up * 0.3f, force * scale);
-            if (Apply(c, info) > 0f) hits++;
+            var info = new DamageInfo(damage * scale, type, source, closest, direction + Vector3.up * 0.3f, force * scale)
+            {
+                Stagger = scale,
+                Gore = scale,
+                // The blast hits the body as a whole; whichever part was found first only says where.
+                HitPart = c.GetComponent<Hitbox>(),
+            };
+            Rigidbody body = c.attachedRigidbody;
+            if (body != null && !body.isKinematic && info.Force > 0f)
+                body.AddForceAtPosition(info.Direction * info.Force, info.Point, ForceMode.VelocityChange);
+            if (Deliver(c, health != null ? (IDamageable)health : Find(c), info) > 0f) hits++;
         }
         return hits;
     }

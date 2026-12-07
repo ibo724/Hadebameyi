@@ -18,6 +18,7 @@ public sealed class EnemyData : ScriptableObject
     [Min(0f)] public float walkSpeed = 2.2f;
     [Min(0f)] public float runSpeed = 4.2f;
     [Tooltip("Hareket etmez (taret).")] public bool stationary;
+    [Tooltip("Saldırmaz, yürümez, yalnız vurulunca tepki verir (atış talimi mankeni).")] public bool passive;
 
     [Header("Algı")]
     [Min(1f)] public float sightRange = 20f;
