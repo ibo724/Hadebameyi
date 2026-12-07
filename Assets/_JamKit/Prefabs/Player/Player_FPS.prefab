@@ -432,10 +432,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JamKit::PlayerWeapons
   loadout: []
-  meleeDamage: 35
-  meleeRange: 1.9
-  meleeCooldown: 0.7
-  meleeSound: {fileID: 11400000, guid: e389fd8492ad526419ac5ce26f2951c3, type: 2}
+  maxWeapons: 3
+  knife: {fileID: 11400000, guid: cad292e54d9896c449d9022494bf8fd9, type: 2}
   grenades: 2
   maxGrenades: 4
   grenadeDamage: 90
@@ -444,3 +442,7 @@ MonoBehaviour:
   throwSpeed: 14
   grenadeSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
   grenadeBounceSound: {fileID: 11400000, guid: 8b6cbe848cfff1643b9d732ccf361fbb, type: 2}
+  meleeSound: {fileID: 11400000, guid: e389fd8492ad526419ac5ce26f2951c3, type: 2}
+  hitSound: {fileID: 11400000, guid: 382ea956ebe59aa4490cf3212c388b22, type: 2}
+  headshotSound: {fileID: 11400000, guid: 6bda05ae6d462ae44b177b30b315477a, type: 2}
+  killSound: {fileID: 11400000, guid: 6e041ef7f4ccaaf4d8ca3853ad541b2e, type: 2}

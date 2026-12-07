@@ -11,6 +11,7 @@ public static class JamKitUiSprites
     public static Sprite Disc => Load("T_UI_Daire");
     public static Sprite Ring => Load("T_UI_Halka");
     public static Sprite Arc => Load("T_UI_Yay");
+    public static Sprite Scope => Load("T_UI_Durbun");
 
     private static Sprite Load(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Folder}/{name}.png");
 
@@ -31,8 +32,18 @@ public static class JamKitUiSprites
             float angle = Mathf.Abs(Mathf.Atan2(x, y) * Mathf.Rad2Deg);
             return ring * Mathf.Clamp01((30f - angle) / 6f);
         });
+        // Scope: opaque outside the lens, a thin cross with a gap in the middle and thick posts at the edges.
+        Write("T_UI_Durbun", 1024, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            float outside = 1f - Edge(r, 0.97f);
+            float ax = Mathf.Abs(x), ay = Mathf.Abs(y);
+            float thin = (ax < 0.0025f && ay > 0.03f) || (ay < 0.0025f && ax > 0.03f) ? 1f : 0f;
+            float post = (ax < 0.012f && y < -0.55f) || (ay < 0.012f && ax > 0.55f) ? 1f : 0f;
+            return Mathf.Max(outside, Mathf.Max(thin, post));
+        });
         AssetDatabase.Refresh();
-        foreach (string name in new[] { "T_UI_Beyaz", "T_UI_Daire", "T_UI_Halka", "T_UI_Yay" })
+        foreach (string name in new[] { "T_UI_Beyaz", "T_UI_Daire", "T_UI_Halka", "T_UI_Yay", "T_UI_Durbun" })
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath($"{Folder}/{name}.png");
             importer.textureType = TextureImporterType.Sprite;

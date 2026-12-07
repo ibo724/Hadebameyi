@@ -69,6 +69,22 @@ public static class JamKitHudBuilder
             UiBuild.Image(UiBuild.Rect(hud.crosshair, "Cizgi", c, c, c, d * 13f, size), white, text);
         }
 
+        // Scope overlay: the lens sprite in the middle and black bars to the screen edges.
+        RectTransform scope = UiBuild.Stretch(t, "Durbun");
+        hud.scopeRoot = scope.gameObject.AddComponent<CanvasGroup>();
+        hud.scopeRoot.blocksRaycasts = false;
+        RectTransform lens = UiBuild.Rect(scope, "Mercek", c, c, c, Vector2.zero, new Vector2(1080f, 1080f));
+        UiBuild.Image(lens, JamKitUiSprites.Scope != null ? JamKitUiSprites.Scope : white, Color.black);
+        // Bars from each screen edge to the lens, whatever the aspect ratio.
+        RectTransform left = UiBuild.Stretch(scope, "Sol");
+        left.anchorMax = new Vector2(0.5f, 1f);
+        left.offsetMax = new Vector2(-539f, 0f);
+        UiBuild.Image(left, white, Color.black);
+        RectTransform right = UiBuild.Stretch(scope, "Sag");
+        right.anchorMin = new Vector2(0.5f, 0f);
+        right.offsetMin = new Vector2(539f, 0f);
+        UiBuild.Image(right, white, Color.black);
+
         // Cover icon under the crosshair (AssetPack shield), shown while behind cover.
         Sprite shield = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_JamKit/AssetPack/UI/UI_Ikon_Kalkan.png");
         RectTransform cover = UiBuild.Rect(t, "Siper", c, c, c, new Vector2(0f, -64f), new Vector2(30f, 30f));
@@ -121,6 +137,8 @@ public static class JamKitHudBuilder
         hud.ammoRoot = ammo.gameObject;
         UiBuild.Image(ammo, white, panel);
         hud.ammoText = UiBuild.Text(UiBuild.Rect(ammo, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-28f, -8f)), font, "30 / 90", 40f, text, TextAlignmentOptions.Right);
+        hud.slotsText = UiBuild.Text(UiBuild.Rect(t, "Yuvalar", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-52f, 132f), new Vector2(620f, 30f)),
+            font, "", 18f, UiBuild.WithAlpha(text, 0.8f), TextAlignmentOptions.Right);
 
         // Objective line (top left) and toast (top centre).
         RectTransform objective = UiBuild.Rect(t, "Hedef", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -40f), new Vector2(620f, 74f));

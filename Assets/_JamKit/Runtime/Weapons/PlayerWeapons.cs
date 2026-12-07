@@ -1,28 +1,24 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// The player's guns: up to four slots (1–4, wheel, shoulder buttons), hitscan fire with spread
-/// and pellets, reload, aim (FOV and slower movement), recoil, muzzle flash, tracers, impacts,
-/// hit markers and noise for AI. The viewmodel is built from boxes on an overlay camera so it
-/// never clips into walls.
+/// The player's arms: up to three guns (1–3, wheel, shoulder buttons; a fourth is swapped in with F),
+/// the knife on V (tap: slash combo, hold and release: stab, unaware enemy from behind: backstab)
+/// and grenades on G. Guns: hitscan with falloff and penetration (WeaponBallistics) or projectiles,
+/// pump / bolt actions, magazine or one-by-one reloads, patterned recoil that recovers, spread bloom,
+/// smooth aiming and a swaying scope with hold-breath. All numbers live in WeaponData.
 /// </summary>
 [RequireComponent(typeof(PlayerMotor))]
 [DisallowMultipleComponent]
 [AddComponentMenu("Hadebameyi/Oyuncu/Oyuncu Silahları")]
 public sealed class PlayerWeapons : MonoBehaviour
 {
-    [Tooltip("Başlangıç silahları (en fazla 4).")] public List<WeaponData> loadout = new List<WeaponData>();
+    [Tooltip("Başlangıç silahları.")] public List<WeaponData> loadout = new List<WeaponData>();
+    [Min(1), Tooltip("Aynı anda taşınan ateşli silah sayısı.")] public int maxWeapons = 3;
+    [Tooltip("Her zaman elde olan bıçak (V).")] public WeaponData knife;
 
-    [Header("Yakın dövüş (V)")]
-    [Min(0f)] public float meleeDamage = 35f;
-    [Min(0.5f)] public float meleeRange = 1.9f;
-    [Min(0.1f)] public float meleeCooldown = 0.7f;
-    public SoundCue meleeSound;
-
-    [Header("El bombası (Q)")]
+    [Header("El bombası (G)")]
     [Min(0)] public int grenades = 2;
     [Min(0)] public int maxGrenades = 4;
     [Min(0f)] public float grenadeDamage = 90f;
@@ -31,6 +27,10 @@ public sealed class PlayerWeapons : MonoBehaviour
     [Min(1f)] public float throwSpeed = 14f;
     [Tooltip("Patlama sesi.")] public SoundCue grenadeSound;
     public SoundCue grenadeBounceSound;
+
+    [Header("Vuruş geri bildirimi")]
+    [Tooltip("Bıçak yokken yakın dövüş sesi.")] public SoundCue meleeSound;
+    public SoundCue hitSound, headshotSound, killSound;
 
     [Serializable]
     public sealed class Slot
@@ -44,57 +44,130 @@ public sealed class PlayerWeapons : MonoBehaviour
     public event Action<Health> Killed;
 
     public Slot Active => index >= 0 && index < slots.Count ? slots[index] : null;
-    public bool Reloading => reloadUntil > Time.time;
-    public bool Aiming { get; private set; }
     public IReadOnlyList<Slot> Slots => slots;
+    public bool Reloading { get; private set; }
+    public bool Aiming => aimBlend > 0.5f;
+    public float AimBlend => aimBlend;
+    public bool Scoped => Active != null && Active.data.scoped && aimBlend > 0.9f;
+    public bool IsFull => slots.Count >= maxWeapons;
+    /// <summary>Current spread cone in degrees (crosshair, tests).</summary>
+    public float CurrentSpread { get; private set; }
+    /// <summary>Hold-breath left while scoped, 0..1.</summary>
+    public float Breath => breath;
+    public bool KnifeBusy => knifeT > 0f || knifeCharging;
 
     private readonly List<Slot> slots = new List<Slot>();
     private int index = -1;
     private PlayerMotor motor;
-    private float nextShot, reloadUntil, switchUntil, kick, flashUntil;
-    private int burstLeft;
-    private Camera viewmodelCamera;
-    private Transform viewmodelRoot, model, magazine;
-    private Light flashLight;
-    private GameObject flashMesh;
-    private LineRenderer tracer;
-    private float tracerUntil;
-    private readonly object aimOwner = new object();
+    private Carrier carrier;
+    private WeaponViewmodel view;
+    private readonly object aimOwner = new object(), punchOwner = new object();
+    private readonly System.Random random = new System.Random(7);
     private readonly RaycastHit[] hits = new RaycastHit[16];
-    private System.Random random = new System.Random(7);
-    private float nextMelee, meleeSwing;
     private readonly Dictionary<WeaponData, GameObject> projectileTemplates = new Dictionary<WeaponData, GameObject>();
     private GameObject grenadeTemplate;
-    private Carrier carrier;
-    private float handsBusy;
+
+    private float nextShot, switchUntil, actionStart, actionUntil, handsBusy;
+    private bool actionSoundPending;
+    private int burstLeft, shotsInSpray, tracerCount;
+    private float lastShotTime = float.NegativeInfinity, bloom, aimBlend, fovPunch;
+    private Vector2 recoilDebt, recoverLeft;
+    private bool recovering;
+    // Reload
+    private float reloadStart, reloadEnd, insertAt, nextRoundAt, roundPush;
+    private bool reloadWasEmpty, insertPlayed;
+    // Scope
+    private float breath = 1f;
+    private bool breathTired;
+    private Vector2 sway;
+    // Knife
+    private float knifeT, knifeDuration, knifeHitAt, meleePressedAt, nextMelee, comboUntil;
+    private bool knifeCharging, knifeHeavy, knifeHitDone;
+    private int knifeMove, comboStep;
 
     private void Awake()
     {
         motor = GetComponent<PlayerMotor>();
         carrier = GetComponent<Carrier>();
+        view = new WeaponViewmodel(motor);
         foreach (WeaponData w in loadout) Give(w);
     }
 
     private void OnEnable() => Current = this;
-    private void OnDisable() { if (Current == this) Current = null; HudController.HideAmmo(); }
+
+    private void OnDisable()
+    {
+        if (Current == this) Current = null;
+        HudController.HideAmmo();
+        HudController.SetScope(false);
+        if (motor != null) motor.ViewSway = Vector2.zero;
+    }
 
     private void Start()
     {
-        BuildViewmodelCamera();
-        if (slots.Count > 0) Equip(0);
+        view.Build();
+        if (slots.Count > 0) Equip(Mathf.Max(0, index));
+        else view.SetWeapon(null, knife);
     }
 
-    /// <summary>Adds a weapon (or its ammo if already owned). Returns true if anything changed.</summary>
+    // ---- Inventory ----
+
+    public bool Owns(WeaponData data)
+    {
+        foreach (Slot s in slots) if (s.data == data) return true;
+        return false;
+    }
+
+    /// <summary>Adds a weapon (or its ammo if already owned). False when the hands are full (swap with F instead).</summary>
     public bool Give(WeaponData data, int extraAmmo = -1)
     {
         if (data == null) return false;
+        if (data.melee)
+        {
+            knife = data;
+            return true;
+        }
         foreach (Slot s in slots)
             if (s.data == data) return AddAmmo(data, extraAmmo < 0 ? data.magazine : extraAmmo);
-        if (slots.Count >= 4) return false;
+        if (IsFull) return false;
         slots.Add(new Slot { data = data, magazine = data.magazine, reserve = data.startReserve });
-        if (index < 0 && viewmodelRoot != null) Equip(slots.Count - 1);
-        else if (viewmodelRoot != null) Equip(slots.Count - 1);
+        if (view != null && view.Ready) Equip(slots.Count - 1);
+        else index = slots.Count - 1;
+        RefreshHud();
         return true;
+    }
+
+    /// <summary>Puts a weapon into the active slot and returns what was in it (to leave on the ground).</summary>
+    public Slot Swap(WeaponData data, int magazine = -1, int reserve = -1)
+    {
+        if (data == null) return null;
+        // Already carried: switch to it and keep the ammo instead of holding two copies.
+        for (int i = 0; i < slots.Count; i++)
+        {
+            if (slots[i].data != data) continue;
+            Slot own = slots[i];
+            own.reserve = Mathf.Min(data.maxReserve, own.reserve + Mathf.Max(0, magazine) + Mathf.Max(0, reserve));
+            Equip(i);
+            RefreshHud();
+            return null;
+        }
+        var incoming = new Slot
+        {
+            data = data,
+            magazine = magazine >= 0 ? Mathf.Min(magazine, data.magazine) : data.magazine,
+            reserve = reserve >= 0 ? reserve : data.startReserve,
+        };
+        if (slots.Count < maxWeapons)
+        {
+            slots.Add(incoming);
+            Equip(slots.Count - 1);
+            return null;
+        }
+        int at = Mathf.Clamp(index, 0, slots.Count - 1);
+        Slot dropped = slots[at];
+        slots[at] = incoming;
+        Equip(at);
+        return dropped;
     }
 
     public bool AddAmmo(WeaponData data, int amount)
@@ -110,43 +183,80 @@ public sealed class PlayerWeapons : MonoBehaviour
         return false;
     }
 
+    public bool AddGrenades(int amount)
+    {
+        if (grenades >= maxGrenades) return false;
+        grenades = Mathf.Min(maxGrenades, grenades + amount);
+        RefreshHud();
+        return true;
+    }
+
+    // ---- Frame ----
+
     private void Update()
     {
+        float dt = Time.deltaTime;
         bool busy = carrier != null && carrier.BlocksWeapons;
-        handsBusy = Mathf.MoveTowards(handsBusy, busy ? 1f : 0f, Time.deltaTime * 5f);
-        if (GameInput.GameplayEnabled && !motor.ExternalControl && !busy)
-        {
-            if (GameInput.MeleePressed && Time.time >= nextMelee) Melee();
-            if (GameInput.UsePressed && grenades > 0) ThrowGrenade();
-        }
-        meleeSwing = Mathf.MoveTowards(meleeSwing, 0f, Time.deltaTime * 4f);
+        handsBusy = Mathf.MoveTowards(handsBusy, busy ? 1f : 0f, dt * 5f);
+        bool control = GameInput.GameplayEnabled && !motor.ExternalControl && !busy;
+
+        UpdateKnife(control, dt);
+        if (control && knifeT <= 0f && GameInput.UsePressed && grenades > 0) ThrowGrenade();
+
         Slot slot = Active;
-        if (slot == null || !GameInput.GameplayEnabled || motor.ExternalControl)
+        if (slot != null)
         {
-            SetAim(false);
-            AnimateViewmodel(slot);
-            return;
+            if (control && !KnifeBusy) HandleSwitching();
+            slot = Active;
+            WeaponData d = slot.data;
+            bool canAct = control && !KnifeBusy && Time.time >= switchUntil;
+            UpdateReload(slot, canAct);
+            UpdateAim(d, canAct && !Reloading && !motor.IsSprinting && GameInput.AimHeld, dt);
+            if (canAct) HandleFire(slot);
+            UpdateAction(d);
+            UpdateRecoil(d, dt);
+            UpdateScope(d, dt);
+            CurrentSpread = Spread(d);
+            HudController.SetSpread(CurrentSpread, motor.ViewCamera != null ? motor.ViewCamera.fieldOfView : 70f);
+            HudController.SetScope(Scoped);
         }
-        HandleSwitching();
-        slot = Active;
-        if (busy)
+        else
         {
-            // Carrying something: the gun is lowered and does not fire.
-            SetAim(false);
-            AnimateViewmodel(slot);
-            return;
+            UpdateAim(null, false, dt);
         }
-        if (Reloading)
+
+        fovPunch = Mathf.MoveTowards(fovPunch, 0f, dt * 40f);
+        if (fovPunch > 0.01f) motor.SetFovOffset(punchOwner, fovPunch);
+        else motor.ClearFovOffset(punchOwner);
+        roundPush = Mathf.MoveTowards(roundPush, 0f, dt * 5f);
+        view.Animate(ViewState(slot), dt);
+    }
+
+    private ViewmodelState ViewState(Slot slot)
+    {
+        WeaponData d = slot != null ? slot.data : null;
+        float reload = 0f;
+        if (Reloading && d != null)
+            reload = d.reloadStyle == ReloadStyle.OneByOne ? 0.5f : Mathf.InverseLerp(reloadStart, reloadEnd, Time.time);
+        float action = Time.time >= actionStart && Time.time < actionUntil ? Mathf.InverseLerp(actionStart, actionUntil, Time.time) : 0f;
+        return new ViewmodelState
         {
-            if (reloadUntil - Time.time <= Time.deltaTime) FinishReload(slot);
-        }
-        else if (GameInput.ReloadPressed && slot.magazine < slot.data.magazine && (slot.reserve > 0 || slot.data.infiniteAmmo))
-        {
-            StartReload(slot);
-        }
-        SetAim(GameInput.AimHeld && !Reloading && !motor.IsSprinting);
-        HandleFire(slot);
-        AnimateViewmodel(slot);
+            AimBlend = aimBlend,
+            Speed = motor.HorizontalSpeed,
+            Sprinting = motor.IsSprinting,
+            Grounded = motor.Grounded,
+            LookDelta = GameInput.LookDelta,
+            Reload = reload,
+            ReloadOneByOne = Reloading && d != null && d.reloadStyle == ReloadStyle.OneByOne,
+            RoundPush = roundPush,
+            Action = action,
+            ActionKind = d != null ? d.action : WeaponAction.None,
+            Switching = Mathf.Clamp01((switchUntil - Time.time) / 0.35f),
+            HandsBusy = handsBusy,
+            HideWeapon = Scoped,
+            Knife = knifeT,
+            KnifeMove = knifeMove,
+        };
     }
 
     private void HandleSwitching()
@@ -160,18 +270,44 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (target != index) Equip(target);
     }
 
+    private void Equip(int newIndex)
+    {
+        if (newIndex < 0 || newIndex >= slots.Count) return;
+        index = newIndex;
+        Reloading = false;
+        burstLeft = 0;
+        actionUntil = 0f;
+        actionSoundPending = false;
+        shotsInSpray = 0;
+        recoilDebt = recoverLeft = Vector2.zero;
+        bloom = 0f;
+        switchUntil = Time.time + 0.35f;
+        view?.SetWeapon(slots[index].data, knife);
+        AudioService.Play2D(slots[index].data.readySound);
+        RefreshHud();
+    }
+
+    // ---- Firing ----
+
     private void HandleFire(Slot slot)
     {
         WeaponData d = slot.data;
-        if (Time.time < switchUntil || Reloading || motor.IsSprinting) return;
-        bool trigger = d.mode == FireMode.Auto ? GameInput.AttackHeld : GameInput.AttackPressed;
-        if (d.mode == FireMode.Burst && GameInput.AttackPressed && burstLeft == 0) burstLeft = 3;
+        if (Time.time < actionUntil) return;
+        bool pressed = GameInput.AttackPressed;
+        if (Reloading)
+        {
+            // A shotgun can stop loading shells and fire what it has.
+            if (d.reloadStyle == ReloadStyle.OneByOne && slot.magazine > 0 && pressed) Reloading = false;
+            else return;
+        }
+        bool trigger = d.mode == FireMode.Auto ? GameInput.AttackHeld : pressed;
+        if (d.mode == FireMode.Burst && pressed && burstLeft == 0) burstLeft = 3;
         if (d.mode == FireMode.Burst) trigger = burstLeft > 0;
         if (!trigger || Time.time < nextShot) return;
         if (slot.magazine <= 0 && !d.infiniteAmmo)
         {
             burstLeft = 0;
-            if (GameInput.AttackPressed)
+            if (pressed)
             {
                 AudioService.Play2D(d.emptySound);
                 if (slot.reserve > 0) StartReload(slot);
@@ -182,70 +318,119 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (burstLeft > 0) burstLeft--;
         if (!d.infiniteAmmo) slot.magazine--;
         Shoot(d);
+        if (d.action != WeaponAction.None && (slot.magazine > 0 || d.infiniteAmmo))
+        {
+            actionStart = Time.time + 0.1f;
+            actionUntil = actionStart + d.actionSeconds;
+            actionSoundPending = true;
+        }
         RefreshHud();
     }
 
     private void Shoot(WeaponData d)
     {
         Transform eye = motor.ViewCamera.transform;
-        float spread = Aiming ? d.aimSpread : d.hipSpread * (motor.Grounded ? 1f : 1.6f);
-        Vector3 lastEnd = eye.position + eye.forward * d.range;
-        if (d.projectile)
+        float spread = Spread(d);
+        Vector3 end = eye.position + eye.forward * d.range;
+        bool anyHit = false, head = false, kill = false;
+        for (int p = 0; p < d.pellets; p++)
         {
-            for (int p = 0; p < d.pellets; p++)
-                FireProjectile(d, eye, SpreadDirection(eye.forward, eye.up, eye.right, spread, (float)random.NextDouble(), (float)random.NextDouble()));
-        }
-        else
-        {
-            for (int p = 0; p < d.pellets; p++)
+            Vector3 dir = SpreadDirection(eye.forward, eye.up, eye.right, spread, (float)random.NextDouble(), (float)random.NextDouble());
+            if (d.projectile)
             {
-                Vector3 direction = SpreadDirection(eye.forward, eye.up, eye.right, spread,
-                    (float)random.NextDouble(), (float)random.NextDouble());
-                lastEnd = FireRay(d, eye.position, direction);
+                FireProjectile(d, eye, dir);
+                continue;
+            }
+            ShotResult r = WeaponBallistics.Fire(d, gameObject, eye.position, dir);
+            if (p == 0) end = r.End;
+            if (r.Hits > 0)
+            {
+                anyHit = true;
+                head |= r.Headshot;
+                if (r.Killed)
+                {
+                    kill = true;
+                    Killed?.Invoke(r.Victim);
+                }
             }
         }
+        if (anyHit) HitFeedback(d, head, kill);
+
         AudioService.Play2D(d.fireSound);
         NoiseSystem.Emit(transform.position, d.noiseRadius, gameObject);
         CameraShake.Add(d.shake);
-        motor.AddLookKick(d.recoilUp, ((float)random.NextDouble() * 2f - 1f) * d.recoilSide);
-        kick = 1f;
-        flashUntil = Time.time + 0.05f;
-        if (!d.projectile) ShowTracer(lastEnd);
+        ApplyRecoil(d);
+        bloom = Mathf.Min(d.maxBloom, bloom + d.spreadPerShot);
+        fovPunch = Mathf.Max(fovPunch, d.fovPunch);
+        bool tracer = !d.projectile && d.tracerEvery > 0 && (tracerCount++ % d.tracerEvery) == 0;
+        view.OnFire(d, end, tracer);
         Fired?.Invoke(d);
     }
 
-    private Vector3 FireRay(WeaponData d, Vector3 origin, Vector3 direction)
+    private void HitFeedback(WeaponData d, bool head, bool kill)
     {
-        int count = Physics.RaycastNonAlloc(origin, direction, hits, d.range, GameLayers.ShotMask, QueryTriggerInteraction.Ignore);
-        RaycastHit best = default;
-        float bestDistance = float.MaxValue;
-        for (int i = 0; i < count; i++)
-        {
-            if (hits[i].distance < bestDistance && !hits[i].transform.IsChildOf(transform))
-            {
-                best = hits[i];
-                bestDistance = hits[i].distance;
-            }
-        }
-        if (bestDistance == float.MaxValue) return origin + direction * d.range;
+        HudController.ShowHitMarker(head, kill);
+        AudioService.Play2D(kill ? killSound : head ? headshotSound : hitSound);
+        float stop = kill ? d.killHitStop : d.hitStop;
+        if (stop > 0f) HitStop.Do(stop);
+    }
 
-        IDamageable target = Damage.Find(best.collider);
-        bool character = target != null;
-        var info = new DamageInfo(d.damage, DamageType.Bullet, gameObject, best.point, direction, d.force);
-        bool wasAlive = target != null && target.Alive;
-        float applied = Damage.Apply(best.collider, info);
-        ImpactEffects.Hit(best, character);
-        if (applied > 0f)
+    private void ApplyRecoil(WeaponData d)
+    {
+        if (Time.time - lastShotTime > Mathf.Max(0.35f, d.ShotInterval * 2.5f)) shotsInSpray = 0;
+        Vector2 kick = RecoilKick(d, shotsInSpray, aimBlend, motor.IsCrouching, (float)random.NextDouble() * 2f - 1f);
+        float up = kick.x, side = kick.y;
+        motor.AddAim(up, side);
+        motor.AddLookKick(d.viewPunch, side * 0.4f);
+        recoilDebt += new Vector2(up, side);
+        recovering = false;
+        shotsInSpray++;
+        lastShotTime = Time.time;
+    }
+
+    /// <summary>Degrees (up, right) one shot moves the aim: the pattern sets the side drift over the magazine, noise is -1..1.</summary>
+    public static Vector2 RecoilKick(WeaponData d, int shotInSpray, float aimBlend, bool crouched, float noise)
+    {
+        float progress = d.magazine > 1 ? Mathf.Clamp01(shotInSpray / (float)(d.magazine - 1)) : 0f;
+        float pattern = d.recoilPattern != null && d.recoilPattern.length > 0 ? d.recoilPattern.Evaluate(progress) : 0f;
+        float side = (pattern + noise * 0.35f) * d.recoilSide;
+        float up = d.recoilUp * (shotInSpray == 0 ? d.firstShotRecoil : 1f) * Mathf.Lerp(1f, d.aimRecoil, aimBlend) * (crouched ? 0.85f : 1f);
+        return new Vector2(up, side);
+    }
+
+    /// <summary>After a burst the aim drifts back part of the way, unless the player already pulled it down.</summary>
+    private void UpdateRecoil(WeaponData d, float dt)
+    {
+        bool firing = Time.time - lastShotTime < Mathf.Max(0.12f, d.ShotInterval * 1.6f);
+        if (!firing)
         {
-            bool weak = best.collider.TryGetComponent(out Hitbox hb) && hb.weakPoint;
-            HudController.ShowHitMarker(weak);
-            if (wasAlive && !target.Alive)
+            bloom = Mathf.MoveTowards(bloom, 0f, d.bloomRecovery * dt);
+            if (!recovering && recoilDebt.sqrMagnitude > 0f)
             {
-                if (d.killHitStop > 0f) HitStop.Do(d.killHitStop);
-                Killed?.Invoke(best.collider.GetComponentInParent<Health>());
+                recoverLeft = recoilDebt * d.recoilRecovery;
+                recoilDebt = Vector2.zero;
+                recovering = true;
             }
         }
-        return best.point;
+        if (!recovering || recoverLeft.sqrMagnitude < 1e-6f) return;
+        if (GameInput.LookDelta.sqrMagnitude > 0.25f)
+        {
+            recoverLeft = Vector2.zero; // the player is aiming by hand: do not fight the mouse
+            return;
+        }
+        Vector2 next = Vector2.MoveTowards(recoverLeft, Vector2.zero, d.recoilReturnSpeed * dt);
+        Vector2 step = recoverLeft - next;
+        motor.AddAim(-step.x, -step.y);
+        recoverLeft = next;
+    }
+
+    private float Spread(WeaponData d)
+    {
+        float baseSpread = Mathf.Lerp(d.hipSpread, d.aimSpread, aimBlend);
+        if (Scoped) baseSpread = d.aimSpread;
+        float run = motor.Data.sprintSpeed > 0.1f ? Mathf.Clamp01(motor.HorizontalSpeed / motor.Data.sprintSpeed) : 0f;
+        float factor = Mathf.Lerp(1f, d.moveSpread, run) * (motor.IsCrouching ? d.crouchSpread : 1f) * (motor.Grounded ? 1f : d.airSpread);
+        return baseSpread * factor + bloom;
     }
 
     private void FireProjectile(WeaponData d, Transform eye, Vector3 direction)
@@ -270,29 +455,242 @@ public sealed class PlayerWeapons : MonoBehaviour
         projectile.Launch(muzzle, (target - muzzle).normalized, gameObject);
     }
 
-    private void Melee()
+    private void UpdateAction(WeaponData d)
     {
-        nextMelee = Time.time + meleeCooldown;
-        meleeSwing = 1f;
-        AudioService.Play2D(meleeSound);
-        Transform eye = motor.ViewCamera.transform;
-        int count = Physics.SphereCastNonAlloc(eye.position, 0.35f, eye.forward, hits, meleeRange, GameLayers.ShotMask, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < count; i++)
+        if (actionSoundPending && Time.time >= actionStart)
         {
-            if (hits[i].transform.IsChildOf(transform)) continue;
-            IDamageable target = Damage.Find(hits[i].collider);
-            bool wasAlive = target != null && target.Alive;
-            float applied = Damage.Apply(hits[i].collider, new DamageInfo(meleeDamage, DamageType.Melee, gameObject,
-                hits[i].point, eye.forward, 6f));
-            if (applied <= 0f) continue;
-            HudController.ShowHitMarker(false);
-            CameraShake.Add(0.25f);
-            HitStop.Do(0.05f);
-            Vfx.Play(VfxKind.Splash, hits[i].point, -eye.forward, 0.6f);
-            if (wasAlive && !target.Alive) Killed?.Invoke(hits[i].collider.GetComponentInParent<Health>());
-            break;
+            actionSoundPending = false;
+            AudioService.Play2D(d.actionSound);
         }
     }
+
+    // ---- Aim and scope ----
+
+    private void UpdateAim(WeaponData d, bool want, float dt)
+    {
+        float seconds = d != null ? d.aimSeconds : 0.15f;
+        aimBlend = Mathf.MoveTowards(aimBlend, want ? 1f : 0f, dt / Mathf.Max(0.02f, seconds));
+        if (d == null || aimBlend <= 0.001f)
+        {
+            motor.ClearFovOffset(aimOwner);
+            motor.ClearSpeedMultiplier(aimOwner);
+            return;
+        }
+        float fov = d.scoped && aimBlend > 0.9f ? d.scopeFov : d.aimFov * aimBlend;
+        motor.SetFovOffset(aimOwner, fov);
+        motor.SetSpeedMultiplier(aimOwner, Mathf.Lerp(1f, d.aimMoveMultiplier, aimBlend));
+    }
+
+    private void UpdateScope(WeaponData d, float dt)
+    {
+        if (!Scoped)
+        {
+            breath = Mathf.MoveTowards(breath, 1f, dt / Mathf.Max(0.5f, d.holdBreathSeconds));
+            sway = Vector2.Lerp(sway, Vector2.zero, 1f - Mathf.Exp(-8f * dt));
+            motor.ViewSway = sway;
+            return;
+        }
+        bool holding = GameInput.SprintHeld && !breathTired && breath > 0f;
+        if (holding) breath = Mathf.Max(0f, breath - dt / Mathf.Max(0.5f, d.holdBreathSeconds));
+        else breath = Mathf.Min(1f, breath + dt / Mathf.Max(0.5f, d.holdBreathSeconds * 1.5f));
+        if (breath <= 0f) breathTired = true;
+        if (breathTired && breath >= 0.5f) breathTired = false;
+        float amp = d.scopeSway * (holding ? 0.12f : breathTired ? 2.2f : 1f);
+        float t = Time.time;
+        Vector2 target = new Vector2(Mathf.PerlinNoise(t * 0.55f, 1.3f) - 0.5f, Mathf.PerlinNoise(4.1f, t * 0.42f) - 0.5f) * 2f * amp;
+        sway = Vector2.Lerp(sway, target, 1f - Mathf.Exp(-6f * dt));
+        motor.ViewSway = sway;
+    }
+
+    // ---- Reload ----
+
+    private void UpdateReload(Slot slot, bool canAct)
+    {
+        WeaponData d = slot.data;
+        if (!Reloading)
+        {
+            if (canAct && GameInput.ReloadPressed) StartReload(slot);
+            return;
+        }
+        if (d.reloadStyle == ReloadStyle.Magazine)
+        {
+            if (!insertPlayed && Time.time >= insertAt)
+            {
+                insertPlayed = true;
+                AudioService.Play2D(d.reloadInsertSound);
+            }
+            if (Time.time < reloadEnd) return;
+            int take = d.infiniteAmmo ? d.magazine - slot.magazine : Mathf.Min(d.magazine - slot.magazine, slot.reserve);
+            slot.magazine += take;
+            if (!d.infiniteAmmo) slot.reserve -= take;
+            Reloading = false;
+            if (reloadWasEmpty) AudioService.Play2D(d.readySound);
+            RefreshHud();
+            return;
+        }
+        // One by one: shells go in until full, out of reserve, or the player fires.
+        if (Time.time < nextRoundAt) return;
+        if (slot.magazine < d.magazine && (slot.reserve > 0 || d.infiniteAmmo))
+        {
+            slot.magazine++;
+            if (!d.infiniteAmmo) slot.reserve--;
+            roundPush = 1f;
+            AudioService.Play2D(d.reloadInsertSound);
+            nextRoundAt = Time.time + d.reloadRoundSeconds;
+            RefreshHud();
+        }
+        if (slot.magazine >= d.magazine || (slot.reserve <= 0 && !d.infiniteAmmo))
+        {
+            Reloading = false;
+            if (reloadWasEmpty)
+            {
+                AudioService.Play2D(d.readySound);
+                actionStart = Time.time;
+                actionUntil = Time.time + Mathf.Max(0.2f, d.emptyReloadExtra);
+            }
+        }
+    }
+
+    private void StartReload(Slot slot)
+    {
+        WeaponData d = slot.data;
+        if (Reloading || slot.magazine >= d.magazine || (slot.reserve <= 0 && !d.infiniteAmmo)) return;
+        Reloading = true;
+        burstLeft = 0;
+        reloadWasEmpty = slot.magazine == 0;
+        reloadStart = Time.time;
+        float duration = d.reloadSeconds + (reloadWasEmpty && d.reloadStyle == ReloadStyle.Magazine ? d.emptyReloadExtra : 0f);
+        reloadEnd = Time.time + duration;
+        insertAt = Time.time + d.reloadSeconds * 0.62f;
+        insertPlayed = false;
+        nextRoundAt = Time.time + d.reloadSeconds;
+        AudioService.Play2D(d.reloadSound);
+        HudController.SetAmmo(slot.magazine, slot.reserve, "DOLDURULUYOR");
+    }
+
+    // ---- Knife ----
+
+    private void UpdateKnife(bool control, float dt)
+    {
+        if (knifeT > 0f)
+        {
+            knifeT += dt / Mathf.Max(0.05f, knifeDuration);
+            if (!knifeHitDone && knifeT >= knifeHitAt)
+            {
+                knifeHitDone = true;
+                KnifeHit();
+            }
+            if (knifeT >= 1f) knifeT = 0f;
+        }
+        if (!control)
+        {
+            knifeCharging = false;
+            return;
+        }
+        if (GameInput.MeleePressed && knifeT <= 0f && Time.time >= nextMelee)
+        {
+            knifeCharging = true;
+            meleePressedAt = Time.time;
+        }
+        if (!knifeCharging) return;
+        float charge = knife != null ? knife.heavyChargeSeconds : 0.35f;
+        float held = Time.time - meleePressedAt;
+        // Tap: slash on release. Hold: a stab on release, or by itself if held much longer.
+        if (!GameInput.MeleeHeld || held > charge + 0.5f)
+        {
+            knifeCharging = false;
+            StartKnife(held >= charge);
+        }
+    }
+
+    private void StartKnife(bool heavy)
+    {
+        if (Time.time > comboUntil) comboStep = 0;
+        knifeHeavy = heavy;
+        knifeMove = heavy ? 2 : comboStep % 2;
+        comboStep++;
+        comboUntil = Time.time + 0.9f;
+        knifeDuration = heavy ? 0.5f : 0.3f;
+        knifeHitAt = heavy ? 0.45f : 0.38f;
+        knifeHitDone = false;
+        knifeT = 0.0001f;
+        nextMelee = Time.time + (heavy ? 0.75f : knife != null ? knife.meleeCooldown : 0.45f);
+        AudioService.Play2D(knife != null && knife.swingSound != null ? knife.swingSound : meleeSound);
+        if (knife != null && knife.lunge > 0f && FindMeleeTarget(knife.meleeRange + 1.2f, out RaycastHit near) && Damage.Find(near.collider) != null)
+        {
+            Vector3 flat = motor.ViewCamera.transform.forward;
+            flat.y = 0f;
+            motor.AddImpulse(flat.normalized * knife.lunge);
+        }
+    }
+
+    private void KnifeHit()
+    {
+        float range = knife != null ? knife.meleeRange : 1.9f;
+        if (!FindMeleeTarget(range, out RaycastHit hit)) return;
+        Transform eye = motor.ViewCamera.transform;
+        IDamageable target = Damage.Find(hit.collider);
+        if (target == null)
+        {
+            // Steel on a wall: sparks and a jolt.
+            ImpactEffects.Hit(hit, false);
+            CameraShake.Add(0.12f);
+            return;
+        }
+        float damage = knife != null ? (knifeHeavy ? knife.meleeHeavyDamage : knife.meleeDamage * (comboStep % 3 == 0 ? 1.4f : 1f)) : 35f;
+        var enemy = hit.collider.GetComponentInParent<EnemyBrain>();
+        bool backstab = enemy != null && IsBackstab(enemy);
+        if (backstab && knife != null) damage *= knife.backstabMultiplier;
+        bool wasAlive = target.Alive;
+        var info = new DamageInfo(damage, DamageType.Melee, gameObject, hit.point, eye.forward, knifeHeavy ? 6f : 3f)
+        {
+            Stagger = knifeHeavy || backstab ? 1f : 0.6f,
+            Gore = knifeHeavy || backstab ? 0.9f : 0.45f,
+        };
+        if (Damage.Apply(hit.collider, info) <= 0f) return;
+        bool kill = wasAlive && !target.Alive;
+        HudController.ShowHitMarker(hit.collider.TryGetComponent(out Hitbox hb) && hb.weakPoint, kill);
+        AudioService.Play2D(knife != null && knife.meleeHitSound != null ? knife.meleeHitSound : hitSound);
+        if (kill) AudioService.Play2D(killSound);
+        CameraShake.Add(knifeHeavy ? 0.35f : 0.22f);
+        HitStop.Do(knifeHeavy || kill ? 0.09f : 0.05f);
+        Vfx.Play(VfxKind.Splash, hit.point, -eye.forward, knifeHeavy ? 1f : 0.7f);
+        if (kill) Killed?.Invoke(hit.collider.GetComponentInParent<Health>());
+    }
+
+    private bool FindMeleeTarget(float range, out RaycastHit best)
+    {
+        best = default;
+        Transform eye = motor.ViewCamera.transform;
+        float radius = knife != null ? knife.meleeRadius : 0.35f;
+        int count = Physics.SphereCastNonAlloc(eye.position, radius, eye.forward, hits, range, GameLayers.ShotMask, QueryTriggerInteraction.Ignore);
+        float nearest = float.MaxValue;
+        for (int i = 0; i < count; i++)
+        {
+            if (hits[i].transform.IsChildOf(transform) || hits[i].distance >= nearest) continue;
+            // Prefer bodies over the wall behind them at the same reach.
+            float score = hits[i].distance - (Damage.Find(hits[i].collider) != null ? 0.3f : 0f);
+            if (score >= nearest) continue;
+            nearest = score;
+            best = hits[i];
+        }
+        return nearest < float.MaxValue;
+    }
+
+    /// <summary>An enemy that has not noticed the player, or is hit from well behind, dies to the knife.</summary>
+    private bool IsBackstab(EnemyBrain enemy) =>
+        IsBackstab(enemy.State, enemy.transform.forward, transform.position - enemy.transform.position);
+
+    /// <summary>An enemy that has not spotted the player, attacked from more than 110 degrees off its facing.</summary>
+    public static bool IsBackstab(EnemyState state, Vector3 enemyForward, Vector3 toAttacker)
+    {
+        bool unaware = state == EnemyState.Patrol || state == EnemyState.Investigate || state == EnemyState.Search;
+        enemyForward.y = 0f;
+        toAttacker.y = 0f;
+        return unaware && Vector3.Angle(enemyForward, toAttacker) > 110f;
+    }
+
+    // ---- Grenade ----
 
     private void ThrowGrenade()
     {
@@ -319,12 +717,26 @@ public sealed class PlayerWeapons : MonoBehaviour
         RefreshHud();
     }
 
-    public bool AddGrenades(int amount)
+    // ---- HUD ----
+
+    private void RefreshHud()
     {
-        if (grenades >= maxGrenades) return false;
-        grenades = Mathf.Min(maxGrenades, grenades + amount);
-        RefreshHud();
-        return true;
+        Slot slot = Active;
+        if (slot == null)
+        {
+            HudController.HideAmmo();
+            return;
+        }
+        string label = slot.data.displayName.ToUpperInvariant() + (grenades > 0 ? $"   BOMBA {grenades}" : "");
+        HudController.SetAmmo(slot.magazine, slot.data.infiniteAmmo ? 0 : slot.reserve, label);
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < maxWeapons; i++)
+        {
+            if (i > 0) sb.Append("    ");
+            string name = i < slots.Count ? slots[i].data.displayName : "—";
+            sb.Append(i == index ? $"<b>[{i + 1}] {name}</b>" : $"{i + 1} {name}");
+        }
+        HudController.SetSlots(sb.ToString());
     }
 
     /// <summary>Random direction inside a cone of 'degrees' around forward (uniform over the disc).</summary>
@@ -334,192 +746,6 @@ public sealed class PlayerWeapons : MonoBehaviour
         float angle = u * Mathf.PI * 2f;
         float radius = Mathf.Sqrt(v) * Mathf.Tan(degrees * Mathf.Deg2Rad);
         return (forward + (right * Mathf.Cos(angle) + up * Mathf.Sin(angle)) * radius).normalized;
-    }
-
-    private void StartReload(Slot slot)
-    {
-        reloadUntil = Time.time + slot.data.reloadSeconds;
-        burstLeft = 0;
-        AudioService.Play2D(slot.data.reloadSound);
-        HudController.SetAmmo(slot.magazine, slot.reserve, "DOLDURULUYOR");
-    }
-
-    private void FinishReload(Slot slot)
-    {
-        reloadUntil = 0f;
-        int need = slot.data.magazine - slot.magazine;
-        int take = slot.data.infiniteAmmo ? need : Mathf.Min(need, slot.reserve);
-        slot.magazine += take;
-        if (!slot.data.infiniteAmmo) slot.reserve -= take;
-        AudioService.Play2D(slot.data.readySound);
-        RefreshHud();
-    }
-
-    private void Equip(int newIndex)
-    {
-        if (newIndex < 0 || newIndex >= slots.Count) return;
-        index = newIndex;
-        reloadUntil = 0f;
-        burstLeft = 0;
-        switchUntil = Time.time + 0.35f;
-        BuildModel(slots[index].data);
-        RefreshHud();
-    }
-
-    private void RefreshHud()
-    {
-        Slot slot = Active;
-        if (slot == null) return;
-        string label = slot.data.displayName.ToUpperInvariant() + (grenades > 0 ? $"   BOMBA {grenades}" : "");
-        HudController.SetAmmo(slot.magazine, slot.data.infiniteAmmo ? 0 : slot.reserve, label);
-    }
-
-    private void SetAim(bool aim)
-    {
-        if (aim == Aiming) return;
-        Aiming = aim;
-        WeaponData d = Active != null ? Active.data : null;
-        if (aim && d != null)
-        {
-            motor.SetFovOffset(aimOwner, d.aimFov);
-            motor.SetSpeedMultiplier(aimOwner, d.aimMoveMultiplier);
-        }
-        else
-        {
-            motor.ClearFovOffset(aimOwner);
-            motor.ClearSpeedMultiplier(aimOwner);
-        }
-    }
-
-    // ---- Viewmodel ----
-
-    private void BuildViewmodelCamera()
-    {
-        Camera main = motor.ViewCamera;
-        if (main == null) return;
-        var go = new GameObject("ViewmodelCamera");
-        go.transform.SetParent(main.transform, false);
-        viewmodelCamera = go.AddComponent<Camera>();
-        viewmodelCamera.clearFlags = CameraClearFlags.Depth;
-        viewmodelCamera.cullingMask = GameLayers.Bit(GameLayers.Viewmodel);
-        viewmodelCamera.nearClipPlane = 0.01f;
-        viewmodelCamera.farClipPlane = 5f;
-        viewmodelCamera.fieldOfView = 55f;
-        var data = viewmodelCamera.GetUniversalAdditionalCameraData();
-        data.renderType = CameraRenderType.Overlay;
-        data.renderShadows = false;
-        main.GetUniversalAdditionalCameraData().cameraStack.Add(viewmodelCamera);
-        main.cullingMask &= ~GameLayers.Bit(GameLayers.Viewmodel);
-
-        viewmodelRoot = new GameObject("Viewmodel").transform;
-        viewmodelRoot.SetParent(go.transform, false);
-        tracer = new GameObject("Iz").AddComponent<LineRenderer>();
-        tracer.transform.SetParent(transform, false);
-        tracer.positionCount = 2;
-        tracer.widthMultiplier = 0.02f;
-        tracer.material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
-        tracer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        tracer.enabled = false;
-    }
-
-    private void BuildModel(WeaponData d)
-    {
-        if (viewmodelRoot == null) return;
-        if (model != null) Destroy(model.gameObject);
-        model = new GameObject("Model").transform;
-        model.SetParent(viewmodelRoot, false);
-        Material body = Flat(d.bodyColor), accent = Flat(d.accentColor);
-        float length = d.modelSize.x, barrel = d.modelSize.y;
-        Part("Govde", new Vector3(0f, 0f, 0f), new Vector3(0.07f, 0.1f, length), body);
-        Part("Namlu", new Vector3(0f, 0.02f, length * 0.5f + barrel * 0.5f), new Vector3(0.035f, 0.035f, barrel), body);
-        Part("Kabza", new Vector3(0f, -0.09f, -length * 0.25f), new Vector3(0.055f, 0.13f, 0.06f), accent).localRotation = Quaternion.Euler(-15f, 0f, 0f);
-        magazine = Part("Sarjor", new Vector3(0f, -0.1f, length * 0.12f), new Vector3(0.045f, 0.12f, 0.07f), accent);
-        Part("Gez", new Vector3(0f, 0.065f, length * 0.3f), new Vector3(0.015f, 0.03f, 0.02f), accent);
-        flashMesh = Part("Alev", new Vector3(0f, 0.02f, length * 0.5f + barrel + 0.05f), new Vector3(0.09f, 0.09f, 0.12f), Emissive(d.tracerColor)).gameObject;
-        flashMesh.SetActive(false);
-        if (flashLight == null)
-        {
-            flashLight = new GameObject("NamluIsigi").AddComponent<Light>();
-            flashLight.type = LightType.Point;
-            flashLight.range = 6f;
-            flashLight.intensity = 3f;
-            flashLight.enabled = false;
-        }
-        flashLight.color = d.tracerColor;
-        flashLight.transform.SetParent(motor.ViewCamera.transform, false);
-        flashLight.transform.localPosition = new Vector3(0.2f, -0.1f, 0.8f);
-        tracer.startColor = tracer.endColor = d.tracerColor;
-        tracer.material.SetColor("_BaseColor", d.tracerColor);
-        model.localPosition = new Vector3(0f, -0.4f, 0f);
-    }
-
-    private Transform Part(string name, Vector3 position, Vector3 size, Material material)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Destroy(go.GetComponent<Collider>());
-        go.name = name;
-        go.layer = GameLayers.Viewmodel;
-        go.transform.SetParent(model, false);
-        go.transform.localPosition = position;
-        go.transform.localScale = size;
-        var r = go.GetComponent<MeshRenderer>();
-        r.sharedMaterial = material;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        return go.transform;
-    }
-
-    private static Material Flat(Color color)
-    {
-        Shader shader = VfxConfig.Find("Jam/Matte") ?? Shader.Find("Universal Render Pipeline/Lit");
-        var m = new Material(shader);
-        m.SetColor("_BaseColor", color);
-        m.SetColor("_ShadeColor", new Color(color.r * 0.62f, color.g * 0.7f, color.b * 0.78f));
-        return m;
-    }
-
-    private static Material Emissive(Color color)
-    {
-        var m = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
-        m.SetColor("_BaseColor", color * 2f);
-        return m;
-    }
-
-    private void ShowTracer(Vector3 end)
-    {
-        if (tracer == null || model == null) return;
-        Vector3 muzzleScreen = viewmodelCamera.WorldToViewportPoint(flashMesh.transform.position);
-        Vector3 start = motor.ViewCamera.ViewportToWorldPoint(new Vector3(muzzleScreen.x, muzzleScreen.y, 0.6f));
-        tracer.SetPosition(0, start);
-        tracer.SetPosition(1, end);
-        tracer.enabled = true;
-        tracerUntil = Time.time + 0.04f;
-    }
-
-    private void AnimateViewmodel(Slot slot)
-    {
-        if (model == null) return;
-        float dt = Time.deltaTime;
-        kick = Mathf.MoveTowards(kick, 0f, dt * 8f);
-        float speed = motor.HorizontalSpeed;
-        float bobT = Time.time * (motor.IsSprinting ? 11f : 8f);
-        float bob = motor.Grounded ? Mathf.Clamp01(speed / 6f) : 0f;
-        Vector3 hip = new Vector3(0.2f, -0.2f, 0.48f);
-        Vector3 aim = new Vector3(0f, -0.085f, 0.36f);
-        Vector3 target = Aiming ? aim : hip;
-        target += new Vector3(Mathf.Sin(bobT) * 0.012f, -Mathf.Abs(Mathf.Cos(bobT)) * 0.012f, 0f) * bob * (Aiming ? 0.3f : 1f);
-        target += new Vector3(0f, 0f, -0.06f) * kick;
-        float reload = Reloading ? Mathf.Sin(Mathf.Clamp01(1f - (reloadUntil - Time.time) / slot.data.reloadSeconds) * Mathf.PI) : 0f;
-        float switching = Mathf.Clamp01((switchUntil - Time.time) / 0.35f);
-        target += Vector3.down * (0.12f * reload + 0.3f * switching + 0.45f * handsBusy);
-        model.localPosition = Vector3.Lerp(model.localPosition, target, 1f - Mathf.Exp(-18f * dt));
-        float swing = Mathf.Sin(meleeSwing * Mathf.PI);
-        target += new Vector3(-0.12f, 0.05f, 0.12f) * swing;
-        model.localRotation = Quaternion.Euler(-8f * kick + 25f * reload - 20f * swing, (motor.IsSprinting ? -25f : 0f) - 35f * swing, motor.IsSprinting ? 10f : 0f);
-        if (magazine != null) magazine.localPosition = new Vector3(0f, -0.1f - 0.12f * reload, slot.data.modelSize.x * 0.12f);
-        bool flash = Time.time < flashUntil;
-        if (flashMesh != null) flashMesh.SetActive(flash);
-        if (flashLight != null) flashLight.enabled = flash;
-        if (tracer != null && Time.time > tracerUntil) tracer.enabled = false;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

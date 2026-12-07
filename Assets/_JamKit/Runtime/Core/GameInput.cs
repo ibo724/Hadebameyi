@@ -50,6 +50,8 @@ public static class GameInput
     public static bool AimHeld => Gameplay && aim.IsPressed();
     public static bool ReloadPressed => Gameplay && reload.WasPressedThisFrame();
     public static bool MeleePressed => Gameplay && melee.WasPressedThisFrame();
+    public static bool MeleeHeld => Gameplay && melee.IsPressed();
+    public static bool MeleeReleased => Gameplay && melee.WasReleasedThisFrame();
     public static bool UsePressed => Gameplay && use.WasPressedThisFrame();
     public static bool FlashlightPressed => Gameplay && flashlight.WasPressedThisFrame();
     /// <summary>-1 lean left, +1 lean right, 0 upright (both held cancel out).</summary>

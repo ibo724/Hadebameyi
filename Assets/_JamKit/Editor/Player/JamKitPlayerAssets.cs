@@ -26,6 +26,10 @@ public static class JamKitPlayerAssets
         weapons.meleeSound = JamKitAudioSetup.Cue("Dipcik");
         weapons.grenadeSound = JamKitAudioSetup.Cue("Patlama");
         weapons.grenadeBounceSound = JamKitAudioSetup.Cue("Bomba_Sekme");
+        weapons.knife = JamKitWeaponAssets.Get("WPN_Bicak");
+        weapons.hitSound = JamKitAudioSetup.Cue("Isabet");
+        weapons.headshotSound = JamKitAudioSetup.Cue("Isabet_Kafa");
+        weapons.killSound = JamKitAudioSetup.Cue("Oldurme");
         motor.GetComponent<Flashlight>().toggleSound = JamKitAudioSetup.Cue("Fener_Dugme");
         try
         {

@@ -13,31 +13,119 @@ MonoBehaviour:
   m_Name: WPN_Tabanca
   m_EditorClassIdentifier: JamKit::WeaponData
   displayName: Tabanca
-  mode: 0
-  shotsPerSecond: 6
-  damage: 25
+  melee: 0
+  damage: 28
   pellets: 1
-  hipSpread: 1.2
+  range: 120
+  falloffStart: 15
+  falloffEnd: 40
+  falloffMinimum: 0.6
+  headshotMultiplier: 1.25
+  penetration: 0
+  penetrationDamage: 0.6
+  penetrationDepth: 0.2
+  force: 2.5
+  mode: 0
+  shotsPerSecond: 7
+  action: 0
+  actionSeconds: 0.6
+  hipSpread: 1.4
   aimSpread: 0.2
-  range: 80
-  force: 2
-  magazine: 12
-  startReserve: 48
-  maxReserve: 96
-  reloadSeconds: 1.2
-  infiniteAmmo: 0
+  spreadPerShot: 0.7
+  maxBloom: 3
+  bloomRecovery: 8
+  moveSpread: 1.7
+  crouchSpread: 0.75
+  airSpread: 2.2
   recoilUp: 1.6
-  recoilSide: 0.3
-  aimFov: -18
-  aimMoveMultiplier: 0.65
-  shake: 0.05
-  killHitStop: 0.04
-  noiseRadius: 30
+  recoilSide: 0.5
+  recoilPattern:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  firstShotRecoil: 1
+  aimRecoil: 0.7
+  recoilRecovery: 0.8
+  recoilReturnSpeed: 14
+  viewPunch: 2.5
+  fovPunch: 0
+  aimFov: -12
+  aimMoveMultiplier: 0.8
+  aimSeconds: 0.12
+  scoped: 0
+  scopeFov: -55
+  scopeSway: 0.6
+  holdBreathSeconds: 3
+  magazine: 12
+  startReserve: 60
+  maxReserve: 120
+  reloadStyle: 0
+  reloadSeconds: 1.25
+  reloadRoundSeconds: 0.45
+  emptyReloadExtra: 0.3
+  infiniteAmmo: 0
+  model: {fileID: 3931909640638847970, guid: 00033c32c26273145b9e79110aa426c2, type: 3}
+  hipPosition: {x: 0.16, y: -0.17, z: 0.42}
+  aimPosition: {x: 0, y: -0.097, z: 0.4}
+  muzzlePoint: {x: 0, y: 0.067, z: 0.205}
+  ejectPoint: {x: 0.025, y: 0.08, z: 0.06}
+  shellEject: 1
+  kickBack: 0.05
+  kickRotation: 10
+  swayAmount: 1
+  bobAmount: 1
   modelSize: {x: 0.22, y: 0.08}
   bodyColor: {r: 0.14901961, g: 0.23137255, b: 0.25882354, a: 1}
   accentColor: {r: 0.7254902, g: 0.47058824, b: 0.29411766, a: 1}
   tracerColor: {r: 0.84313726, g: 0.7019608, b: 0.3529412, a: 1}
-  fireSound: {fileID: 11400000, guid: 829b2eb1b3744d14a90009964fbf1aec, type: 2}
+  shake: 0.05
+  hitStop: 0
+  killHitStop: 0.04
+  flashScale: 0.8
+  tracerEvery: 2
+  tracerLife: 0.05
+  noiseRadius: 28
+  stagger: 0.25
+  gore: 0.15
+  meleeDamage: 55
+  meleeHeavyDamage: 130
+  meleeRange: 2
+  meleeRadius: 0.35
+  meleeCooldown: 0.42
+  heavyChargeSeconds: 0.35
+  backstabMultiplier: 10
+  lunge: 3
+  projectile: 0
+  projectileSpeed: 25
+  projectileGravity: 0
+  explosionRadius: 4
+  projectileSize: 0.14
+  explosionSound: {fileID: 0}
+  fireSound: {fileID: 11400000, guid: 63abd5aab269c6c4fb44f1bc85d4023f, type: 2}
   emptySound: {fileID: 11400000, guid: 0c88884a61e9766448d5e350b097b045, type: 2}
-  reloadSound: {fileID: 11400000, guid: c780a1264c46b95428e0ddf2a4cfc32c, type: 2}
+  reloadSound: {fileID: 11400000, guid: 102f4ad2be0d0b94b96fd6e66e9a6ad3, type: 2}
+  reloadInsertSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
   readySound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
+  actionSound: {fileID: 0}
+  swingSound: {fileID: 0}
+  meleeHitSound: {fileID: 0}

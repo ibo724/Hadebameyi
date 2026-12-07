@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3200d5ef3704584db8a39a17756f975, type: 3}
+  m_Name: WPN_Sniper
+  m_EditorClassIdentifier: JamKit::WeaponData
+  displayName: "Keskin Ni\u015Fanc\u0131"
+  melee: 0
+  damage: 140
+  pellets: 1
+  range: 200
+  falloffStart: 80
+  falloffEnd: 150
+  falloffMinimum: 0.9
+  headshotMultiplier: 1.6
+  penetration: 2
+  penetrationDamage: 0.75
+  penetrationDepth: 0.5
+  force: 10
+  mode: 0
+  shotsPerSecond: 0.9
+  action: 2
+  actionSeconds: 1
+  hipSpread: 7
+  aimSpread: 0
+  spreadPerShot: 6
+  maxBloom: 8
+  bloomRecovery: 6
+  moveSpread: 1.7
+  crouchSpread: 0.75
+  airSpread: 2.2
+  recoilUp: 4.5
+  recoilSide: 1
+  recoilPattern:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  firstShotRecoil: 1
+  aimRecoil: 0.9
+  recoilRecovery: 0.4
+  recoilReturnSpeed: 6
+  viewPunch: 5
+  fovPunch: 0
+  aimFov: -20
+  aimMoveMultiplier: 0.5
+  aimSeconds: 0.28
+  scoped: 1
+  scopeFov: -55
+  scopeSway: 0.7
+  holdBreathSeconds: 3.5
+  magazine: 5
+  startReserve: 20
+  maxReserve: 30
+  reloadStyle: 0
+  reloadSeconds: 2.8
+  reloadRoundSeconds: 0.45
+  emptyReloadExtra: 0.6
+  infiniteAmmo: 0
+  model: {fileID: 5735472419857472140, guid: 1d0ed7dd177bd7445967bc2af5572c57, type: 3}
+  hipPosition: {x: 0.16, y: -0.2, z: 0.22}
+  aimPosition: {x: 0, y: -0.148, z: 0.1}
+  muzzlePoint: {x: 0, y: 0.056, z: 1.11}
+  ejectPoint: {x: 0.04, y: 0.07, z: 0}
+  shellEject: 1
+  kickBack: 0.16
+  kickRotation: 18
+  swayAmount: 1
+  bobAmount: 1
+  modelSize: {x: 0.45, y: 0.25}
+  bodyColor: {r: 0.14901961, g: 0.23137255, b: 0.25882354, a: 1}
+  accentColor: {r: 0.7254902, g: 0.47058824, b: 0.29411766, a: 1}
+  tracerColor: {r: 0.84313726, g: 0.7019608, b: 0.3529412, a: 1}
+  shake: 0.25
+  hitStop: 0.04
+  killHitStop: 0.12
+  flashScale: 1.4
+  tracerEvery: 1
+  tracerLife: 0.9
+  noiseRadius: 70
+  stagger: 1
+  gore: 1
+  meleeDamage: 55
+  meleeHeavyDamage: 130
+  meleeRange: 2
+  meleeRadius: 0.35
+  meleeCooldown: 0.42
+  heavyChargeSeconds: 0.35
+  backstabMultiplier: 10
+  lunge: 3
+  projectile: 0
+  projectileSpeed: 25
+  projectileGravity: 0
+  explosionRadius: 4
+  projectileSize: 0.14
+  explosionSound: {fileID: 0}
+  fireSound: {fileID: 11400000, guid: b72adea6153157943b7161ee49481824, type: 2}
+  emptySound: {fileID: 11400000, guid: 0c88884a61e9766448d5e350b097b045, type: 2}
+  reloadSound: {fileID: 11400000, guid: 102f4ad2be0d0b94b96fd6e66e9a6ad3, type: 2}
+  reloadInsertSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
+  readySound: {fileID: 11400000, guid: a4066fb06a36496458b7b4e3c0c37460, type: 2}
+  actionSound: {fileID: 11400000, guid: a4066fb06a36496458b7b4e3c0c37460, type: 2}
+  swingSound: {fileID: 0}
+  meleeHitSound: {fileID: 0}

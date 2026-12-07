@@ -33,6 +33,8 @@ public sealed class HudController : MonoBehaviour
     public Image damageArc;
     public CanvasGroup hitMarker;
     [Tooltip("Siperdeyken görünen simge.")] public Image coverIcon;
+    [Tooltip("Dürbün görüntüsü (keskin nişancı).")] public CanvasGroup scopeRoot;
+    [Tooltip("Taşınan silahlar satırı.")] public TextMeshProUGUI slotsText;
     public RectTransform marker;
     public TextMeshProUGUI markerText;
 
@@ -45,6 +47,9 @@ public sealed class HudController : MonoBehaviour
     public static HudController Current { get; private set; }
 
     private Health health;
+    private RectTransform[] ticks = new RectTransform[0];
+    private Vector2[] tickBase = new Vector2[0];
+    private float spreadShown, hitScale = 1f;
     private float healthShown = 1f;
     private readonly Queue<(string text, float seconds)> toasts = new Queue<(string, float)>();
     private float toastUntil, subtitleUntil, damageUntil, hitUntil;
@@ -68,6 +73,16 @@ public sealed class HudController : MonoBehaviour
         if (damageArc != null) damageArc.color = UiBuild.WithAlpha(dangerColor, 0f);
         if (hitMarker != null) hitMarker.alpha = 0f;
         if (coverIcon != null) coverIcon.color = UiBuild.WithAlpha(coverIcon.color, 0f);
+        if (scopeRoot != null) scopeRoot.alpha = 0f;
+        if (crosshair != null)
+        {
+            var list = new System.Collections.Generic.List<RectTransform>();
+            foreach (RectTransform r in crosshair.GetComponentsInChildren<RectTransform>(true))
+                if (r.name.StartsWith("Cizgi")) list.Add(r);
+            ticks = list.ToArray();
+            tickBase = new Vector2[ticks.Length];
+            for (int i = 0; i < ticks.Length; i++) tickBase[i] = ticks[i].anchoredPosition;
+        }
         if (ammoRoot != null) ammoRoot.SetActive(false);
         if (objectiveRoot != null) objectiveRoot.SetActive(false);
         if (marker != null) marker.gameObject.SetActive(false);
@@ -94,7 +109,12 @@ public sealed class HudController : MonoBehaviour
         UpdateToast();
         if (subtitleGroup != null) subtitleGroup.alpha = Mathf.MoveTowards(subtitleGroup.alpha, Time.unscaledTime < subtitleUntil ? 1f : 0f, dt * 5f);
         UpdateDamage(player);
-        if (hitMarker != null) hitMarker.alpha = Mathf.MoveTowards(hitMarker.alpha, Time.unscaledTime < hitUntil ? 1f : 0f, dt * 12f);
+        if (hitMarker != null)
+        {
+            hitMarker.alpha = Mathf.MoveTowards(hitMarker.alpha, Time.unscaledTime < hitUntil ? 1f : 0f, dt * 12f);
+            hitScale = Mathf.MoveTowards(hitScale, 1f, dt * 4f);
+            hitMarker.transform.localScale = Vector3.one * hitScale;
+        }
         UpdateMarker(player);
     }
 
@@ -237,12 +257,44 @@ public sealed class HudController : MonoBehaviour
         Current.subtitleUntil = Time.unscaledTime + seconds;
     }
 
-    public static void ShowHitMarker(bool weakPoint)
+    public static void ShowHitMarker(bool weakPoint) => ShowHitMarker(weakPoint, false);
+
+    /// <summary>Hit marker: plain, headshot (accent) or kill (danger colour, larger, longer).</summary>
+    public static void ShowHitMarker(bool weakPoint, bool kill)
     {
         if (Current == null || Current.hitMarker == null) return;
-        Current.hitUntil = Time.unscaledTime + (weakPoint ? 0.18f : 0.1f);
-        foreach (Image i in Current.hitMarker.GetComponentsInChildren<Image>())
-            i.color = weakPoint ? Current.dangerColor : Current.textColor;
+        Current.hitUntil = Time.unscaledTime + (kill ? 0.32f : weakPoint ? 0.18f : 0.1f);
+        Current.hitScale = kill ? 1.7f : weakPoint ? 1.3f : 1.1f;
+        Color c = kill ? Current.dangerColor : weakPoint ? Current.accentColor : Current.textColor;
+        foreach (Image i in Current.hitMarker.GetComponentsInChildren<Image>()) i.color = c;
+    }
+
+    /// <summary>Opens the crosshair ticks to show the current spread (degrees) at the camera's vertical FOV.</summary>
+    public static void SetSpread(float degrees, float verticalFov)
+    {
+        HudController h = Current;
+        if (h == null || h.ticks.Length == 0) return;
+        float px = Mathf.Tan(degrees * Mathf.Deg2Rad) / Mathf.Tan(Mathf.Max(1f, verticalFov) * 0.5f * Mathf.Deg2Rad) * 540f;
+        h.spreadShown = Mathf.Lerp(h.spreadShown, px, 1f - Mathf.Exp(-25f * Time.unscaledDeltaTime));
+        for (int i = 0; i < h.ticks.Length; i++)
+        {
+            Vector2 b = h.tickBase[i];
+            h.ticks[i].anchoredPosition = b + b.normalized * h.spreadShown;
+        }
+    }
+
+    /// <summary>Shows the scope overlay and hides the crosshair (sniper).</summary>
+    public static void SetScope(bool on)
+    {
+        HudController h = Current;
+        if (h == null) return;
+        if (h.scopeRoot != null) h.scopeRoot.alpha = on ? 1f : 0f;
+        if (h.crosshair != null) h.crosshair.gameObject.SetActive(!on);
+    }
+
+    public static void SetSlots(string text)
+    {
+        if (Current != null && Current.slotsText != null && Current.slotsText.text != text) Current.slotsText.text = text;
     }
 
     public static void SetAmmo(int magazine, int reserve, string label = "")

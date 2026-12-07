@@ -13,31 +13,119 @@ MonoBehaviour:
   m_Name: WPN_Pompali
   m_EditorClassIdentifier: JamKit::WeaponData
   displayName: "Pompal\u0131"
+  melee: 0
+  damage: 15
+  pellets: 9
+  range: 45
+  falloffStart: 6
+  falloffEnd: 20
+  falloffMinimum: 0.25
+  headshotMultiplier: 1
+  penetration: 0
+  penetrationDamage: 0.6
+  penetrationDepth: 0.2
+  force: 9
   mode: 0
-  shotsPerSecond: 1.3
-  damage: 11
-  pellets: 8
-  hipSpread: 6
-  aimSpread: 4
-  range: 80
-  force: 1.5
+  shotsPerSecond: 1.6
+  action: 1
+  actionSeconds: 0.55
+  hipSpread: 5.5
+  aimSpread: 3.8
+  spreadPerShot: 0.5
+  maxBloom: 2
+  bloomRecovery: 5
+  moveSpread: 1.3
+  crouchSpread: 0.75
+  airSpread: 2.2
+  recoilUp: 5
+  recoilSide: 1.4
+  recoilPattern:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  firstShotRecoil: 1
+  aimRecoil: 0.85
+  recoilRecovery: 0.5
+  recoilReturnSpeed: 10
+  viewPunch: 6
+  fovPunch: 2.5
+  aimFov: -10
+  aimMoveMultiplier: 0.75
+  aimSeconds: 0.18
+  scoped: 0
+  scopeFov: -55
+  scopeSway: 0.6
+  holdBreathSeconds: 3
   magazine: 6
   startReserve: 24
-  maxReserve: 48
-  reloadSeconds: 2.4
+  maxReserve: 36
+  reloadStyle: 1
+  reloadSeconds: 0.35
+  reloadRoundSeconds: 0.48
+  emptyReloadExtra: 0.5
   infiniteAmmo: 0
-  recoilUp: 3.5
-  recoilSide: 0.8
-  aimFov: -18
-  aimMoveMultiplier: 0.65
-  shake: 0.18
-  killHitStop: 0.04
-  noiseRadius: 30
+  model: {fileID: 7461868523267228308, guid: 181cc48410463e64ebc21e04fb9178ea, type: 3}
+  hipPosition: {x: 0.17, y: -0.2, z: 0.27}
+  aimPosition: {x: 0, y: -0.108, z: 0.32}
+  muzzlePoint: {x: 0, y: 0.078, z: 0.7}
+  ejectPoint: {x: 0.035, y: 0.08, z: 0.05}
+  shellEject: 1
+  kickBack: 0.14
+  kickRotation: 22
+  swayAmount: 1
+  bobAmount: 1
   modelSize: {x: 0.5, y: 0.3}
   bodyColor: {r: 0.14901961, g: 0.23137255, b: 0.25882354, a: 1}
   accentColor: {r: 0.7254902, g: 0.47058824, b: 0.29411766, a: 1}
   tracerColor: {r: 0.84313726, g: 0.7019608, b: 0.3529412, a: 1}
-  fireSound: {fileID: 11400000, guid: 829b2eb1b3744d14a90009964fbf1aec, type: 2}
+  shake: 0.35
+  hitStop: 0.02
+  killHitStop: 0.07
+  flashScale: 1.8
+  tracerEvery: 1
+  tracerLife: 0.05
+  noiseRadius: 45
+  stagger: 0.85
+  gore: 0.95
+  meleeDamage: 55
+  meleeHeavyDamage: 130
+  meleeRange: 2
+  meleeRadius: 0.35
+  meleeCooldown: 0.42
+  heavyChargeSeconds: 0.35
+  backstabMultiplier: 10
+  lunge: 3
+  projectile: 0
+  projectileSpeed: 25
+  projectileGravity: 0
+  explosionRadius: 4
+  projectileSize: 0.14
+  explosionSound: {fileID: 0}
+  fireSound: {fileID: 11400000, guid: cca17af55bbec77479ec5d98ac22ee88, type: 2}
   emptySound: {fileID: 11400000, guid: 0c88884a61e9766448d5e350b097b045, type: 2}
-  reloadSound: {fileID: 11400000, guid: c780a1264c46b95428e0ddf2a4cfc32c, type: 2}
-  readySound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
+  reloadSound: {fileID: 0}
+  reloadInsertSound: {fileID: 11400000, guid: 72ff52d2ecc999340a8fcdbd025cdf9d, type: 2}
+  readySound: {fileID: 11400000, guid: 9dde6c99d39b9284587578db2146e722, type: 2}
+  actionSound: {fileID: 11400000, guid: 9dde6c99d39b9284587578db2146e722, type: 2}
+  swingSound: {fileID: 0}
+  meleeHitSound: {fileID: 0}

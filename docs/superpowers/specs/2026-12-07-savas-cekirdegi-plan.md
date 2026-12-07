@@ -69,3 +69,11 @@ Her aşama ayrı commit'lenir, açık Unity'de derlenir, testleri çalıştırı
 - EditMode testleri: hasar düşüşü, delip geçme, tepme deseni, 3 silah değiş tokuşu, siper sınıflama, rol dağıtımı, fayda puanları.
 - Play: sanal gamepad ve yansıma ile; her aşamada ekran görüntüsü ve sayısal ölçüm (isabet, TTK, düşman durumları).
 - Kulakla ve elle his kontrolü Halil'de; ayarlar bu yüzden veri dosyalarında.
+
+## İlerleme
+
+| Aşama | Durum | Not |
+|---|---|---|
+| A1 | Bitti (7 Aralık, `4c6f5e2`) | Siper ve eğilme, tuşlar, Vitrin Siper odası, 3 test |
+| A2 | Bitti (7 Aralık) | 6 silah + bıçak, `WeaponBallistics` (düşüş, delme, kafa bonusu, bir gövdeye tek isabet), `WeaponViewmodel` (AssetPack modelleri, yay tepmesi, alev, kovan, iz, bıçak kesme / saplama), 3 silah yuvası ve F ile değiştirme, dürbün ve nefes tutma, dinamik nişangâh, 14 yeni ses, 9 test. Ölçümler: taramalı 30 mermide ≈12° tırmanır; magnum 60 canlık mankeni tek atar; pompalı 4 m'de öldürür. Kulakla ve elle his kontrolü Halil'de. |
+| A3 | Sırada | |

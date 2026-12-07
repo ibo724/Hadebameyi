@@ -13,30 +13,108 @@ MonoBehaviour:
   m_Name: WPN_Roketatar
   m_EditorClassIdentifier: JamKit::WeaponData
   displayName: Roketatar
-  mode: 0
-  shotsPerSecond: 0.9
+  melee: 0
   damage: 110
   pellets: 1
+  range: 120
+  falloffStart: 200
+  falloffEnd: 200
+  falloffMinimum: 1
+  headshotMultiplier: 1
+  penetration: 0
+  penetrationDamage: 0.6
+  penetrationDepth: 0.2
+  force: 12
+  mode: 0
+  shotsPerSecond: 0.9
+  action: 0
+  actionSeconds: 0.6
   hipSpread: 1.5
   aimSpread: 0.3
-  range: 80
-  force: 12
+  spreadPerShot: 0
+  maxBloom: 0
+  bloomRecovery: 5
+  moveSpread: 1.7
+  crouchSpread: 0.75
+  airSpread: 2.2
+  recoilUp: 5
+  recoilSide: 0.6
+  recoilPattern:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  firstShotRecoil: 1
+  aimRecoil: 0.9
+  recoilRecovery: 0.5
+  recoilReturnSpeed: 8
+  viewPunch: 4
+  fovPunch: 2
+  aimFov: -12
+  aimMoveMultiplier: 0.6
+  aimSeconds: 0.25
+  scoped: 0
+  scopeFov: -55
+  scopeSway: 0.6
+  holdBreathSeconds: 3
   magazine: 1
   startReserve: 5
   maxReserve: 10
+  reloadStyle: 0
   reloadSeconds: 1.7
+  reloadRoundSeconds: 0.45
+  emptyReloadExtra: 0
   infiniteAmmo: 0
-  recoilUp: 5
-  recoilSide: 0.6
-  aimFov: -18
-  aimMoveMultiplier: 0.65
-  shake: 0.3
-  killHitStop: 0.04
-  noiseRadius: 30
+  model: {fileID: 6069360332924745514, guid: 2051a653176694e4798228b5e82b555c, type: 3}
+  hipPosition: {x: 0.2, y: -0.22, z: 0.22}
+  aimPosition: {x: 0, y: -0.225, z: 0.3}
+  muzzlePoint: {x: 0, y: 0.125, z: 0.74}
+  ejectPoint: {x: 0.035, y: 0.06, z: 0.05}
+  shellEject: 0
+  kickBack: 0.2
+  kickRotation: 12
+  swayAmount: 1
+  bobAmount: 1
   modelSize: {x: 0.7, y: 0.4}
   bodyColor: {r: 0.14901961, g: 0.23137255, b: 0.25882354, a: 1}
   accentColor: {r: 0.7254902, g: 0.47058824, b: 0.29411766, a: 1}
   tracerColor: {r: 0.7529412, g: 0.3137255, b: 0.23529412, a: 1}
+  shake: 0.3
+  hitStop: 0
+  killHitStop: 0.06
+  flashScale: 2
+  tracerEvery: 0
+  tracerLife: 0.05
+  noiseRadius: 60
+  stagger: 1
+  gore: 1
+  meleeDamage: 55
+  meleeHeavyDamage: 130
+  meleeRange: 2
+  meleeRadius: 0.35
+  meleeCooldown: 0.42
+  heavyChargeSeconds: 0.35
+  backstabMultiplier: 10
+  lunge: 3
   projectile: 1
   projectileSpeed: 26
   projectileGravity: 0
@@ -45,5 +123,9 @@ MonoBehaviour:
   explosionSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
   fireSound: {fileID: 11400000, guid: bfab60f82e6629d439a5ec121e55ba94, type: 2}
   emptySound: {fileID: 11400000, guid: 0c88884a61e9766448d5e350b097b045, type: 2}
-  reloadSound: {fileID: 11400000, guid: c780a1264c46b95428e0ddf2a4cfc32c, type: 2}
+  reloadSound: {fileID: 11400000, guid: 102f4ad2be0d0b94b96fd6e66e9a6ad3, type: 2}
+  reloadInsertSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
   readySound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
+  actionSound: {fileID: 0}
+  swingSound: {fileID: 0}
+  meleeHitSound: {fileID: 0}

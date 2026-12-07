@@ -18,6 +18,7 @@ public static class ImpactEffects
 
     public static void Hit(RaycastHit hit, bool character)
     {
+        if (!Application.isPlaying) return; // edit-mode tests fire bullets too
         Ensure();
         AudioService.Play(character ? SurfaceAudio.CharacterImpact : SurfaceAudio.Impact(hit.collider), hit.point);
         EmitSparks(hit.point, hit.normal, character ? 6 : 10);

@@ -25,6 +25,12 @@ public struct DamageInfo
     public float Force;
     /// <summary>Set by Hitbox when a weak point (head) was hit.</summary>
     public bool WeakPoint;
+    /// <summary>0..1: how hard the hit staggers (interrupts) the target. Weapons set it.</summary>
+    public float Stagger;
+    /// <summary>0..1: how violently the hit can tear the body apart (gibs, severed limbs).</summary>
+    public float Gore;
+    /// <summary>The body part that was hit, if any (set by Hitbox).</summary>
+    public Hitbox HitPart;
 
     public DamageInfo(float amount, DamageType type, GameObject source, Vector3 point, Vector3 direction, float force = 0f)
     {
@@ -35,6 +41,9 @@ public struct DamageInfo
         Direction = direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector3.zero;
         Force = force;
         WeakPoint = false;
+        Stagger = 0f;
+        Gore = 0f;
+        HitPart = null;
     }
 }
 

@@ -5,15 +5,24 @@ using UnityEngine;
 /// <summary>Showcase rooms for weapons, practice targets and an enemy encounter.</summary>
 public static class VitrinRooms_Combat
 {
-    [VitrinRoom(50, "SİLAHLAR\n1-4 / tekerlek: silah · sol tık: ateş · sağ tık: nişan · R: şarjör · V: dipçik · G: bomba · Q/E: eğil")]
+    [VitrinRoom(50, "SİLAHLAR\nEn fazla 3 silah taşınır: doluyken F ile değiştir · 1-3 / tekerlek · sağ tık: nişan · R: şarjör · V: bıçak (basılı tut: saplama) · G: bomba")]
     public static void Room_Silahlar(VitrinContext ctx)
     {
-        Pickup(ctx, "Tufek", new Vector3(-6f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Tufek"));
-        Pickup(ctx, "Pompali", new Vector3(-2.5f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Pompali"));
-        Pickup(ctx, "Roketatar", new Vector3(1f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Roketatar"));
-        Pickup(ctx, "Cephane", new Vector3(4.5f, 0f, -4f), PickupKind.Ammo, null);
-        Pickup(ctx, "Bomba", new Vector3(7f, 0f, -4f), PickupKind.Grenade, null);
-        ctx.Label("Tüfek · Pompalı · Roketatar · Cephane · Bomba", new Vector3(0.5f, 2.2f, -4.8f));
+        (string id, string file)[] guns =
+        {
+            ("Tabanca", "WPN_Tabanca"), ("Magnum", "WPN_Magnum"), ("Pompali", "WPN_Pompali"),
+            ("Taramali", "WPN_Taramali"), ("Sniper", "WPN_Sniper"), ("Roketatar", "WPN_Roketatar"),
+        };
+        for (int i = 0; i < guns.Length; i++)
+        {
+            WeaponData w = JamKitWeaponAssets.Get(guns[i].file);
+            Vector3 at = new Vector3(-6.5f + i * 1.85f, 0f, -4.5f);
+            Pickup(ctx, guns[i].id, at, PickupKind.Weapon, w);
+            if (w != null) ctx.Label(w.displayName, at + new Vector3(0f, 1.75f, -0.45f), 0f, 0.035f);
+        }
+        Pickup(ctx, "Cephane", new Vector3(4.6f, 0f, -4.5f), PickupKind.Ammo, null);
+        Pickup(ctx, "Bomba", new Vector3(6.45f, 0f, -4.5f), PickupKind.Grenade, null);
+        ctx.Label("Cephane · Bomba", new Vector3(5.5f, 1.75f, -4.95f), 0f, 0.035f);
 
         for (int i = 0; i < 3; i++)
         {
@@ -50,6 +59,8 @@ public static class VitrinRooms_Combat
         pickup.kind = kind;
         pickup.weapon = weapon;
         pickup.ammo = 60;
+        // Weapons wait to be taken with F when the hands are full; ammo and grenades on touch.
+        pickup.collectOnTouch = true;
         if (kind == PickupKind.Grenade) pickup.amount = 2;
         pickup.respawnSeconds = small ? 8f : 0f;
         pickup.sound = JamKitAudioSetup.Cue("Toplama");

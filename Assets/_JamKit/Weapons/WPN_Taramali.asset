@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3200d5ef3704584db8a39a17756f975, type: 3}
+  m_Name: WPN_Taramali
+  m_EditorClassIdentifier: JamKit::WeaponData
+  displayName: "Taramal\u0131"
+  melee: 0
+  damage: 21
+  pellets: 1
+  range: 100
+  falloffStart: 30
+  falloffEnd: 70
+  falloffMinimum: 0.65
+  headshotMultiplier: 1.1
+  penetration: 1
+  penetrationDamage: 0.5
+  penetrationDepth: 0.12
+  force: 2.5
+  mode: 1
+  shotsPerSecond: 11
+  action: 0
+  actionSeconds: 0.6
+  hipSpread: 2.6
+  aimSpread: 0.35
+  spreadPerShot: 0.32
+  maxBloom: 3.2
+  bloomRecovery: 7
+  moveSpread: 1.8
+  crouchSpread: 0.75
+  airSpread: 2.2
+  recoilUp: 0.75
+  recoilSide: 0.45
+  recoilPattern:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.15
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.35
+      value: 0.9
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.55
+      value: -0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.8
+      value: -1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  firstShotRecoil: 1.4
+  aimRecoil: 0.65
+  recoilRecovery: 0.6
+  recoilReturnSpeed: 9
+  viewPunch: 1.2
+  fovPunch: 0
+  aimFov: -20
+  aimMoveMultiplier: 0.65
+  aimSeconds: 0.2
+  scoped: 0
+  scopeFov: -55
+  scopeSway: 0.6
+  holdBreathSeconds: 3
+  magazine: 30
+  startReserve: 120
+  maxReserve: 240
+  reloadStyle: 0
+  reloadSeconds: 2.1
+  reloadRoundSeconds: 0.45
+  emptyReloadExtra: 0.4
+  infiniteAmmo: 0
+  model: {fileID: 92127507972633398, guid: 39b7f5c10e7ff6149b8230b08953646b, type: 3}
+  hipPosition: {x: 0.17, y: -0.2, z: 0.28}
+  aimPosition: {x: 0, y: -0.19, z: 0.24}
+  muzzlePoint: {x: 0, y: 0.062, z: 0.7}
+  ejectPoint: {x: 0.03, y: 0.07, z: 0.1}
+  shellEject: 1
+  kickBack: 0.045
+  kickRotation: 5
+  swayAmount: 1
+  bobAmount: 1
+  modelSize: {x: 0.45, y: 0.25}
+  bodyColor: {r: 0.14901961, g: 0.23137255, b: 0.25882354, a: 1}
+  accentColor: {r: 0.7254902, g: 0.47058824, b: 0.29411766, a: 1}
+  tracerColor: {r: 0.84313726, g: 0.7019608, b: 0.3529412, a: 1}
+  shake: 0.05
+  hitStop: 0
+  killHitStop: 0.04
+  flashScale: 1
+  tracerEvery: 2
+  tracerLife: 0.05
+  noiseRadius: 35
+  stagger: 0.18
+  gore: 0.3
+  meleeDamage: 55
+  meleeHeavyDamage: 130
+  meleeRange: 2
+  meleeRadius: 0.35
+  meleeCooldown: 0.42
+  heavyChargeSeconds: 0.35
+  backstabMultiplier: 10
+  lunge: 3
+  projectile: 0
+  projectileSpeed: 25
+  projectileGravity: 0
+  explosionRadius: 4
+  projectileSize: 0.14
+  explosionSound: {fileID: 0}
+  fireSound: {fileID: 11400000, guid: b8f4ecea0dc6849478f2f20f2fe61965, type: 2}
+  emptySound: {fileID: 11400000, guid: 0c88884a61e9766448d5e350b097b045, type: 2}
+  reloadSound: {fileID: 11400000, guid: 102f4ad2be0d0b94b96fd6e66e9a6ad3, type: 2}
+  reloadInsertSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
+  readySound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
+  actionSound: {fileID: 0}
+  swingSound: {fileID: 0}
+  meleeHitSound: {fileID: 0}

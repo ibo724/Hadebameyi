@@ -28,14 +28,18 @@ public sealed class Pickup : MonoBehaviour, IInteractable
     [Tooltip("Can paketi miktarı.")] public float healAmount = 35f;
     [Tooltip("Silah ya da cephane türü (cephanede boşsa elindeki silah).")] public WeaponData weapon;
     [Min(1), Tooltip("Cephane miktarı.")] public int ammo = 30;
+    [Tooltip("Silah: şarjördeki mermi (-1 = silahın dolu şarjörü). Bırakılan silahlar kendi sayısını taşır.")] public int weaponMagazine = -1;
+    [Tooltip("Silah: yedek mermi (-1 = silahın başlangıç yedeği).")] public int weaponReserve = -1;
+    [Tooltip("Silah: üstünde silahın kendi modelini göster.")] public bool showWeaponModel = true;
     [Range(0.05f, 1f), Tooltip("Fener pili: dolu pilin bu oranı kadar doldurur.")] public float charge = 0.5f;
-    [Tooltip("Açık: üstünden geçince alınır. Kapalı: bakıp E'ye basınca.")] public bool collectOnTouch = true;
+    [Tooltip("Açık: üstünden geçince alınır. Kapalı: bakıp F'ye basınca. Silah: eller doluysa F ile değiştirilir.")] public bool collectOnTouch = true;
     [Tooltip("Bu kadar saniye sonra yeniden çıkar (0 = bir kez).")] public float respawnSeconds;
     [Tooltip("Hareketli görsel (boşsa ilk çocuk).")] public Transform visual;
     public SoundCue sound;
     public UnityEvent onCollected = new UnityEvent();
 
     private Vector3 visualHome;
+    private Transform weaponVisual;
     private float hiddenUntil = -1f;
     private Collider[] colliders;
     private Renderer[] renderers;
@@ -50,6 +54,29 @@ public sealed class Pickup : MonoBehaviour, IInteractable
         renderers = GetComponentsInChildren<Renderer>();
         if (collectOnTouch)
             foreach (Collider c in colliders) c.isTrigger = true;
+    }
+
+    private void Start()
+    {
+        if (kind == PickupKind.Weapon) RefreshWeaponVisual();
+    }
+
+    /// <summary>Shows the weapon's own model (and hides the placeholder shape) on weapon pickups.</summary>
+    private void RefreshWeaponVisual()
+    {
+        if (weaponVisual != null) Destroy(weaponVisual.gameObject);
+        weaponVisual = null;
+        if (!showWeaponModel || weapon == null || weapon.model == null || visual == null) return;
+        foreach (Renderer r in visual.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+        GameObject go = Instantiate(weapon.model, visual, false);
+        go.name = "SilahModeli";
+        go.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        go.transform.localScale = Vector3.one / Mathf.Max(0.01f, visual.lossyScale.x);
+        foreach (Collider c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
+        foreach (MonoBehaviour b in go.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(b);
+        weaponVisual = go.transform;
+        renderers = GetComponentsInChildren<Renderer>();
+        foreach (Renderer r in visual.GetComponentsInChildren<Renderer>(true)) r.enabled = r.transform.IsChildOf(weaponVisual);
     }
 
     private void Update()
@@ -82,8 +109,19 @@ public sealed class Pickup : MonoBehaviour, IInteractable
                 break;
             case PickupKind.Weapon:
                 var arsenal = collector.GetComponent<PlayerWeapons>();
-                if (arsenal == null || weapon == null || !arsenal.Give(weapon)) return false;
-                HudController.Toast($"+ {weapon.displayName}", 1.8f);
+                if (arsenal == null || weapon == null) return false;
+                if (arsenal.Owns(weapon))
+                {
+                    int rounds = (weaponMagazine >= 0 ? weaponMagazine : weapon.magazine) + Mathf.Max(0, weaponReserve);
+                    if (!arsenal.AddAmmo(weapon, Mathf.Max(1, rounds))) return false;
+                    HudController.Toast($"+{rounds} MERMİ ({weapon.displayName})", 1.5f);
+                }
+                else
+                {
+                    if (arsenal.IsFull) return false; // full hands: swap with the interact key instead
+                    arsenal.Swap(weapon, weaponMagazine, weaponReserve);
+                    HudController.Toast($"+ {weapon.displayName}", 1.8f);
+                }
                 break;
             case PickupKind.Ammo:
                 var guns = collector.GetComponent<PlayerWeapons>();
@@ -139,14 +177,47 @@ public sealed class Pickup : MonoBehaviour, IInteractable
 
     public string GetPrompt(Interactor who)
     {
+        if (hiddenUntil > 0f) return "";
+        if (NeedsSwap(who, out PlayerWeapons arsenal))
+            return $"Değiştir: {weapon.displayName} (elindeki {arsenal.Active?.data.displayName} bırakılır)";
         if (collectOnTouch) return "";
         if (kind == PickupKind.Item && item != null) return $"Al: {item.displayName}";
         if (kind == PickupKind.Weapon && weapon != null) return $"Al: {weapon.displayName}";
         return "Al";
     }
 
-    public bool CanInteract(Interactor who) => !collectOnTouch && hiddenUntil < 0f;
-    public void Interact(Interactor who) => TryCollect(who.transform.root.gameObject);
+    public bool CanInteract(Interactor who) => hiddenUntil < 0f && (!collectOnTouch || NeedsSwap(who, out _));
+
+    public void Interact(Interactor who)
+    {
+        if (NeedsSwap(who, out PlayerWeapons arsenal))
+        {
+            // The pickup now holds the weapon that was in the player's hands, with its ammo.
+            PlayerWeapons.Slot dropped = arsenal.Swap(weapon, weaponMagazine, weaponReserve);
+            HudController.Toast($"+ {weapon.displayName}", 1.8f);
+            if (sound != null) AudioService.Play(sound, transform.position);
+            if (dropped == null)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+            weapon = dropped.data;
+            weaponMagazine = dropped.magazine;
+            weaponReserve = dropped.reserve;
+            RefreshWeaponVisual();
+            return;
+        }
+        TryCollect(who.transform.root.gameObject);
+    }
+
+    /// <summary>A weapon the player does not carry while all weapon slots are full.</summary>
+    private bool NeedsSwap(Interactor who, out PlayerWeapons arsenal)
+    {
+        arsenal = null;
+        if (kind != PickupKind.Weapon || weapon == null || weapon.melee || who == null) return false;
+        arsenal = who.GetComponent<PlayerWeapons>();
+        return arsenal != null && arsenal.IsFull && !arsenal.Owns(weapon);
+    }
     public void Deny(Interactor who) { }
     public void SetFocused(bool focused) { }
 }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66eec52c99305224097d3c463d6e4f17, type: 3}
+  m_Name: Cue_Bicak_Savur
+  m_EditorClassIdentifier: JamKit::SoundCue
+  clips:
+  - {fileID: 8300000, guid: 824e17eb7a0a11b44abdaec0b829e83c, type: 3}
+  - {fileID: 8300000, guid: 72de2414bffb40d4fa85b1ff992ff2db, type: 3}
+  - {fileID: 8300000, guid: ace1b611a34ae4b4fad37d9d3e15d0a1, type: 3}
+  bus: 1
+  volume: 0.6
+  volumeVariance: 0.1
+  pitch: 1
+  pitchVariance: 0.08
+  cooldown: 0.03
+  avoidRepeat: 1
+  loop: 0
+  spatialBlend: 0
+  minDistance: 1.5
+  maxDistance: 30
+  priority: 128

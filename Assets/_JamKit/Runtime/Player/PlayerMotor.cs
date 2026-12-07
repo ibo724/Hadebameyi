@@ -33,6 +33,8 @@ public sealed class PlayerMotor : MonoBehaviour
     public Vector3 ViewOffset { get; set; }
     /// <summary>Extra camera roll in degrees (lean).</summary>
     public float ViewRoll { get; set; }
+    /// <summary>Extra view rotation in degrees (x = pitch up, y = yaw right): scope sway. Bullets follow it.</summary>
+    public Vector2 ViewSway { get; set; }
     /// <summary>Eye position without lean or peek offsets (for collision checks of those offsets).</summary>
     public Vector3 BaseEyePosition => transform.TransformPoint(new Vector3(0f, height * Data.eyeRatio, 0f));
     public bool Grounded { get; private set; }
@@ -201,7 +203,7 @@ public sealed class PlayerMotor : MonoBehaviour
         if (cameraRoot != null)
         {
             cameraRoot.localPosition = new Vector3(0f, height * d.eyeRatio + bob + landOffset, 0f) + ViewOffset;
-            cameraRoot.localRotation = Quaternion.Euler(Mathf.Clamp(pitch + lookKick.x, -89f, 89f), lookKick.y, ViewRoll);
+            cameraRoot.localRotation = Quaternion.Euler(Mathf.Clamp(pitch + lookKick.x - ViewSway.x, -89f, 89f), lookKick.y + ViewSway.y, ViewRoll);
         }
         if (viewCamera != null)
         {
@@ -253,6 +255,14 @@ public sealed class PlayerMotor : MonoBehaviour
     }
 
     /// <summary>Recoil-style camera kick in degrees (up, right) that recovers over time.</summary>
+    /// <summary>Moves the aim itself (recoil climb): positive up raises the view, positive right turns right.</summary>
+    public void AddAim(float up, float right)
+    {
+        PlayerData d = Data;
+        pitch = Mathf.Clamp(pitch - up, d.minPitch, d.maxPitch);
+        transform.Rotate(0f, right, 0f, Space.World);
+    }
+
     public void AddLookKick(float up, float right)
     {
         lookKick.x -= up;

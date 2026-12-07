@@ -16,6 +16,7 @@ public sealed class Hitbox : MonoBehaviour, IDamageable
         if (Target == null) return 0f;
         info.Amount *= multiplier;
         info.WeakPoint |= weakPoint;
+        info.HitPart = this;
         return Target.ApplyDamage(info);
     }
 }

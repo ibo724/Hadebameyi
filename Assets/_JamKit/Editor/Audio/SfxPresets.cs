@@ -34,6 +34,17 @@ public static class SfxPresets
         yield return ("Arayüz/Bildirim", UiNotify);
         yield return ("Arayüz/Panel açılışı", UiPanel);
         yield return ("Nişancı/Tabanca", Pistol);
+        yield return ("Nişancı/Magnum", Magnum);
+        yield return ("Nişancı/Keskin nişancı", Sniper);
+        yield return ("Nişancı/Pompa çekme", PumpRack);
+        yield return ("Nişancı/Sürgü çekme", BoltCycle);
+        yield return ("Nişancı/Şarjör çıkar", MagOut);
+        yield return ("Nişancı/Şarjör tak", MagIn);
+        yield return ("Nişancı/Fişek sürme", ShellIn);
+        yield return ("Nişancı/Bıçak savurma", KnifeSwing);
+        yield return ("Nişancı/Bıçak saplama", KnifeStab);
+        yield return ("Nişancı/Kafa vuruşu", HeadshotCrack);
+        yield return ("Nişancı/Öldürme onayı", KillConfirm);
         yield return ("Nişancı/Tüfek", Rifle);
         yield return ("Nişancı/Pompalı", Shotgun);
         yield return ("Nişancı/Roket fırlatma", Rocket);
@@ -334,6 +345,120 @@ public static class SfxPresets
         p.Add(SfxSource.Noise, 0f, 0.2f, 0.06f, 0.06f).Shape(SfxShape.Swell).Band(600f, 4000f);
         p.Add(SfxSource.Sine, 120f, 0.6f, 0.001f, 0.05f, 0.1f).Glide(60f, 0.02f);
         p.Add(SfxSource.Noise, 0f, 0.5f, 0.001f, 0.03f, 0.1f).Low(900f);
+        return p;
+    }
+
+    private static SfxPatch Magnum()
+    {
+        var p = P("Magnum", SfxCategory.Weapon, 0.9f, 80);
+        p.drive = 0.5f;
+        p.room = 0.35f;
+        p.roomSize = 0.5f;
+        p.Add(SfxSource.Sine, 120f, 0.9f, 0.0005f, 0.09f).Glide(40f, 0.03f);
+        p.Add(SfxSource.Noise, 0f, 0.9f, 0.0003f, 0.025f).High(900f);
+        p.Add(SfxSource.Noise, 0f, 0.55f, 0.001f, 0.16f).Low(1400f);
+        p.Add(SfxSource.Noise, 0f, 0.3f, 0.02f, 0.35f, 0.03f).Low(500f);
+        p.Add(SfxSource.Metal, 1800f, 0.04f, 0.001f, 0.05f);
+        return p;
+    }
+
+    private static SfxPatch Sniper()
+    {
+        var p = P("Sniper", SfxCategory.Weapon, 1.6f, 81);
+        p.drive = 0.45f;
+        p.room = 0.5f;
+        p.roomSize = 0.9f;
+        p.Add(SfxSource.Noise, 0f, 1f, 0.0002f, 0.012f).High(2500f);
+        p.Add(SfxSource.Sine, 160f, 0.8f, 0.0005f, 0.07f).Glide(50f, 0.02f);
+        p.Add(SfxSource.Noise, 0f, 0.5f, 0.001f, 0.12f).Low(1200f);
+        p.Add(SfxSource.Noise, 0f, 0.35f, 0.05f, 0.7f, 0.06f).Low(700f);
+        return p;
+    }
+
+    private static SfxPatch PumpRack()
+    {
+        var p = P("Pompa", SfxCategory.Weapon, 0.45f, 82);
+        p.Add(SfxSource.Noise, 0f, 0.4f, 0.0005f, 0.015f).Band(600f, 3000f);
+        p.Add(SfxSource.Metal, 900f, 0.12f, 0.0005f, 0.03f);
+        p.Add(SfxSource.Noise, 0f, 0.45f, 0.0005f, 0.02f, 0.2f).Band(500f, 2500f);
+        p.Add(SfxSource.Metal, 1300f, 0.15f, 0.0005f, 0.04f, 0.2f);
+        p.Add(SfxSource.Sine, 180f, 0.2f, 0.001f, 0.03f, 0.21f);
+        return p;
+    }
+
+    private static SfxPatch BoltCycle()
+    {
+        var p = P("Surgu", SfxCategory.Weapon, 0.6f, 83);
+        p.Add(SfxSource.Metal, 2100f, 0.08f, 0.0005f, 0.02f);
+        p.Add(SfxSource.Noise, 0f, 0.25f, 0.02f, 0.06f, 0.06f).Shape(SfxShape.Swell).Band(800f, 4000f);
+        p.Add(SfxSource.Metal, 1500f, 0.1f, 0.0005f, 0.03f, 0.14f);
+        p.Add(SfxSource.Noise, 0f, 0.25f, 0.02f, 0.06f, 0.25f).Shape(SfxShape.Swell).Band(800f, 4000f);
+        p.Add(SfxSource.Metal, 1700f, 0.12f, 0.0005f, 0.03f, 0.33f);
+        p.Add(SfxSource.Metal, 2400f, 0.12f, 0.0005f, 0.03f, 0.42f);
+        p.Add(SfxSource.Sine, 220f, 0.15f, 0.001f, 0.03f, 0.42f);
+        return p;
+    }
+
+    private static SfxPatch MagOut()
+    {
+        var p = P("SarjorCikar", SfxCategory.Weapon, 0.2f, 84);
+        p.Add(SfxSource.Noise, 0f, 0.3f, 0.02f, 0.05f).Shape(SfxShape.Swell).Band(500f, 3000f);
+        p.Add(SfxSource.Metal, 1200f, 0.1f, 0.0005f, 0.04f, 0.05f);
+        p.Add(SfxSource.Noise, 0f, 0.2f, 0.001f, 0.03f, 0.09f).Low(800f);
+        return p;
+    }
+
+    private static SfxPatch MagIn()
+    {
+        var p = P("SarjorTak", SfxCategory.Weapon, 0.15f, 85);
+        p.Add(SfxSource.Metal, 1600f, 0.15f, 0.0005f, 0.03f);
+        p.Add(SfxSource.Noise, 0f, 0.45f, 0.0005f, 0.02f).Band(400f, 2500f);
+        p.Add(SfxSource.Sine, 150f, 0.2f, 0.001f, 0.03f);
+        return p;
+    }
+
+    private static SfxPatch ShellIn()
+    {
+        var p = P("FisekSur", SfxCategory.Weapon, 0.08f, 86);
+        p.Add(SfxSource.Metal, 2600f, 0.08f, 0.0005f, 0.015f);
+        p.Add(SfxSource.Noise, 0f, 0.25f, 0.0005f, 0.01f).Band(1000f, 5000f);
+        p.Add(SfxSource.Sine, 300f, 0.06f, 0.001f, 0.015f, 0.02f);
+        return p;
+    }
+
+    private static SfxPatch KnifeSwing()
+    {
+        var p = P("BicakSavur", SfxCategory.Impact, 0.18f, 87);
+        p.Add(SfxSource.Noise, 0f, 0.45f, 0.05f, 0.09f).Shape(SfxShape.Swell).Band(900f, 6000f);
+        p.Add(SfxSource.Noise, 0f, 0.2f, 0.04f, 0.07f).Shape(SfxShape.Swell).Band(3000f, 9000f);
+        return p;
+    }
+
+    private static SfxPatch KnifeStab()
+    {
+        var p = P("BicakSaplama", SfxCategory.Impact, 0.25f, 88);
+        p.drive = 0.25f;
+        p.Add(SfxSource.Noise, 0f, 0.6f, 0.001f, 0.05f).Low(600f);
+        p.Add(SfxSource.Sine, 90f, 0.5f, 0.001f, 0.05f).Glide(55f, 0.02f);
+        p.Add(SfxSource.Noise, 0f, 0.3f, 0.005f, 0.09f, 0.02f).Band(300f, 1500f).Lfo(30f, 0.6f);
+        return p;
+    }
+
+    private static SfxPatch HeadshotCrack()
+    {
+        var p = P("KafaVurusu", SfxCategory.Impact, 0.18f, 89);
+        p.drive = 0.4f;
+        p.Add(SfxSource.Noise, 0f, 0.7f, 0.0003f, 0.015f).High(1800f);
+        p.Add(SfxSource.Noise, 0f, 0.5f, 0.002f, 0.06f, 0.005f).Band(200f, 1200f).Lfo(40f, 0.5f);
+        p.Add(SfxSource.Sine, 140f, 0.35f, 0.001f, 0.04f).Glide(70f, 0.015f);
+        return p;
+    }
+
+    private static SfxPatch KillConfirm()
+    {
+        var p = P("Oldurme", SfxCategory.Impact, 0.25f, 90);
+        p.Add(SfxSource.Sine, 70f, 0.6f, 0.001f, 0.12f).Glide(45f, 0.05f);
+        p.Add(SfxSource.Noise, 0f, 0.3f, 0.0005f, 0.01f).High(3000f);
         return p;
     }
 

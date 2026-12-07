@@ -21,10 +21,11 @@ Planın tamamı: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`.
 | Kullan (etkileşim) | F | Y |
 | Ateş / nişan | Sol / sağ fare | sağ / sol tetik |
 | Şarjör | R | X |
-| Yakın dövüş | V | sağ çubuğa bas |
+| Bıçak (dokun: kesme, basılı tut: saplama) | V | sağ çubuğa bas |
 | Sola / sağa eğil | Q / E | yön sol / yön sağ |
 | El bombası / fener | G / T | yön aşağı / yön yukarı |
-| Silah seç | 1–4, tekerlek | omuz tuşları |
+| Silah seç | 1–3, tekerlek | omuz tuşları |
+| Nişanlı dürbünde nefes tut | Sol Shift | sol çubuğa bas |
 | Duraklat | Esc | Start |
 
 Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aralık'ta Q/E eğilmeye verildi; etkileşim F'ye, bomba G'ye, fener T'ye taşındı). Kod girdiyi yalnız `GameInput` sınıfından okur; eski `Input.GetKey` projede çalışmaz.
@@ -136,11 +137,11 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aral�
 - Vitrin'deki "Taşı · fırlat · yerleştir" odası: iki pil ve iki yuva (kapı açılır), kasa ve plaka (ikinci kapı), itilecek ağır kasa, mankene fırlatılacak kutular.
 
 ### Nişancı paketi (C1–C5)
-- **Silah** (`Create → Hadebameyi → Silah`, `WPN_`): atış hızı, tek / otomatik / seri, hasar, saçma sayısı, yayılma (belden ve nişanda), menzil, şarjör ve yedek, doldurma süresi, geri tepme, nişan alınca görüş açısı ve yavaşlama, sarsıntı, sesler. Hazır: `WPN_Tabanca`, `WPN_Tufek`, `WPN_Pompali`, `WPN_Roketatar`.
-- Oyuncudaki **Oyuncu Silahları**: 4 yuva; 1–4, tekerlek ve omuz tuşlarıyla geçiş; R ile şarjör; sağ tık ile nişan. Silah görünüşü koddan kutularla kurulur ve ayrı bir kamerada çizilir, duvara girmez. İsabet izleri ve kıvılcımlar havuzludur.
-- Oyuncu Doğma Noktası'nda "Başlangıç silahları" listesi var. Toplanabilir'in "Silah", "Cephane" ve "El bombası" türleri silah, mermi ya da bomba verir.
+- **Silah** (`Create → Hadebameyi → Silah`, `WPN_`): bütün sayılar dosyada, ayrıntısı aşağıdaki "Silahlar ve vuruş hissi" bölümünde. Hazır: `WPN_Tabanca`, `WPN_Magnum`, `WPN_Pompali`, `WPN_Taramali`, `WPN_Sniper`, `WPN_Roketatar` ve bıçak `WPN_Bicak`.
+- Oyuncudaki **Oyuncu Silahları**: 3 silah yuvası; 1–3, tekerlek ve omuz tuşlarıyla geçiş; R ile şarjör; sağ tık ile nişan. Silah görünüşü AssetPack modelinden kurulur ve ayrı bir kamerada çizilir, duvara girmez. İsabet izleri ve kıvılcımlar havuzludur.
+- Oyuncu Doğma Noktası'nda "Başlangıç silahları" listesi var. Toplanabilir'in "Silah", "Cephane" ve "El bombası" türleri silah, mermi ya da bomba verir. Eller doluyken silaha bakıp F'ye basınca elindeki silah yere (kendi mermisiyle) bırakılır; zaten taşıdığın silahın mermisi alınır.
 - **Mermi atan silah:** Silah dosyasında "Mermi atan silah" açılınca anlık atış yerine görünen bir mermi uçar (hız, yerçekimi, patlama yarıçapı, boyut, patlama sesi). Hazır: `WPN_Roketatar`. Mermi nişangâhın baktığı noktaya gider; atan kişi kendi patlamasından %40 hasar alır.
-- **Yakın dövüş (V):** önündeki ilk hedefe 35 hasar, 0,7 sn bekleme; silah görünüşü savrulur. **El bombası (Q):** sayı HUD'da cephanenin yanında görünür (başlangıç 2, en fazla 4); seker, 2,2 sn sonra patlar. Değerler Oyuncu Silahları bileşeninde.
+- **Bıçak (V):** her zaman elde, aşağıya bakın. **El bombası (G):** sayı HUD'da cephanenin yanında görünür (başlangıç 2, en fazla 4); seker, 2,2 sn sonra patlar. Değerler Oyuncu Silahları bileşeninde.
 - Koddan kendi mermini atmak için: `Projectile.Template(ad, renk, boyut)` ile bir kalıp kur, `Pool.Spawn` ile kopyala, `Launch(konum, yön, atan)` çağır.
 - **Düşman** (`Create → Hadebameyi → Düşman`, `ENM_`) ve **Düşman** bileşeni (`EnemyBrain`). Döngü: devriye → sese gitme → uyarı (tepki süresi) → çatışma → arama → devriye.
   - Algı: görüş konisi ve görüş hattı (camdan görür), silah seslerini duyar (`NoiseSystem`), görünce yakındaki arkadaşlarına haber verir.
@@ -152,6 +153,28 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aral�
 - **Çatışma Dalgaları** (`Encounter`): tetik hacmine girince, oyun başlayınca ya da elle başlar. Dalga listesi (prefab, sayı, bekleme, "ölmeden sonrakini başlatma"). Doğma noktaları çocuk nesneler, yoksa yakındaki LD "Düşman girişi" işaretleri. Oyuncunun görmediği noktayı seçer. Bitince sinyal ve olay verir; görev zincirinde "Sinyal bekle" adımıyla kullanılır.
 - **Hedef Mankeni:** atış talimi; vurulunca parlar, düşer, 2,5 sn sonra kalkar.
 - Düşmanların siper kullanması için level'da önce **NavMesh'i bake et**, **Kütüphane parçalarına otomatik rol ata**, **Siper noktalarını üret** (Tools → Hadebameyi → Level).
+
+### Silahlar ve vuruş hissi (savaş çekirdeği A2)
+Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_JamKit/Weapons/WPN_*.asset` dosyalarında; Inspector'da gruplara ayrılmış, her alanın Türkçe ipucu var. Play'de değiştirdiğin sayı Play bitince de kalır (ScriptableObject), o yüzden denerken ayarla. Bozarsan **Tools → Hadebameyi → Kurulum → Silah ayarlarını varsayılana döndür**.
+
+| Silah | Karakteri | Hasar | Şarjör | Not |
+|---|---|---|---|---|
+| Tabanca | Hızlı, isabetli, hafif | 28 | 12 | Saniyede 7 atış, tetik başına bir mermi |
+| Magnum | Yavaş, ağır, tek atış | 80 | 6 | Bir gövdeyi deler; sert tepme, uzun sarsıntı |
+| Pompalı | Yakında yıkıcı | 9 × 15 | 6 | Her atış sonrası pompa; fişek fişek dolar, ateş edince dolum kesilir; 6 m sonrası hasar hızla düşer |
+| Taramalı | Otomatik, desenli tepme | 21 | 30 | Tepme önce sağa, sonra sola tırmanır; fareyi aşağı çekince geri dönüş iptal olur |
+| Keskin Nişancı | Dürbünlü, sürgülü | 140 | 5 | Dürbünde sallanır, Shift ile nefes tut; iki gövde ve 50 cm siper deler |
+| Roketatar | Patlayıcı | 110 | 1 | Görünen mermi, alan hasarı |
+
+- **Kafadan vuruş:** kafa vuruş kutusu ×2, üstüne silahın kafa çarpanı (magnum ×1,4, sniper ×1,6). Kafa ve gövde bir mermide tek gövde sayılır.
+- **Mesafe:** her silahın "hasar düşmeye başlar / en düşük hasar mesafesi" ve en düşük oranı var.
+- **Delme:** "delme sayısı" kaç gövde ya da siperden geçtiğini, "delme hasarı" her geçişte kalan oranı, "siper kalınlığı" ne kadar ince siperi delebildiğini söyler.
+- **Yayılma:** belden ve nişanda temel yayılma; her atışta açılır (bloom), yürürken, havadayken açılır, çömelince daralır. Nişangâh çizgileri gerçek yayılmayı gösterir.
+- **Tepme:** yukarı ve yana derece, ilk atış çarpanı, tepme deseni (eğri: şarjör boyunca yana kayma), nişanda ve çömelikken azalma, ateş bitince geri dönüş oranı ve hızı, ekran sarsıntısı, FOV vuruşu.
+- **El hissi:** belde ve nişanda silah konumu, geri itme ve dönme, salınım, yürüme sallanması, namlu ağzı ve kovan çıkış noktası, namlu alevi boyu, iz sıklığı.
+- **İsabet hissi:** isabet işareti (kafada kırmızı ve büyük, öldürmede çarpı), isabet, kafa ve öldürme sesleri, kısa zaman durması (hit stop). Düşmana giden "sendeleme" ve "kan" gücü A3'te düşman tepkilerini sürer.
+- **Bıçak (V):** dokun: hızlı kesme (sağ, sol diye sırayla, 55 hasar); 0,35 sn basılı tutup bırak: saplama (130). Seni fark etmemiş düşmana arkadan saplama ×10 (sessiz öldürme). Vururken ileri atılırsın.
+- Silah modelleri `AssetPack/Prefabs/04_DisMekan_Silah/AP_WPN_*`; yenisini eklersen Silah dosyasındaki "Model" alanına sürükle, konumları Play'de ayarla.
 
 ### Fener ve ışık kiti (G1)
 - **Fener** oyuncuda hazır: **T** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:
