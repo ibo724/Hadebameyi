@@ -162,8 +162,17 @@ public sealed class JamHubWindow : EditorWindow
         DrawRoleCard("Level Designer", "LD Ders & Denetim Penceresi, Prefab Paleti (A2), Sahne Doğrulayıcı (A4)",
             ("Yerleştirme Paleti", () => JamAssetPaletteWindow.Open()),
             ("LD Ders Penceresi", () => EditorApplication.ExecuteMenuItem("Tools/Level Design/Ders Penceresi")));
-        DrawRoleCard("Çaylak / Akademi / QA", "5 Dal Canlı Ders & Sözlük, Hata Panosu, İtch.io Kapak (630×500)",
+        DrawRoleCard("Çaylak / Akademi / QA", "5 Dal Canlı Ders & Sözlük, Oyun Testi Masası, Hata Panosu",
             ("Jam Akademisi", () => JamAcademyWindow.Open()),
+            ("Oyun Testi Masası", () => JamPlaytestBenchWindow.Open()));
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        DrawRoleCard("Oyun Hissi & VFX (A12)", "Feedback Tarifleri, Canlı VFX/Decal Testi, Ortam Tozu, Ease Eğrileri",
+            ("His & VFX Stüdyosu", () => JamFeelVfxStudioWindow.Open()),
+            ("Işık & Atmosfer", () => JamLightingStudioWindow.Open()));
+        DrawRoleCard("Performans & Build (WebGL)", "Üçgen/Gölge Röntgeni, Statik Batching, Boyut Bütçesi, Yayın Kontrolü",
+            ("Performans Doktoru", () => JamPerformanceDoctorWindow.Open()),
             ("Hata Panosu", () => { tab = Tab.HataPanosu; LoadBugs(); }));
         EditorGUILayout.EndHorizontal();
 
