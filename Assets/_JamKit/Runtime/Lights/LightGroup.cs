@@ -24,15 +24,41 @@ public sealed class LightGroup : MonoBehaviour
 
     public bool IsOn { get; private set; } = true;
 
+    private enum Running { None, Blackout, Flicker }
+    private Running running;
+
     private void Awake()
     {
-        if (lights == null || lights.Length == 0) lights = GetComponentsInChildren<Light>(true);
+        if (lights == null || lights.Length == 0)
+        {
+            // Alarm beacons make their own beams at runtime; those are not lamps of this group.
+            var found = new List<Light>();
+            foreach (Light l in GetComponentsInChildren<Light>(true))
+                if (l.GetComponentInParent<AlarmLight>() == null && l.GetComponentInParent<Flashlight>() == null) found.Add(l);
+            lights = found.ToArray();
+        }
         if (startOff) Apply(false);
+    }
+
+    private void OnDisable()
+    {
+        // Coroutines die with the object: land on the state the effect was heading to.
+        if (running == Running.Blackout)
+        {
+            Apply(false);
+            onTurnedOff.Invoke();
+        }
+        else if (running == Running.Flicker)
+        {
+            Apply(true);
+        }
+        running = Running.None;
     }
 
     public void TurnOn()
     {
         StopAllCoroutines();
+        running = Running.None;
         Apply(true);
         AudioService.Play(onSound, transform.position);
         onTurnedOn.Invoke();
@@ -41,6 +67,7 @@ public sealed class LightGroup : MonoBehaviour
     public void TurnOff()
     {
         StopAllCoroutines();
+        running = Running.None;
         Apply(false);
         onTurnedOff.Invoke();
     }
@@ -54,16 +81,18 @@ public sealed class LightGroup : MonoBehaviour
     /// <summary>Each light flickers and goes out, one after another.</summary>
     public void Blackout()
     {
-        if (!IsOn) return;
+        if (!IsOn || !isActiveAndEnabled) return;
         StopAllCoroutines();
+        running = Running.Blackout;
         StartCoroutine(BlackoutRoutine());
     }
 
     /// <summary>All lights stutter for a while, then come back.</summary>
     public void Flicker(float seconds)
     {
-        if (!IsOn) return;
+        if (!IsOn || !isActiveAndEnabled) return;
         StopAllCoroutines();
+        running = Running.Flicker;
         StartCoroutine(FlickerRoutine(seconds));
     }
 
@@ -84,6 +113,7 @@ public sealed class LightGroup : MonoBehaviour
         }
         yield return new WaitForSeconds(flickerBeforeOff);
         SetLitObjects(false);
+        running = Running.None;
         onTurnedOff.Invoke();
     }
 
@@ -110,6 +140,7 @@ public sealed class LightGroup : MonoBehaviour
             SetLitObjects(lit);
             yield return new WaitForSeconds(Random.Range(0.04f, 0.12f));
         }
+        running = Running.None;
         Apply(true);
     }
 

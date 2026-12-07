@@ -59,8 +59,12 @@ public sealed class MusicDirector : MonoBehaviour
     /// <summary>Keeps the music at least at 'level' for 'seconds' (scripted scares, alarms).</summary>
     public void Hold(int level, float seconds)
     {
+        float now = Time.unscaledTime;
+        // A weaker or shorter hold never cuts a stronger one short.
+        if (now < heldUntil && heldLevel > level) return;
+        if (now < heldUntil && heldLevel == level) heldUntil = Mathf.Max(heldUntil, now + seconds);
+        else heldUntil = now + seconds;
         heldLevel = level;
-        heldUntil = Time.unscaledTime + seconds;
     }
 
     /// <summary>UnityEvent-friendly Hold that lasts as long as the combat hold.</summary>

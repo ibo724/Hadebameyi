@@ -121,7 +121,10 @@ public sealed class VitrinContext
             Box("Duvar_" + (z < 0f ? "Arka" : "On") + "_Sol", new Vector3(-h + side * 0.5f, wall * 0.5f, z), new Vector3(side, wall, t));
             Box("Duvar_" + (z < 0f ? "Arka" : "On") + "_Sag", new Vector3(h - side * 0.5f, wall * 0.5f, z), new Vector3(side, wall, t));
         }
-        Label(Title, new Vector3(0f, 2.9f, -h + 0.2f), 0f, 0.09f);
+        // Other rooms are read through the previous doorway; the first room's sign would be behind
+        // the spawn, so it hangs in front of the player instead.
+        if (first) Label(Title, new Vector3(0f, 3.05f, -h + 5.5f), 0f, 0.065f);
+        else Label(Title, new Vector3(0f, 2.9f, -h + 0.2f), 0f, 0.09f);
     }
 
     public void BuildCorridor(float length)

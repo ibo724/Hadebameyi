@@ -123,9 +123,11 @@ public sealed class HudController : MonoBehaviour
         bool show = torch != null && torch.owned && torch.usesBattery;
         if (batteryRoot.activeSelf != show) batteryRoot.SetActive(show);
         if (!show || batteryFill == null) return;
-        batteryFill.fillAmount = torch.Charge;
+        // Writing the fill every frame would rebuild the HUD canvas every frame while the light drains.
+        if (Mathf.Abs(batteryFill.fillAmount - torch.Charge) > 0.004f) batteryFill.fillAmount = torch.Charge;
         bool low = torch.Charge < torch.lowBattery;
-        batteryFill.color = low ? dangerColor : torch.On ? accentColor : mutedColor;
+        Color tint = low ? dangerColor : torch.On ? accentColor : mutedColor;
+        if (batteryFill.color != tint) batteryFill.color = tint;
     }
 
     private void UpdatePrompt()

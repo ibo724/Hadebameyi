@@ -8,9 +8,10 @@ public enum AlarmMotion
 }
 
 /// <summary>
-/// Warning light: a rotating beacon, a pulse or a blink in the palette's danger colour, with an
-/// optional looping siren. Off until Activate() (wire it to a trigger, an alarm signal or the
-/// enemies' alert); Deactivate() stops it. Can also raise the music to combat while active.
+/// Warning light: a rotating beacon (two opposite beams and a glow), a pulse or a blink in the
+/// palette's danger colour, with an optional looping siren. Off until Activate() (wire it to a
+/// trigger, an alarm signal or the enemies' alert); Deactivate() stops it. Can also keep the music
+/// at combat level while active. Disabling the object pauses it; enabling resumes.
 /// </summary>
 [AddComponentMenu("Hadebameyi/Işık/Alarm Işığı")]
 public sealed class AlarmLight : MonoBehaviour
@@ -29,6 +30,7 @@ public sealed class AlarmLight : MonoBehaviour
     private Light beam, beamBack, glow;
     private AudioSource sirenSource;
     private float startedAt;
+    private bool resumeOnEnable;
 
     private void Awake()
     {
@@ -38,22 +40,18 @@ public sealed class AlarmLight : MonoBehaviour
             Palette p = Palette.Active;
             c = p != null && p.Has("Tehlike") ? p.Get("Tehlike") : new Color(0.9f, 0.2f, 0.15f);
         }
-        bool rotate = motion == AlarmMotion.Rotate;
-        beam = MakeLight("Alarm_Isigi", rotate ? LightType.Spot : LightType.Point, c, range);
-        // A beacon throws two opposite beams and glows itself, so the sweep reads from anywhere.
-        if (rotate)
-        {
-            beamBack = MakeLight("Alarm_Isigi_Arka", LightType.Spot, c, range);
-            glow = MakeLight("Alarm_Parilti", LightType.Point, c, 2.5f);
-        }
+        // All three are made up front so 'motion' can change at any time.
+        beam = MakeLight("Alarm_Isigi", c, range);
+        beamBack = MakeLight("Alarm_Isigi_Arka", c, range);
+        glow = MakeLight("Alarm_Parilti", c, 2.5f);
+        glow.type = LightType.Point;
     }
 
-    private Light MakeLight(string name, LightType type, Color c, float lightRange)
+    private Light MakeLight(string name, Color c, float lightRange)
     {
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         var l = go.AddComponent<Light>();
-        l.type = type;
         l.spotAngle = 45f;
         l.innerSpotAngle = 20f;
         l.range = lightRange;
@@ -68,20 +66,36 @@ public sealed class AlarmLight : MonoBehaviour
         if (activeOnStart) Activate();
     }
 
+    private void OnEnable()
+    {
+        if (resumeOnEnable) Activate();
+        resumeOnEnable = false;
+    }
+
+    private void OnDisable()
+    {
+        resumeOnEnable = Active;
+        Deactivate();
+    }
+
     public void Activate()
     {
-        if (Active) return;
+        if (Active || !isActiveAndEnabled) return;
         Active = true;
         startedAt = Time.time;
-        if (siren != null) sirenSource = AudioService.Play(siren, transform.position, transform);
+        StartSiren();
     }
 
     public void Deactivate()
     {
         if (!Active) return;
         Active = false;
-        foreach (Light l in new[] { beam, beamBack, glow }) if (l != null) l.enabled = false;
-        if (sirenSource != null) sirenSource.Stop();
+        if (beam != null) beam.enabled = false;
+        if (beamBack != null) beamBack.enabled = false;
+        if (glow != null) glow.enabled = false;
+        // The source comes from AudioService's pool: stop it only if it is still playing our siren.
+        if (sirenSource != null && siren != null && sirenSource.isPlaying && System.Array.IndexOf(siren.clips, sirenSource.clip) >= 0)
+            sirenSource.Stop();
         sirenSource = null;
     }
 
@@ -91,20 +105,28 @@ public sealed class AlarmLight : MonoBehaviour
         else Activate();
     }
 
+    private void StartSiren()
+    {
+        if (siren != null) sirenSource = AudioService.Play(siren, transform.position, transform);
+    }
+
     private void Update()
     {
         if (!Active) return;
+        // A full voice pool can refuse the siren; keep asking until it plays.
+        if (siren != null && siren.HasClips && sirenSource == null) StartSiren();
         float t = (Time.time - startedAt) * speed;
+        bool rotate = motion == AlarmMotion.Rotate;
+        beam.type = rotate ? LightType.Spot : LightType.Point;
         beam.enabled = true;
+        beamBack.enabled = rotate;
+        glow.enabled = rotate;
         switch (motion)
         {
             case AlarmMotion.Rotate:
                 beam.transform.localRotation = Quaternion.Euler(8f, t * 360f, 0f);
-                beam.intensity = intensity;
-                beamBack.enabled = true;
                 beamBack.transform.localRotation = Quaternion.Euler(8f, t * 360f + 180f, 0f);
-                beamBack.intensity = intensity;
-                glow.enabled = true;
+                beam.intensity = beamBack.intensity = intensity;
                 glow.intensity = intensity * 0.15f;
                 break;
             case AlarmMotion.Pulse:
@@ -116,6 +138,4 @@ public sealed class AlarmLight : MonoBehaviour
         }
         if (raiseMusic && MusicDirector.Current != null) MusicDirector.Current.Hold(2, 0.5f);
     }
-
-    private void OnDisable() => Deactivate();
 }

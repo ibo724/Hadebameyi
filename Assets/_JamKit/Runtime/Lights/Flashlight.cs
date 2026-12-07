@@ -60,7 +60,8 @@ public sealed class Flashlight : MonoBehaviour
         spot.shadowBias = 0.02f;
         spot.cullingMask = ~GameLayers.Bit(GameLayers.Viewmodel); // light the world, not the gun in hand
         spot.enabled = false;
-        SetOn(startOn && owned);
+        if (startOn && owned) SetOn(true); // never switch off what a pickup turned on before Start
+
     }
 
     /// <summary>Turns the flashlight on or off (refuses to turn on without one or with a flat battery).</summary>

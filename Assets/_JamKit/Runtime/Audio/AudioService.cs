@@ -100,7 +100,8 @@ public sealed class AudioService : MonoBehaviour
     private AudioSource PlayInternal(SoundCue cue, Vector3 position, Transform follow, bool force2D = false)
     {
         if (cue == null || !cue.HasClips) return null;
-        if (Time.unscaledTime - cue.lastPlayTime < cue.cooldown) return null;
+        // The cooldown stops one-shots from stacking; loops (sirens, hums) may start together.
+        if (!cue.loop && Time.unscaledTime - cue.lastPlayTime < cue.cooldown) return null;
         AudioSource source = Take(cue.priority);
         if (source == null) return null;
         cue.lastPlayTime = Time.unscaledTime;

@@ -100,6 +100,7 @@ public static class VitrinBuilder
         movers.AddRange(UnityEngine.Object.FindObjectsByType<Switch>(FindObjectsSortMode.None));
         movers.AddRange(UnityEngine.Object.FindObjectsByType<CodeDial>(FindObjectsSortMode.None));
         movers.AddRange(UnityEngine.Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None));
+        movers.AddRange(UnityEngine.Object.FindObjectsByType<Pickup>(FindObjectsSortMode.None));
         foreach (Component mover in movers)
             foreach (Transform t in mover.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, GameObjectUtility.GetStaticEditorFlags(t.gameObject) & ~StaticEditorFlags.BatchingStatic);

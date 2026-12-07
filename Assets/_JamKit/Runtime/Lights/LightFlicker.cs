@@ -41,7 +41,8 @@ public sealed class LightFlicker : MonoBehaviour
     private void OnDisable()
     {
         if (lamp != null) lamp.intensity = baseIntensity;
-        SetLitObjects(true);
+        wasLit = lamp == null || lamp.enabled;
+        SetLitObjects(wasLit);
     }
 
     /// <summary>Call after changing the light's brightness from code, so flicker scales the new value.</summary>
@@ -51,11 +52,12 @@ public sealed class LightFlicker : MonoBehaviour
     {
         float level = Level(style, Time.time * speed, seed, minimum, pattern);
         lamp.intensity = baseIntensity * level;
-        bool lit = level > 0.25f;
+        // A Light switched off by someone else (a Light Group blackout) stays dark and silent.
+        bool lit = lamp.enabled && level > 0.25f;
         if (lit != wasLit)
         {
             SetLitObjects(lit);
-            if (!lit && cutSound != null) AudioService.Play(cutSound, transform.position);
+            if (!lit && lamp.enabled && cutSound != null) AudioService.Play(cutSound, transform.position);
             wasLit = lit;
         }
     }
