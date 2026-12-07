@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>Showcase rooms for weapons, practice targets and an enemy encounter.</summary>
 public static class VitrinRooms_Combat
 {
-    [VitrinRoom(50, "SİLAHLAR\n1-4 / tekerlek: silah · sol tık: ateş · sağ tık: nişan · R: şarjör · V: dipçik · Q: bomba")]
+    [VitrinRoom(50, "SİLAHLAR\n1-4 / tekerlek: silah · sol tık: ateş · sağ tık: nişan · R: şarjör · V: dipçik · G: bomba · Q/E: eğil")]
     public static void Room_Silahlar(VitrinContext ctx)
     {
         Pickup(ctx, "Tufek", new Vector3(-6f, 0f, -4f), PickupKind.Weapon, JamKitWeaponAssets.Get("WPN_Tufek"));

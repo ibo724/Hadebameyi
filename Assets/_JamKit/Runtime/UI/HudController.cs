@@ -32,6 +32,7 @@ public sealed class HudController : MonoBehaviour
     public TextMeshProUGUI subtitleText;
     public Image damageArc;
     public CanvasGroup hitMarker;
+    [Tooltip("Siperdeyken görünen simge.")] public Image coverIcon;
     public RectTransform marker;
     public TextMeshProUGUI markerText;
 
@@ -49,7 +50,7 @@ public sealed class HudController : MonoBehaviour
     private float toastUntil, subtitleUntil, damageUntil, hitUntil;
     private float damageAngle;
     private Transform markerTarget;
-    private string interactKey = "E";
+    private string interactKey = "F";
 
     private void OnEnable() => Current = this;
     private void OnDisable() { if (Current == this) Current = null; }
@@ -66,6 +67,7 @@ public sealed class HudController : MonoBehaviour
         if (subtitleGroup != null) subtitleGroup.alpha = 0f;
         if (damageArc != null) damageArc.color = UiBuild.WithAlpha(dangerColor, 0f);
         if (hitMarker != null) hitMarker.alpha = 0f;
+        if (coverIcon != null) coverIcon.color = UiBuild.WithAlpha(coverIcon.color, 0f);
         if (ammoRoot != null) ammoRoot.SetActive(false);
         if (objectiveRoot != null) objectiveRoot.SetActive(false);
         if (marker != null) marker.gameObject.SetActive(false);
@@ -87,6 +89,7 @@ public sealed class HudController : MonoBehaviour
         if (h != health) Bind(h);
         UpdateHealth(dt);
         UpdateBattery(player);
+        UpdateCover(dt);
         UpdatePrompt();
         UpdateToast();
         if (subtitleGroup != null) subtitleGroup.alpha = Mathf.MoveTowards(subtitleGroup.alpha, Time.unscaledTime < subtitleUntil ? 1f : 0f, dt * 5f);
@@ -114,6 +117,17 @@ public sealed class HudController : MonoBehaviour
         healthFill.fillAmount = healthShown;
         healthFill.color = target <= 0.35f ? dangerColor : accentColor;
         if (healthText != null) healthText.text = health != null ? Mathf.CeilToInt(health.Current).ToString() : "";
+    }
+
+    private void UpdateCover(float dt)
+    {
+        if (coverIcon == null) return;
+        PlayerCover cover = PlayerCover.Current;
+        // Bright while hidden, faint while peeking out of cover, gone in the open.
+        float target = cover == null || cover.Cover == CoverKind.None ? 0f : cover.Hidden ? 0.85f : 0.3f;
+        Color c = coverIcon.color;
+        float a = Mathf.MoveTowards(c.a, target, dt * 6f);
+        if (!Mathf.Approximately(a, c.a)) coverIcon.color = new Color(c.r, c.g, c.b, a);
     }
 
     private void UpdateBattery(PlayerMotor player)

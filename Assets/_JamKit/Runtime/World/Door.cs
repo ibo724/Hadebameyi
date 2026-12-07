@@ -33,7 +33,7 @@ public sealed class Door : MonoBehaviour, IInteractable
     [Header("Davranış")]
     [Tooltip("Oyuncu yaklaşınca kendiliğinden açılır, uzaklaşınca kapanır.")] public bool automatic;
     [Min(0.5f)] public float automaticRange = 2.5f;
-    [Tooltip("E ile açılabilir.")] public bool interactable = true;
+    [Tooltip("Etkileşim tuşuyla (F) açılabilir.")] public bool interactable = true;
     [Tooltip("Bir kez açıldıktan sonra kapanmaz.")] public bool stayOpen;
 
     [Header("Ses")]

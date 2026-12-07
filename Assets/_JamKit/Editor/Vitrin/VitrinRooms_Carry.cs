@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Showcase room for carrying, throwing, pushing and sockets.</summary>
 public static class VitrinRooms_Carry
 {
-    [VitrinRoom(35, "TAŞI · FIRLAT · YERLEŞTİR\nE: al / bırak / yerleştir · sol tık: fırlat · ağır kasayı yürüyerek it")]
+    [VitrinRoom(35, "TAŞI · FIRLAT · YERLEŞTİR\nF: al / bırak / yerleştir · sol tık: fırlat · ağır kasayı yürüyerek it")]
     public static void Room_Tasi(VitrinContext ctx)
     {
         // Two batteries into two sockets: a counter raises the gate when both are in.

@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Showcase rooms for interaction modules.</summary>
 public static class VitrinRooms_Interaction
 {
-    [VitrinRoom(10, "ETKİLEŞİM\nE ile kullan · basılı tut · kilitli nesne")]
+    [VitrinRoom(10, "ETKİLEŞİM\nF ile kullan · basılı tut · kilitli nesne")]
     public static void Room_Etkilesim(VitrinContext ctx)
     {
         // 1) Tap: a button that switches a lamp on.

@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Showcase room for the flashlight, a lighting zone and the light kit.</summary>
 public static class VitrinRooms_Light
 {
-    [VitrinRoom(45, "IŞIK VE KARANLIK\nF: fener · içerisi karanlık · lambalar, alarm, karartma")]
+    [VitrinRoom(45, "IŞIK VE KARANLIK\nT: fener · içerisi karanlık · lambalar, alarm, karartma")]
     public static void Room_Isik(VitrinContext ctx)
     {
         // A roofed back part with a doorway: the dark "inside".
@@ -16,7 +16,7 @@ public static class VitrinRooms_Light
         dark.transform.localPosition = new Vector3(0f, 1.75f, 3f);
         dark.AddComponent<BoxCollider>().size = new Vector3(15.5f, 3.5f, 9.7f);
         dark.AddComponent<LightingZone>();
-        ctx.Label("İçerisi karanlık: F ile feneri aç", new Vector3(0f, 2.9f, -2.2f), 0f, 0.05f);
+        ctx.Label("İçerisi karanlık: T ile feneri aç", new Vector3(0f, 2.9f, -2.2f), 0f, 0.05f);
 
         // A row of lamps that dies one by one when the player reaches the end.
         var row = new GameObject("Lamba_Dizisi").AddComponent<LightGroup>();

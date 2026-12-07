@@ -18,15 +18,16 @@ Planın tamamı: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`.
 | Koş | Sol Shift | sol çubuğa bas |
 | Zıpla | Space | A |
 | Çömel | C ya da Sol Ctrl | B |
-| Kullan (etkileşim) | E | Y |
+| Kullan (etkileşim) | F | Y |
 | Ateş / nişan | Sol / sağ fare | sağ / sol tetik |
 | Şarjör | R | X |
 | Yakın dövüş | V | sağ çubuğa bas |
-| El bombası / fener | Q / F | yön sağ / yön yukarı |
+| Sola / sağa eğil | Q / E | yön sol / yön sağ |
+| El bombası / fener | G / T | yön aşağı / yön yukarı |
 | Silah seç | 1–4, tekerlek | omuz tuşları |
 | Duraklat | Esc | Start |
 
-Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod girdiyi yalnız `GameInput` sınıfından okur; eski `Input.GetKey` projede çalışmaz.
+Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aralık'ta Q/E eğilmeye verildi; etkileşim F'ye, bomba G'ye, fener T'ye taşındı). Kod girdiyi yalnız `GameInput` sınıfından okur; eski `Input.GetKey` projede çalışmaz.
 
 ## Modüller
 
@@ -46,6 +47,14 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - Prefab: `Assets/_JamKit/Prefabs/Player/Player_FPS.prefab`. Ayarlar: `Assets/_JamKit/Settings/PlayerData_Varsayilan.asset` (Play'deyken de değiştirilebilir).
 - Varsayılan ölçüler: boy 1,8 m, çömelik 1,0 m, zıplama 1,1 m (kütüphanedeki 1 m blokların üstüne çıkar), yürüme 3,5, koşma 6 m/sn, basamak 0,3 m, eğim 45°.
 - Kodla kullanım: `PlayerMotor.Current`, `Teleport`, `SetSpawn` (kontrol noktası), `AddImpulse` (itme, zıplama pedi), `AddLookKick` (geri tepme), `SetSpeedMultiplier`, `ExternalControl` (ara sahne).
+
+### Siper ve eğilme (savaş çekirdeği A1)
+- Oyuncuda **Siper ve Eğilme** bileşeni hazır. **Q / E** ile sola / sağa eğilinir: kamera yana kayar ve yatar, duvara girmez, eğilirken yavaş yürünür.
+- **Alçak siper** (üst kenarı 0,7–1,45 m): arkasında **C** ile çömelince gizlenirsin; **sağ tık** ile siperin üstünden nişan alırsın, bırakınca geri inersin.
+- **Yüksek siper** (1,7 m ve üstü): kenarında dururken **sağ tık** açık tarafa kendiliğinden eğdirir.
+- Siper önce LD rolünden (Alçak siper / Yüksek siper; AssetPack ve Prefab Kütüphanesi parçalarında hazır), yoksa engelin yüksekliğinden tanınır. Gizliyken nişangâhın altında parlak bir kalkan simgesi, siperden bakarken soluk simge görünür.
+- Ayarlar oyuncunun bileşeninde: eğilme açısı ve mesafesi, alçak siper aralığı, yüksek siper eşiği, siper üstü payı, otomatik bakma.
+- Vitrin'de arenadan önceki **Siper** odası: üç alçak, iki yüksek AssetPack siperi ve hedefler.
 
 ### Can ve hasar (T6)
 - **Can** bileşeni: en yüksek can, dokunulmazlık süresi, yenilenme, hasar türüne göre çarpan, ölünce yok olma.
@@ -108,16 +117,16 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - **Tools → Hadebameyi → Yeni level sahnesi:** ad, Sandbox mı, başlık ekranı, atmosfer. Oyuncu girişi, döngü, HUD, menüler, EventSystem, 32×32 zemin ve atmosfer hazır gelir. Gerçek level'lar Build Settings'e eklenir.
 
 ### Etkileşim paketi (E1–E4)
-- **Kapı:** menteşeli ya da sürgülü; E ile, koddan ya da yaklaşınca açılır. Kilit: gerekli eşya ya da `Unlock()`. Menteşeli kapı oyuncudan uzağa açılır, NavMesh'i oyar.
-- **Eşya** (`Create → Hadebameyi → Eşya`, `ITM_`) ve oyuncudaki **Envanter**. **Toplanabilir:** eşya ya da can; üstünden geçince ya da E ile; istersen yeniden çıkar.
-- **Şalter** (aç/kapa, tek yönlü, kendiliğinden geri dönen düğme), **Basınç Plakası** (oyuncu ya da ağır fizik nesnesi), **Şifreli Kilit** ve **Şifre Kadranı** (E ile çevrilen rakamlar).
+- **Kapı:** menteşeli ya da sürgülü; F ile, koddan ya da yaklaşınca açılır. Kilit: gerekli eşya ya da `Unlock()`. Menteşeli kapı oyuncudan uzağa açılır, NavMesh'i oyar.
+- **Eşya** (`Create → Hadebameyi → Eşya`, `ITM_`) ve oyuncudaki **Envanter**. **Toplanabilir:** eşya ya da can; üstünden geçince ya da F ile; istersen yeniden çıkar.
+- **Şalter** (aç/kapa, tek yönlü, kendiliğinden geri dönen düğme), **Basınç Plakası** (oyuncu ya da ağır fizik nesnesi), **Şifreli Kilit** ve **Şifre Kadranı** (F ile çevrilen rakamlar).
 - Mantık: **Mantık Kapısı** (VE / VEYA / TEK), **Sayaç**, **Olay Sırası** (gecikmeli adımlar).
 - Hacimler: **Tetik Hacmi**, **Ölüm Hacmi**, **Hasar Hacmi**, **Kontrol Noktası**, **Ses Bölgesi**. Scene görünümünde renkli kutu olarak görünürler.
 - **Görev Zinciri:** sırayla hedefler (sinyal bekle, nesneyi kullan, N eşya topla, alana ulaş, hedefleri yok et, süre boyunca dayan, elle). HUD'a hedef ve işaret yazar; son adım oyunu kazandırabilir.
 - Oyuncu Doğma Noktası'nda "kontrol noktasında yeniden doğ" ve "hak sayısı" ayarları var.
 
 ### Taşı, fırlat, yerleştir (E5)
-- **Taşınabilir** (`Hadebameyi/Etkileşim/Taşınabilir`): Rigidbody'si olan nesneye eklenir. E ile alınır, E ile bırakılır, sol tıkla fırlatılır. Hafif nesne hızlı, ağır nesne yavaş uçar; 40 kg'dan ağır olan alınamaz ("Çok ağır"), ama oyuncu yürüyerek iter.
+- **Taşınabilir** (`Hadebameyi/Etkileşim/Taşınabilir`): Rigidbody'si olan nesneye eklenir. F ile alınır, F ile bırakılır, sol tıkla fırlatılır. Hafif nesne hızlı, ağır nesne yavaş uçar; 40 kg'dan ağır olan alınamaz ("Çok ağır"), ama oyuncu yürüyerek iter.
   - Sert çarpınca nesnenin yüzey sesi çalar (metal kutu metal sesi) ve düşmanlar sesi duyar: şişe fırlatıp muhafızın dikkatini dağıtmak için.
   - Fırlatılınca ilk çarptığı canlıya hasar verir (varsayılan 15).
   - "key" alanı yuvaların onu tanıdığı addır (`Pil`, `Kafatasi`).
@@ -145,7 +154,7 @@ Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında. Kod gir
 - Düşmanların siper kullanması için level'da önce **NavMesh'i bake et**, **Kütüphane parçalarına otomatik rol ata**, **Siper noktalarını üret** (Tools → Hadebameyi → Level).
 
 ### Fener ve ışık kiti (G1)
-- **Fener** oyuncuda hazır: **F** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:
+- **Fener** oyuncuda hazır: **T** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:
   - "Başta oyuncuda fener var" kapatılırsa fener bulunarak alınır (Toplanabilir → **Fener**).
   - Pil (varsayılan 150 sn) yanarken azalır, %20'nin altında titreyip kısılır, bitince söner. HUD'da canın üstünde **FENER** çubuğu görünür. Toplanabilir → **Fener pili** ("Doldurma oranı").
   - Koddan: `Flashlight.Current.Flicker(1.5f)` (korkutma anı), `SetOn`, `AddCharge`.

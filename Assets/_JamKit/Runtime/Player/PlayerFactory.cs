@@ -39,6 +39,7 @@ public static class PlayerFactory
         root.AddComponent<PlayerInventory>();
         root.AddComponent<Carrier>();
         root.AddComponent<Flashlight>();
+        root.AddComponent<PlayerCover>();
         root.AddComponent<PlayerWeapons>();
         return motor;
     }

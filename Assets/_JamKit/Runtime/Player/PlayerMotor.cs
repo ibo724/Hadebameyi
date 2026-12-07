@@ -29,6 +29,12 @@ public sealed class PlayerMotor : MonoBehaviour
 
     /// <summary>When true the motor neither reads input nor moves (cutscenes, ladders, stuns).</summary>
     public bool ExternalControl { get; set; }
+    /// <summary>Extra camera offset in body space (lean, peeking over cover). Set every frame by its owner.</summary>
+    public Vector3 ViewOffset { get; set; }
+    /// <summary>Extra camera roll in degrees (lean).</summary>
+    public float ViewRoll { get; set; }
+    /// <summary>Eye position without lean or peek offsets (for collision checks of those offsets).</summary>
+    public Vector3 BaseEyePosition => transform.TransformPoint(new Vector3(0f, height * Data.eyeRatio, 0f));
     public bool Grounded { get; private set; }
     /// <summary>What the player stands on (null in the air); used for surface footsteps.</summary>
     public Collider GroundCollider { get; private set; }
@@ -194,8 +200,8 @@ public sealed class PlayerMotor : MonoBehaviour
 
         if (cameraRoot != null)
         {
-            cameraRoot.localPosition = new Vector3(0f, height * d.eyeRatio + bob + landOffset, 0f);
-            cameraRoot.localRotation = Quaternion.Euler(Mathf.Clamp(pitch + lookKick.x, -89f, 89f), lookKick.y, 0f);
+            cameraRoot.localPosition = new Vector3(0f, height * d.eyeRatio + bob + landOffset, 0f) + ViewOffset;
+            cameraRoot.localRotation = Quaternion.Euler(Mathf.Clamp(pitch + lookKick.x, -89f, 89f), lookKick.y, ViewRoll);
         }
         if (viewCamera != null)
         {

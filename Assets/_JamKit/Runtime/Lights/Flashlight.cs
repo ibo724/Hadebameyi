@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The player's flashlight on F: a soft-shadowed spot light that lags slightly behind the view.
+/// The player's flashlight on T: a soft-shadowed spot light that lags slightly behind the view.
 /// Optional battery that drains while on, flickers and dims when low, and refills from battery
 /// pickups. Can start missing (found as a pickup). Flicker(seconds) for scripted scares.
 /// </summary>

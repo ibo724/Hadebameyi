@@ -69,6 +69,11 @@ public static class JamKitHudBuilder
             UiBuild.Image(UiBuild.Rect(hud.crosshair, "Cizgi", c, c, c, d * 13f, size), white, text);
         }
 
+        // Cover icon under the crosshair (AssetPack shield), shown while behind cover.
+        Sprite shield = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_JamKit/AssetPack/UI/UI_Ikon_Kalkan.png");
+        RectTransform cover = UiBuild.Rect(t, "Siper", c, c, c, new Vector2(0f, -64f), new Vector2(30f, 30f));
+        hud.coverIcon = UiBuild.Image(cover, shield != null ? shield : white, text);
+
         // Hit marker: four diagonal strokes.
         RectTransform hit = UiBuild.Rect(t, "IsabetIsareti", c, c, c, Vector2.zero, new Vector2(48f, 48f));
         hud.hitMarker = hit.gameObject.AddComponent<CanvasGroup>();
@@ -87,7 +92,7 @@ public static class JamKitHudBuilder
         RectTransform prompt = UiBuild.Rect(t, "Istem", c, c, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(620f, 52f));
         hud.promptRoot = prompt.gameObject;
         UiBuild.Image(prompt, white, panel);
-        hud.promptText = UiBuild.Text(UiBuild.Rect(prompt, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-24f, 0f)), font, "[E]  Kullan", 26f, text, TextAlignmentOptions.Center);
+        hud.promptText = UiBuild.Text(UiBuild.Rect(prompt, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-24f, 0f)), font, "[F]  Kullan", 26f, text, TextAlignmentOptions.Center);
         RectTransform holdRect = UiBuild.Rect(t, "BasiliTut", c, c, c, Vector2.zero, new Vector2(64f, 64f));
         hud.holdFill = UiBuild.Filled(holdRect, ring, accent, Image.FillMethod.Radial360, 2);
         hud.holdFill.transform.SetParent(prompt, true);

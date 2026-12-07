@@ -204,6 +204,7 @@ GameObject:
   - component: {fileID: 7750669643759683884}
   - component: {fileID: 8055349343847111906}
   - component: {fileID: 8615431372339749436}
+  - component: {fileID: 8586848764617318970}
   - component: {fileID: 9059937694330591404}
   m_Layer: 12
   m_Name: Player_FPS
@@ -397,6 +398,27 @@ MonoBehaviour:
   batterySeconds: 150
   lowBattery: 0.2
   toggleSound: {fileID: 11400000, guid: fbcb90dd48f994e42bc100b5d024b8a1, type: 2}
+--- !u!114 &8586848764617318970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 644c91cf71307ee4e826a9b6237ed8bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerCover
+  leanAngle: 12
+  leanDistance: 0.55
+  leanSpeed: 8
+  leanMoveMultiplier: 0.55
+  coverReach: 1.1
+  lowCoverHeight: {x: 0.7, y: 1.45}
+  highCoverHeight: 1.7
+  peekClearance: 0.22
+  autoPeek: 1
 --- !u!114 &9059937694330591404
 MonoBehaviour:
   m_ObjectHideFlags: 0

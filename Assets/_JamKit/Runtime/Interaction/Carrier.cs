@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// The player's hands for Carryable objects. Holds the object in front of the camera with physics
-/// (walls stop it; pulled too far, it drops), E drops it or places it into a nearby Socket, left
+/// (walls stop it; pulled too far, it drops), F drops it or places it into a nearby Socket, left
 /// click throws it. Weapons are lowered while carrying. Also shoves physics objects the player
 /// walks into: light ones at walking speed, heavy ones slowly.
 /// </summary>

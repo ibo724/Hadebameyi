@@ -18,7 +18,7 @@ public static class GameInput
     private static readonly List<object> locks = new List<object>();
     private static InputActionAsset asset;
     private static InputAction move, look, jump, sprint, crouch, interact, attack, aim, reload, melee, use,
-        flashlight, next, previous, pause, scroll;
+        flashlight, next, previous, pause, scroll, leanLeft, leanRight;
     private static readonly InputAction[] slots = new InputAction[4];
 
     /// <summary>False while any owner holds a lock: gameplay queries then read as idle.</summary>
@@ -52,6 +52,8 @@ public static class GameInput
     public static bool MeleePressed => Gameplay && melee.WasPressedThisFrame();
     public static bool UsePressed => Gameplay && use.WasPressedThisFrame();
     public static bool FlashlightPressed => Gameplay && flashlight.WasPressedThisFrame();
+    /// <summary>-1 lean left, +1 lean right, 0 upright (both held cancel out).</summary>
+    public static float Lean => !Gameplay ? 0f : (leanRight != null && leanRight.IsPressed() ? 1f : 0f) - (leanLeft != null && leanLeft.IsPressed() ? 1f : 0f);
     public static bool NextPressed => Gameplay && next.WasPressedThisFrame();
     public static bool PreviousPressed => Gameplay && previous.WasPressedThisFrame();
     public static float Scroll => Gameplay ? scroll.ReadValue<float>() : 0f;
@@ -122,6 +124,7 @@ public static class GameInput
         melee = map.FindAction("Melee"); use = map.FindAction("Use"); flashlight = map.FindAction("Flashlight");
         next = map.FindAction("Next"); previous = map.FindAction("Previous"); pause = map.FindAction("Pause");
         scroll = map.FindAction("Scroll");
+        leanLeft = map.FindAction("LeanLeft"); leanRight = map.FindAction("LeanRight");
         for (int i = 0; i < slots.Length; i++) slots[i] = map.FindAction("Slot" + (i + 1));
         if (move == null || look == null || jump == null || interact == null || pause == null)
         {

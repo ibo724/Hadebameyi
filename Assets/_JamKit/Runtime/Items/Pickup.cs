@@ -101,7 +101,7 @@ public sealed class Pickup : MonoBehaviour, IInteractable
                 if (torch == null || torch.owned) return false;
                 torch.Give();
                 torch.SetOn(true);
-                HudController.Toast("FENER  ·  F: aç / kapa", 2.5f);
+                HudController.Toast("FENER  ·  T: aç / kapa", 2.5f);
                 break;
             case PickupKind.Battery:
                 var light = collector.GetComponent<Flashlight>();

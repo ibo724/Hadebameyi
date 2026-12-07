@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Showcase room for the effect and decal library.</summary>
 public static class VitrinRooms_Vfx
 {
-    [VitrinRoom(25, "EFEKTLER\nE ile dene: patlama · kıvılcım · sıvı · parıltı · toz · konfeti")]
+    [VitrinRoom(25, "EFEKTLER\nF ile dene: patlama · kıvılcım · sıvı · parıltı · toz · konfeti")]
     public static void Room_Efektler(VitrinContext ctx)
     {
         VfxKind[] kinds = { VfxKind.Explosion, VfxKind.Sparks, VfxKind.Splash, VfxKind.PickupBurst, VfxKind.Dust, VfxKind.Confetti };

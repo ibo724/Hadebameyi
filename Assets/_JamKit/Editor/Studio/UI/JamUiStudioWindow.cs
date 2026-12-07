@@ -391,7 +391,7 @@ public sealed class JamUiStudioWindow : EditorWindow
         UiBuild.Image(UiBuild.Rect(card, "UstSerit", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 5f)), white, accent);
         UiBuild.Text(UiBuild.Rect(card, "Baslik", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(-64f, 48f)), font, "GÜNLÜK KAYDI #01", 34f, accent, TextAlignmentOptions.Left);
         UiBuild.Text(UiBuild.Rect(card, "Govde", Vector2.zero, Vector2.one, c, new Vector2(0f, -10f), new Vector2(-64f, -160f)), font, "Not metni buraya gelecek. İpucu, şifre veya hikâye detayını burada paylaşabilirsin.", 26f, text, TextAlignmentOptions.TopLeft, false);
-        UiBuild.Text(UiBuild.Rect(card, "KapatIpucu", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(-64f, 34f)), font, "[E] veya [Esc]  Kapat", 20f, UiBuild.WithAlpha(text, 0.65f), TextAlignmentOptions.Right, false);
+        UiBuild.Text(UiBuild.Rect(card, "KapatIpucu", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(-64f, 34f)), font, "[F] veya [Esc]  Kapat", 20f, UiBuild.WithAlpha(text, 0.65f), TextAlignmentOptions.Right, false);
         FinalizePanel(root, "UI_NotPaneli", saveAsPrefab);
     }
 
