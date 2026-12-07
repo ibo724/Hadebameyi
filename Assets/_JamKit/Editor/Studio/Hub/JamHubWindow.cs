@@ -135,6 +135,19 @@ public sealed class JamHubWindow : EditorWindow
         if (GUILayout.Button("Hızlı Yerleştirme Paleti (A2)", GUILayout.Height(26f))) JamAssetPaletteWindow.Open();
         if (GUILayout.Button("Windows Build (Yayın)", GUILayout.Height(26f))) JamKitBuild.BuildWindowsMenu();
         EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.Space(4f);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("AssetPack Katalog Sahnesini Aç (93 Prefab)", GUILayout.Height(24f)))
+        {
+            if (File.Exists(Path.Combine(JamStudioStyle.ProjectRoot, JamAssetPackBuilder.CatalogScenePath)))
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene(JamAssetPackBuilder.CatalogScenePath);
+            else
+                JamAssetPackBuilder.BuildCatalogScene();
+        }
+        if (GUILayout.Button("Etkin Paleti AssetPack'e Uygula", GUILayout.Height(24f), GUILayout.Width(210f)))
+            JamAssetPackBuilder.ApplyActivePalette();
+        EditorGUILayout.EndHorizontal();
         EditorGUILayout.EndVertical();
 
         // 6 Role Launcher Cards

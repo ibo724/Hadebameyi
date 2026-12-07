@@ -19,7 +19,7 @@ public sealed class JamAssetPackTests
     public void AllFbxModelsExistAndHaveCleanTransformsAndMeshes()
     {
         string[] guids = AssetDatabase.FindAssets("t:Model", new[] { JamAssetPackBuilder.ModelsFolder });
-        Assert.GreaterOrEqual(guids.Length, 60, "En az 60 AssetPack FBX modeli bulunmalı.");
+        Assert.GreaterOrEqual(guids.Length, 76, "En az 76 AssetPack FBX modeli bulunmalı (Pack 1-5).");
 
         foreach (string guid in guids)
         {
@@ -59,13 +59,28 @@ public sealed class JamAssetPackTests
             Assert.IsNotNull(mat, path);
             Assert.AreEqual("Jam/Matte", mat.shader.name, $"AssetPack malzemesi Jam/Matte olmalı: {path}");
         }
+
+        string[] iconGuids = AssetDatabase.FindAssets("t:Sprite", new[] { JamAssetPackBuilder.UiIconsFolder });
+        Assert.GreaterOrEqual(iconGuids.Length, 16, "En az 16 UI Sprite ikonu bulunmalı.");
+
+        string[] wavGuids = AssetDatabase.FindAssets("t:AudioClip", new[] { JamAssetPackBuilder.AudioFolder });
+        Assert.GreaterOrEqual(wavGuids.Length, 16, "En az 16 Mono SFX WAV klibi bulunmalı.");
+
+        string[] cueGuids = AssetDatabase.FindAssets("t:SoundCue", new[] { JamAssetPackBuilder.AudioCuesFolder });
+        Assert.GreaterOrEqual(cueGuids.Length, 16, "En az 16 hazır SoundCue varlığı bulunmalı.");
+        foreach (string guid in cueGuids)
+        {
+            var cue = AssetDatabase.LoadAssetAtPath<SoundCue>(AssetDatabase.GUIDToAssetPath(guid));
+            Assert.IsNotNull(cue);
+            Assert.IsTrue(cue.HasClips, $"SoundCue klibi boş: {cue.name}");
+        }
     }
 
     [Test]
     public void AllAssetPackPrefabsHaveValidMeshesMaterialsCollidersAndNoMissingScripts()
     {
         string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { JamAssetPackBuilder.PrefabsFolder });
-        Assert.GreaterOrEqual(guids.Length, 73, "En az 73 AssetPack prefab'ı (60 modüler + 13 etkileşimli) bulunmalı.");
+        Assert.GreaterOrEqual(guids.Length, 93, "En az 93 AssetPack prefab'ı (76 modüler + 13 etkileşimli + 4 hazır oda modülü) bulunmalı.");
 
         foreach (string guid in guids)
         {
@@ -177,37 +192,55 @@ public sealed class JamAssetPackTests
         Assert.IsNotNull(hingedDoor);
         Assert.IsNotNull(hingedDoor.panel);
         Assert.AreEqual(DoorMotion.Hinged, hingedDoor.motion);
+        Assert.IsNotNull(hingedDoor.openSound);
+        Assert.IsNotNull(hingedDoor.closeSound);
+        Assert.IsNotNull(hingedDoor.lockedSound);
 
         var slidingDoor = Load("Pref_AP_Kapi_Surgulu").GetComponent<Door>();
         Assert.IsNotNull(slidingDoor);
         Assert.IsNotNull(slidingDoor.panel);
         Assert.AreEqual(DoorMotion.Sliding, slidingDoor.motion);
+        Assert.IsNotNull(slidingDoor.openSound);
 
         var barrel = Load("Pref_AP_Varil_Patlayici");
         Assert.IsNotNull(barrel.GetComponent<Health>());
         Assert.IsNotNull(barrel.GetComponent<ExplosiveProp>());
+        Assert.IsNotNull(barrel.GetComponent<ExplosiveProp>().sound);
 
         var cell = Load("Pref_AP_Pil_Tasinabilir").GetComponent<Carryable>();
         var socket = Load("Pref_AP_Yuva_Enerji").GetComponent<Socket>();
         Assert.IsNotNull(cell);
         Assert.IsNotNull(socket);
         Assert.IsNotNull(socket.attach);
+        Assert.IsNotNull(socket.insertSound);
+        Assert.IsNotNull(socket.removeSound);
         Assert.AreEqual(socket.acceptKey, cell.key, "Enerji pili ve enerji yuvası anahtarı eşleşmeli.");
 
         Assert.IsNotNull(Load("Pref_AP_Terminal_Etkilesim").GetComponent<Interactable>());
-        Assert.IsNotNull(Load("Pref_AP_Salter_Duvar").GetComponent<Switch>());
-        Assert.IsNotNull(Load("Pref_AP_TavanLambasi_Arizali").GetComponentInChildren<LightFlicker>());
-        Assert.IsNotNull(Load("Pref_AP_Alarm_Duvar").GetComponentInChildren<AlarmLight>());
+        var sw = Load("Pref_AP_Salter_Duvar").GetComponent<Switch>();
+        Assert.IsNotNull(sw);
+        Assert.IsNotNull(sw.sound);
+
+        var flick = Load("Pref_AP_TavanLambasi_Arizali").GetComponentInChildren<LightFlicker>();
+        Assert.IsNotNull(flick);
+        Assert.IsNotNull(flick.cutSound);
+
+        var alarm = Load("Pref_AP_Alarm_Duvar").GetComponentInChildren<AlarmLight>();
+        Assert.IsNotNull(alarm);
+        Assert.IsNotNull(alarm.siren);
+        Assert.IsTrue(alarm.siren.loop, "Alarm siren SoundCue döngülü (loop) olmalı.");
 
         var medkit = Load("Pref_AP_Ilkyardim_Cantasi").GetComponent<Pickup>();
         Assert.IsNotNull(medkit);
         Assert.AreEqual(PickupKind.Health, medkit.kind);
         Assert.IsNotNull(medkit.visual);
+        Assert.IsNotNull(medkit.sound);
 
         var ammo = Load("Pref_AP_Cephane_Sandigi").GetComponent<Pickup>();
         Assert.IsNotNull(ammo);
         Assert.AreEqual(PickupKind.Ammo, ammo.kind);
         Assert.IsNotNull(ammo.visual);
+        Assert.IsNotNull(ammo.sound);
     }
 
     [Test]

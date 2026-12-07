@@ -2,7 +2,7 @@
 
 > **Oluşturan:** Antigravity · **Tarih:** 2026-12-06 / 2026-12-07  
 > **Dal:** `halil/antigravity-jam-studyosu` (taban: `halil/kit-g1-isik` @ `d5eb859`)  
-> **İzolasyon Garantisi:** `halil/kit-g1-isik`, `main`, `CLAUDE.md`, `.claude/*`, `docs/superpowers/*`, `Documents/Jam/Kit_Rehberi.md`, `Assets/_JamKit/Runtime/*`, `Assets/_JamKit/Vitrin/*` ve `Assets/_LevelProject/*` dosyalarından **hiçbiri değiştirilmedi**. Tüm yeni araçlar yalnızca `Assets/_JamKit/Editor/Studio/` ve `Assets/_JamKit/Tests/Studio/` altındaki yeni dosyalardadır.
+> **İzolasyon Garantisi:** `halil/kit-g1-isik`, `main`, `CLAUDE.md`, `.claude/*`, `docs/superpowers/*`, `Documents/Jam/Kit_Rehberi.md`, `Assets/_JamKit/Runtime/*`, `Assets/_JamKit/Vitrin/*` ve `Assets/_LevelProject/*` dosyalarından **hiçbiri değiştirilmedi**. Tüm yeni araçlar ve hazır varlıklar yalnızca `Assets/_JamKit/Editor/Studio/`, `Assets/_JamKit/Tests/Studio/`, `Assets/_JamKit/AssetPack/` ve `Tools/AssetPack/` altındaki yeni dosyalardadır.
 
 ---
 
@@ -34,7 +34,7 @@ Level Design dışındaki bütün dalların jam boyunca hızla ve kod yazmadan �
 - **Dal zinciri:** `halil/kit-g1-isik` (`d5eb859`, **dokunulmadı**) → `halil/antigravity-jam-studyosu` (tüm yeni commit'ler burada).
 - **Çakışma riski:** Sıfır. Var olan hiçbir dosya düzenlenmedi; `CLAUDE.md`, `.claude/`, `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`, `Kit_Rehberi.md` ve `Vitrin.unity` olduğu gibi bırakıldı.
 - **Assembly:** Yeni `.asmdef` açılmadı. Tüm yeni editör kodları `Assets/_JamKit/Editor/Studio/` altında (`JamKit.Editor.asmdef` kapsamında), tüm yeni EditMode testleri `Assets/_JamKit/Tests/Studio/` altında (`JamKit.Tests.asmdef` kapsamında). Runtime build'e sıfır ek yük biner.
-- **Doğrulama:** Unity 6000.3.11f1 açık editörde 0 derleme hatası, 0 uyarı; `JamKit.Tests` EditMode **96/96 test geçti** (70 mevcut + 26 yeni Studio testi); `LevelDesign.Tests` **184/184 test geçti**; `Tools/Denetim.sh` **0 hata, 0 uyarı** ile geçti.
+- **Doğrulama:** Unity 6000.3.11f1 açık editörde 0 derleme hatası, 0 uyarı; `JamKit.Tests` EditMode **103/103 test geçti** (70 mevcut + 27 Studio + 6 AssetPack/LD uyumluluk testi); `LevelDesign.Tests` **184/184 test geçti** (**toplam 287/287**); `Tools/Denetim.sh` **0 hata, 0 uyarı** ile geçti.
 
 ### `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md` Katalog Eşleşmesi
 
@@ -88,3 +88,30 @@ Aşağıdaki kalemlere **bilinçli olarak dokunulmadı** (ya çalışma ortamın
    - `Tools/Build-Jam.ps1` (Windows + WebGL) gerçek çalıştırma testi (plan notunda henüz denenmediği yazıyor).
    - **S3 — LD aracının elle/CLI ile canlı kontrolü** ve **S2 — Ekip tanıtımında** `JamHubWindow` + `JamAcademyWindow` üzerinden her rolün kendi 5 dakikalık canlı kontrolünü geçmesi.
    - **İleri entegrasyon fikri:** `JamSceneValidator` batch giriş noktası eklenerek `Tools/Denetim.sh` veya CI akışından tüm `_Game/Scenes/*.unity` sahneleri tek komutla doğrulanabilir.
+
+---
+
+## 4. Level Design Uyumlu Hazır Asset Paketi (`Assets/_JamKit/AssetPack/`)
+
+Blender 5.2 `bmesh` + Python üreticileri (`Tools/AssetPack/*.py`) ve Unity `JamAssetPackBuilder` ile **Level Design aracına (`LDRoles` / `LDRules` / `PrefabKutuphanesi` metrikleri ve pivotları) %100 uyumlu, tek tıkla tema paletine bürünen eksiksiz hazır varlık paketi** üretildi.
+
+### İçerik Özeti
+| Kategori | Klasör | Adet | Özellikler |
+|---|---|---:|---|
+| **01 · Mimari** | `AssetPack/Prefabs/01_Mimari/` | **16** | `4×4` karo zemin (`Y=-0.25..0`), 4m/2m iç duvarlar, **açık geçitli** tek kapı (`1.5×2.5m` + `LDRole.Kapi` lento), açık pencere (`2×1.2m`), çömelme kanalı ağzı + içi boş `3m` havalandırma kanalı, kare/yuvarlak sütun, menteşeli & sürgülü kapı kanadı, `32°` LD-uyumlu düz merdivenler (`Y2` & `Y4`, kaygan rampa collider'lı), korkuluk, tavan kirişi. |
+| **02 · Siper, Endüstriyel & Araç** | `AssetPack/Prefabs/02_Siper_Endustriyel/` | **16** | Beton Jersey bariyer, kum torbası, taktik çelik siper, `L` siper (2 parçalı cepli collider), yüksek bariyer (`2.15m`), 1m/2m kasa, varil, yüklü palet, `6m` konteyner, `3.5m` yüklü depo rafı, jeneratör, yatay tank, forklift, kamyonet, flanşlı boru. Tüm alçak siperler kesin `0.90–1.20 m`, yüksek siperler `≥ 1.90 m`. |
+| **03 · Ofis, Etkileşim, Işık & Ekipman** | `AssetPack/Prefabs/03_Ofis_Etkilesim/` | **16** | Ofis masası, döner sandalye, bilgisayar, dosya dolabı (`1.12m` alçak siper), sunucu rafı (`2.20m` yüksek siper), kontrol terminali, duvar şalteri, enerji pili & yuvası, tavan floresanı, duvar alarmı, sokak lambası (`YerIsareti`), ilkyardım çantası, cephane sandığı, anahtar kartı, güvenlik kamerası. |
+| **04 · Dış Mekân & Silahlar** | `AssetPack/Prefabs/04_DisMekan_Silah/` | **12** | Çam & geniş yapraklı ağaç (`YerIsareti`), büyük kaya (`1.10m` alçak siper) & küçük kaya, park bankı, çöp konteyneri (`1.14m` alçak siper), `4m` güvenlik tel çiti, güvenlik kulübesi, **4 stilize FPS silahı** (Tabanca, Tüfek, Pompalı, Roketatar — kabza pivot `(0,0,0)`, namlu `+Z`). |
+| **05 · Etkileşimli Hazır JamKit Prefab'ları** | `AssetPack/Prefabs/05_Etkilesimli_Hazir/` | **13** | Sahneye sürükle-bırak anında çalışan ve **sesleri (`SC_AP_*`) önceden bağlı** prefab'lar: Menteşeli/Sürgülü Kapı (`Door`), Patlayıcı Varil (`Health+ExplosiveProp`), Taşınabilir Kasa & Enerji Pili (`Carryable`), Enerji Yuvası (`Socket` key=`Pil`), Kontrol Terminali (`Interactable`), Duvar Şalteri (`Switch`), Arızalı Tavan Lambası (`LightFlicker`), Döner Duvar Alarmı (`AlarmLight`), İlkyardım/Cephane/Anahtar Kartı (`Pickup`). |
+| **06 · Korku/Zindan & Bilim-Kurgu Teması** | `AssetPack/Prefabs/06_Tema_Korku_BilimKurgu/` | **16** | **Korku (8):** Taş kemer kapı duvarı (`1.5×2.5m` lento), demir parmaklık, mezar taşı, ahşap sandık, kırık sütun, mumlu ritüel masası, gotik fener direği, taş lahit. **Bilim-Kurgu (8):** Stasis kapsülü, altıgen bölme kapı duvarı, 3 ekranlı kavisli konsol, `4.6m` reaktör çekirdeği (`YerIsareti`), hologram masası, kablo köprüsü, enerji kalkanı siperi, uçan güvenlik dronu görseli. |
+| **07 · Hazır Giydirilmiş Oda Modülleri** | `AssetPack/Prefabs/07_Hazir_Moduller/` | **4** | `4m` ızgaraya oturan, köşe kolonlu, kapılı/siperli/etkileşimli hazır odalar: `Mod_AP_Koridor_4x8`, `Mod_AP_GuvenlikOdasi_8x8` (pil+yuva bulmacalı), `Mod_AP_DepoOdasi_8x12` (siper zincirli), `Mod_AP_BilimLab_8x8` (reaktör + stasis odası). |
+| **Kusursuz Dokular & Palet Malzemeleri** | `AssetPack/Textures/` & `AssetPack/Materials/` | **8 PNG + 14 Mat** | 512×512 seamless gri-tonlu dokular (`T_AP_BetonPanel`, `MetalPlaka`, `TuglaDuvar`, `AhsapTahta`, `IzgaraZemin`, `TehlikeSeridi`, `OlukluSac`, `ZeminKaro`) + etkin `Palette`'e bağlı `Jam/Matte` malzemeleri (`M_AP_*`). |
+| **UI İkonları (Sprite)** | `AssetPack/UI/UI_Ikon_*.png` | **16 Sprite** | 256×256 SDF anti-aliased, kenar çizgili beyaz ikonlar (`Can`, `Cephane`, `Kalkan`, `AnahtarKarti`, `EnerjiPili`, `Fener`, `Bomba`, `Uyari`, `Hedef`, `Kilitli`, `AcikKilit`, `Kapi`, `Tehlike`, `Etkilesim`, `Tabanca`, `Tufek`) — `ItemDefinition.icon` ve HUD için doğrudan hazır. |
+| **Prosedürel SFX & SoundCue** | `AssetPack/Audio/` & `Audio/Cues/` | **16 WAV + 16 Cue** | Mono 44.1 kHz 16-bit WAV efektler + hazır `SC_AP_*.asset` `SoundCue` varlıkları (tüm 13 etkileşimli prefab'a otomatik bağlı). |
+| **Tek Tıkla Greybox → Sanat Eşlemesi** | `AssetPack/MAP_KutuphaneToAssetPack.asset` | **43 çift** | `PrefabKutuphanesi` greybox prefab'larını tek tıkla Blender AssetPack sanat prefab'larına dönüştürür (`Sanat Stüdyosu → Greybox'tan Sanata`). |
+| **Katalog Sahnesi** | `AssetPack/AssetPack_Katalog.unity` | **1 sahne** | 93 prefab'ın tamamını + modüler örnek dioramasını güneş ışığında sergiler. |
+
+### Ekip İçin Kullanım Kısayolları
+- **Hızlı Yerleştirme Paleti (A2):** `Asset Paketi` sekmesinden 93 prefab'ı arayarak `0,25 m` ızgara + `R` döndürme ile doğrudan sahneye damgala.
+- **Tema Paleti Değişince (0.1 sn):** `Tools → Hadebameyi → Stüdyolar → Asset Paketi → 2 - Etkin Paleti Tüm AssetPack'e Uygula` (veya **Jam Merkezi** üst çubuğundaki düğme) tüm 93 prefab'ın rengini anında yeni palete çevirir.
+- **Blender / Python Üreticilerini Yeniden Çalıştırma / Genişletme:** Tüm 76 modelin, 8 dokunun, 16 ikonun ve 16 sesin kaynak üreteçleri `Tools/AssetPack/` klasöründedir (`blender_lib.py`, `gen_pack1_arch.py` .. `gen_pack5_themes.py`, `gen_textures.py`, `gen_ui_icons.py`, `gen_sfx_pack.py`). Claude yeni tema paketi eklemek isterse doğrudan `blender_lib.py` üstünden aynı koordinat/materyal sözleşmesiyle yeni modeller üretip `JamAssetPackBuilder` listesine ekleyebilir.

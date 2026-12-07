@@ -21,9 +21,13 @@ public static class JamAssetPackBuilder
     public const string RootFolder = "Assets/_JamKit/AssetPack";
     public const string ModelsFolder = RootFolder + "/Models";
     public const string TexturesFolder = RootFolder + "/Textures";
+    public const string UiIconsFolder = RootFolder + "/UI";
+    public const string AudioFolder = RootFolder + "/Audio";
+    public const string AudioCuesFolder = AudioFolder + "/Cues";
     public const string MaterialsFolder = RootFolder + "/Materials";
     public const string PrefabsFolder = RootFolder + "/Prefabs";
     public const string InteractiveFolder = PrefabsFolder + "/05_Etkilesimli_Hazir";
+    public const string ModulesFolder = PrefabsFolder + "/07_Hazir_Moduller";
     public const string ArtMapPath = RootFolder + "/MAP_KutuphaneToAssetPack.asset";
     public const string CatalogScenePath = RootFolder + "/AssetPack_Katalog.unity";
 
@@ -129,6 +133,24 @@ public static class JamAssetPackBuilder
             Spec("04_DisMekan_Silah", "SM_WPN_Tufek", "AP_WPN_Tufek", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("04_DisMekan_Silah", "SM_WPN_Pompali", "AP_WPN_Pompali", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("04_DisMekan_Silah", "SM_WPN_Roketatar", "AP_WPN_Roketatar", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+
+            // 05_Tema_Korku_BilimKurgu (16 — saved under Prefabs/06_Tema_Korku_BilimKurgu)
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_TasKemer_4m", "AP_KRK_TasKemer_4m", LDRoleType.Duvar, SurfaceType.Concrete, ColliderMode.WallDoorSingle4m),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_DemirParmaklik_2m", "AP_KRK_DemirParmaklik_2m", LDRoleType.Duvar, SurfaceType.Metal, ColliderMode.WallSolid2m),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_MezarTasi", "AP_KRK_MezarTasi", LDRoleType.AlcakSiper, SurfaceType.Concrete, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_Sandik_Ahsap", "AP_KRK_Sandik_Ahsap", null, SurfaceType.Wood, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_Sutun_Kirik", "AP_KRK_Sutun_Kirik", LDRoleType.AlcakSiper, SurfaceType.Concrete, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_Masa_Rituel", "AP_KRK_Masa_Rituel", LDRoleType.AlcakSiper, SurfaceType.Concrete, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_FenerDiregi", "AP_KRK_FenerDiregi", LDRoleType.YerIsareti, SurfaceType.Metal, ColliderMode.MeshBoundsCapsuleY),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_KRK_Tabut_Tas", "AP_KRK_Tabut_Tas", LDRoleType.AlcakSiper, SurfaceType.Concrete, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_Kapsul_Stasis", "AP_BLG_Kapsul_Stasis", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsCapsuleY),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_KapiCerceve_Altigen", "AP_BLG_KapiCerceve_Altigen", LDRoleType.Duvar, SurfaceType.Metal, ColliderMode.WallDoorSingle4m),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_Konsol_Kavisli", "AP_BLG_Konsol_Kavisli", LDRoleType.AlcakSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_Reaktor_Cekirdek", "AP_BLG_Reaktor_Cekirdek", LDRoleType.YerIsareti, SurfaceType.Metal, ColliderMode.MeshBoundsCapsuleY),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_HologramMasasi", "AP_BLG_HologramMasasi", LDRoleType.AlcakSiper, SurfaceType.Metal, ColliderMode.MeshBoundsCapsuleY),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_KabloKopru_2m", "AP_BLG_KabloKopru_2m", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_Siper_Enerji_2m", "AP_BLG_Siper_Enerji_2m", LDRoleType.AlcakSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("05_Tema_Korku_BilimKurgu", "SM_BLG_Drone_Gorsel", "AP_BLG_Drone_Gorsel", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
         };
     }
 
@@ -149,15 +171,18 @@ public static class JamAssetPackBuilder
     public static void BuildAll()
     {
         ConfigureTextures();
+        ConfigureUiIcons();
+        Dictionary<string, SoundCue> cues = ConfigureAudioAndBuildCues();
         ConfigureModels();
         Palette palette = ResolvePalette();
         Dictionary<string, Material> roleMaterials = SyncPaletteMaterials(palette);
         int builtBase = BuildBasePrefabs(roleMaterials);
-        int builtInteractive = BuildInteractivePrefabs(roleMaterials);
+        int builtInteractive = BuildInteractivePrefabs(roleMaterials, cues);
+        int builtModules = BuildRoomModules();
         int mappedPairs = BuildGreyboxArtMap();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log($"[AssetPack] Tamamlandı: {builtBase} modüler prefab, {builtInteractive} etkileşimli prefab, {mappedPairs} Greybox→Art eşlemesi ({palette.name}).");
+        Debug.Log($"[AssetPack] Tamamlandı: {builtBase} modüler + {builtInteractive} etkileşimli + {builtModules} hazır oda modülü = {builtBase + builtInteractive + builtModules} prefab, {cues.Count} SoundCue, {mappedPairs} Greybox→Art eşlemesi ({palette.name}).");
     }
 
     [MenuItem("Tools/Hadebameyi/Stüdyolar/Asset Paketi/2 - Etkin Paleti Tüm AssetPack'e Uygula", priority = 11)]
@@ -228,6 +253,8 @@ public static class JamAssetPackBuilder
             "03_Ofis_Etkilesim",
             "04_DisMekan_Silah",
             "05_Etkilesimli_Hazir",
+            "06_Tema_Korku_BilimKurgu",
+            "07_Hazir_Moduller",
         };
         float rowZ = 0f;
         foreach (string folder in folders)
@@ -318,9 +345,9 @@ public static class JamAssetPackBuilder
         Place("01_Mimari/AP_DVR_Ic_Pencere_4m", new Vector3(4, 0, 8));
         Place("05_Etkilesimli_Hazir/Pref_AP_Kapi_Menteseli", new Vector3(1.25f, 0, 8));
 
-        // Left wall: Solid + Vent opening
-        Place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 4), -90f);
-        Place("01_Mimari/AP_DVR_Ic_KanalAgzi_4m", new Vector3(0, 0, 8), -90f);
+        // Left wall (rotY=-90 maps +X -> +Z, so Z=0..4 and Z=4..8)
+        Place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 0), -90f);
+        Place("01_Mimari/AP_DVR_Ic_KanalAgzi_4m", new Vector3(0, 0, 4), -90f);
         Place("01_Mimari/AP_DVR_KoseKolonu_Y3.5", new Vector3(0, 0, 8));
         Place("01_Mimari/AP_SUT_Kare_0.5_Y3.5", new Vector3(4, 0, 4));
 
@@ -369,6 +396,86 @@ public static class JamAssetPackBuilder
             if (!importer.mipmapEnabled) { importer.mipmapEnabled = true; dirty = true; }
             if (dirty) importer.SaveAndReimport();
         }
+    }
+
+    private static void ConfigureUiIcons()
+    {
+        if (!AssetDatabase.IsValidFolder(UiIconsFolder)) return;
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { UiIconsFolder }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) continue;
+            bool dirty = false;
+            if (importer.textureType != TextureImporterType.Sprite) { importer.textureType = TextureImporterType.Sprite; dirty = true; }
+            if (importer.spriteImportMode != SpriteImportMode.Single) { importer.spriteImportMode = SpriteImportMode.Single; dirty = true; }
+            if (!importer.alphaIsTransparency) { importer.alphaIsTransparency = true; dirty = true; }
+            if (importer.mipmapEnabled) { importer.mipmapEnabled = false; dirty = true; }
+            if (importer.maxTextureSize != 256) { importer.maxTextureSize = 256; dirty = true; }
+            if (dirty) importer.SaveAndReimport();
+        }
+    }
+
+    private static Dictionary<string, SoundCue> ConfigureAudioAndBuildCues()
+    {
+        var cues = new Dictionary<string, SoundCue>(StringComparer.OrdinalIgnoreCase);
+        if (!AssetDatabase.IsValidFolder(AudioFolder)) return cues;
+        JamKitEditorUtil.EnsureFolder(AudioCuesFolder);
+
+        foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { AudioFolder }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (!path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)) continue;
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (importer != null)
+            {
+                bool dirty = false;
+                if (!importer.forceToMono) { importer.forceToMono = true; dirty = true; }
+                AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+                if (settings.loadType != AudioClipLoadType.DecompressOnLoad)
+                {
+                    settings.loadType = AudioClipLoadType.DecompressOnLoad;
+                    settings.compressionFormat = AudioCompressionFormat.Vorbis;
+                    settings.quality = 0.7f;
+                    importer.defaultSampleSettings = settings;
+                    dirty = true;
+                }
+                if (dirty) importer.SaveAndReimport();
+            }
+
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (clip == null) continue;
+
+            string stem = Path.GetFileNameWithoutExtension(path); // SFX_AP_Kapi_Acil
+            string cueName = stem.StartsWith("SFX_", StringComparison.OrdinalIgnoreCase)
+                ? "SC_" + stem.Substring(4)
+                : "SC_" + stem;
+            string cuePath = $"{AudioCuesFolder}/{cueName}.asset";
+            var cue = AssetDatabase.LoadAssetAtPath<SoundCue>(cuePath);
+            if (cue == null)
+            {
+                cue = ScriptableObject.CreateInstance<SoundCue>();
+                AssetDatabase.CreateAsset(cue, cuePath);
+            }
+
+            bool isUi = stem.IndexOf("_UI_", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isSiren = stem.IndexOf("Siren", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isExplosion = stem.IndexOf("Patlama", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            cue.clips = new[] { clip };
+            cue.bus = isUi ? AudioBus.Ui : AudioBus.Sfx;
+            cue.volume = isExplosion ? 0.95f : (isSiren ? 0.65f : 0.8f);
+            cue.volumeVariance = isUi ? 0.0f : 0.08f;
+            cue.pitch = 1f;
+            cue.pitchVariance = isUi || isSiren ? 0.0f : 0.06f;
+            cue.loop = isSiren;
+            cue.spatialBlend = isUi ? 0f : 1f;
+            cue.minDistance = isExplosion ? 4f : 1.5f;
+            cue.maxDistance = isExplosion ? 48f : (isSiren ? 32f : 22f);
+            EditorUtility.SetDirty(cue);
+            cues[cueName] = cue;
+        }
+        return cues;
     }
 
     private static void ConfigureModels()
@@ -528,7 +635,10 @@ public static class JamAssetPackBuilder
                 continue;
             }
 
-            string outFolder = $"{PrefabsFolder}/{spec.Folder}";
+            string prefabSubFolder = spec.Folder == "05_Tema_Korku_BilimKurgu"
+                ? "06_Tema_Korku_BilimKurgu"
+                : spec.Folder;
+            string outFolder = $"{PrefabsFolder}/{prefabSubFolder}";
             JamKitEditorUtil.EnsureFolder(outFolder);
             string prefabPath = $"{outFolder}/{spec.PrefabName}.prefab";
 
@@ -562,10 +672,12 @@ public static class JamAssetPackBuilder
         return count;
     }
 
-    private static int BuildInteractivePrefabs(Dictionary<string, Material> roleMaterials)
+    private static int BuildInteractivePrefabs(Dictionary<string, Material> roleMaterials, Dictionary<string, SoundCue> cues)
     {
         JamKitEditorUtil.EnsureFolder(InteractiveFolder);
         int count = 0;
+
+        SoundCue Cue(string key) => cues != null && cues.TryGetValue(key, out SoundCue c) ? c : null;
 
         // 1. Hinged Door (Kanat child swings around hinge (0,0,0))
         count += BuildInteractivePrefab("Pref_AP_Kapi_Menteseli", root =>
@@ -579,6 +691,9 @@ public static class JamAssetPackBuilder
             door.openAngle = 95f;
             door.openSeconds = 0.55f;
             door.interactable = true;
+            door.openSound = Cue("SC_AP_Kapi_Acil");
+            door.closeSound = Cue("SC_AP_Kapi_Kapan");
+            door.lockedSound = Cue("SC_AP_Kapi_Kilitli");
         });
 
         // 2. Sliding Door (slides +1.45m along local X)
@@ -593,6 +708,9 @@ public static class JamAssetPackBuilder
             door.slideOffset = new Vector3(1.45f, 0f, 0f);
             door.openSeconds = 0.5f;
             door.interactable = true;
+            door.openSound = Cue("SC_AP_Kapi_Acil");
+            door.closeSound = Cue("SC_AP_Kapi_Kapan");
+            door.lockedSound = Cue("SC_AP_Kapi_Kilitli");
         });
 
         // 3. Explosive Barrel (Health + ExplosiveProp + red Tehlike highlight)
@@ -610,6 +728,7 @@ public static class JamAssetPackBuilder
             exp.damage = 90f;
             exp.force = 12f;
             exp.fuse = 0.14f;
+            exp.sound = Cue("SC_AP_Patlama_Varil");
         });
 
         // 4. Carryable Crate
@@ -625,6 +744,7 @@ public static class JamAssetPackBuilder
             carry.prompt = "Kasayı al";
             carry.throwable = true;
             carry.throwDamage = 18f;
+            carry.impactSound = Cue("SC_AP_Kasa_Carpa");
         });
 
         // 5. Carryable Energy Cell (key = "Pil", fits Pref_AP_Yuva_Enerji!)
@@ -640,6 +760,7 @@ public static class JamAssetPackBuilder
             carry.prompt = "Enerji pilini al";
             carry.throwable = true;
             carry.throwDamage = 12f;
+            carry.impactSound = Cue("SC_AP_Kasa_Carpa");
         });
 
         // 6. Energy Socket (accepts key = "Pil" at cradle attach point Y=0.61)
@@ -656,6 +777,8 @@ public static class JamAssetPackBuilder
             socket.attach = attach.transform;
             socket.radius = 0.65f;
             socket.alignRotation = true;
+            socket.insertSound = Cue("SC_AP_Pil_Yerles");
+            socket.removeSound = Cue("SC_AP_Pil_Cikar");
         });
 
         // 7. Interactive Control Terminal
@@ -679,6 +802,7 @@ public static class JamAssetPackBuilder
             var sw = root.AddComponent<Switch>();
             sw.onPrompt = "Şalteri aç";
             sw.offPrompt = "Şalteri kapat";
+            sw.sound = Cue("SC_AP_Salter_Tik");
         });
 
         // 9. Faulty Flickering Ceiling Fluorescent Lamp (G1 LightFlicker!)
@@ -700,6 +824,7 @@ public static class JamAssetPackBuilder
             flicker.style = FlickerStyle.Faulty;
             flicker.speed = 1.1f;
             flicker.minimum = 0.08f;
+            flicker.cutSound = Cue("SC_AP_Floresan_Cizirti");
         });
 
         // 10. Rotating Wall Alarm Beacon (G1 AlarmLight!)
@@ -717,6 +842,7 @@ public static class JamAssetPackBuilder
             alarm.intensity = 22f;
             alarm.range = 10f;
             alarm.speed = 1.25f;
+            alarm.siren = Cue("SC_AP_Alarm_Siren");
         });
 
         // 11. Health Medkit Pickup (bobs & spins, collect on touch)
@@ -732,6 +858,7 @@ public static class JamAssetPackBuilder
             pickup.healAmount = 35f;
             pickup.collectOnTouch = true;
             pickup.visual = vis.transform;
+            pickup.sound = Cue("SC_AP_Topla_Can");
         });
 
         // 12. Ammo Box Pickup
@@ -747,6 +874,7 @@ public static class JamAssetPackBuilder
             pickup.ammo = 30;
             pickup.collectOnTouch = true;
             pickup.visual = vis.transform;
+            pickup.sound = Cue("SC_AP_Topla_Cephane");
         });
 
         // 13. Keycard Item Pickup (press E to pick up; designer drops ItemDefinition into item slot)
@@ -762,6 +890,150 @@ public static class JamAssetPackBuilder
             pickup.kind = PickupKind.Item;
             pickup.collectOnTouch = false;
             pickup.visual = vis.transform;
+            pickup.sound = Cue("SC_AP_Topla_Anahtar");
+        });
+
+        return count;
+    }
+
+    /// <summary>
+    /// Builds 4 pre-assembled, LD-compliant dressed modular room prefabs (07_Hazir_Moduller)
+    /// using nested AssetPack prefabs so designers can drop entire rooms on the 4m grid.
+    /// </summary>
+    private static int BuildRoomModules()
+    {
+        JamKitEditorUtil.EnsureFolder(ModulesFolder);
+        int count = 0;
+
+        int MakeModule(string name, Action<Action<string, Vector3, float>> build)
+        {
+            var root = new GameObject(name);
+            try
+            {
+                void Place(string relPath, Vector3 localPos, float rotY)
+                {
+                    var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsFolder}/{relPath}.prefab");
+                    if (pf == null) return;
+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(pf);
+                    inst.transform.SetParent(root.transform, false);
+                    inst.transform.localPosition = localPos;
+                    inst.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+                }
+
+                build(Place);
+                PrefabUtility.SaveAsPrefabAsset(root, $"{ModulesFolder}/{name}.prefab");
+                return 1;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // 1. 4x8 Tactical Hallway (rotY=-90 maps +X->+Z; rotY=+90 maps +X->-Z)
+        count += MakeModule("Mod_AP_Koridor_4x8", place =>
+        {
+            place("01_Mimari/AP_ZMN_4x4_Karo", new Vector3(0, 0, 0), 0);
+            place("01_Mimari/AP_ZMN_4x4_Karo", new Vector3(0, 0, 4), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 0), -90);
+            place("01_Mimari/AP_DVR_Ic_Pencere_4m", new Vector3(0, 0, 4), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(4, 0, 4), 90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(4, 0, 8), 90);
+            place("01_Mimari/AP_DVR_Ic_KapiTek_4m", new Vector3(0, 0, 8), 0);
+            place("01_Mimari/AP_DVR_KoseKolonu_Y3.5", new Vector3(0, 0, 8), 0);
+            place("01_Mimari/AP_DVR_KoseKolonu_Y3.5", new Vector3(4, 0, 8), 0);
+            place("05_Etkilesimli_Hazir/Pref_AP_Kapi_Menteseli", new Vector3(1.25f, 0, 8), 0);
+            place("01_Mimari/AP_TVN_Kiris_4m", new Vector3(0, 3.5f, 4), 0);
+            place("05_Etkilesimli_Hazir/Pref_AP_TavanLambasi_Arizali", new Vector3(2.0f, 3.45f, 4.0f), 90);
+            place("05_Etkilesimli_Hazir/Pref_AP_Alarm_Duvar", new Vector3(3.85f, 2.7f, 6.8f), -90);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_KabloKopru_2m", new Vector3(2.0f, 0, 3.0f), 0);
+        });
+
+        // 2. 8x8 Security Control Room (with Battery+Socket puzzle, Terminal, Cover & Pickups)
+        count += MakeModule("Mod_AP_GuvenlikOdasi_8x8", place =>
+        {
+            for (int gx = 0; gx < 2; gx++)
+                for (int gz = 0; gz < 2; gz++)
+                    place("01_Mimari/AP_ZMN_4x4_Karo", new Vector3(gx * 4, 0, gz * 4), 0);
+
+            place("01_Mimari/AP_DVR_Ic_KapiTek_4m", new Vector3(0, 0, 0), 0);
+            place("01_Mimari/AP_DVR_Ic_Pencere_4m", new Vector3(4, 0, 0), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 8), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(4, 0, 8), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 0), -90);
+            place("01_Mimari/AP_DVR_Ic_KanalAgzi_4m", new Vector3(0, 0, 4), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(8, 0, 4), 90);
+            place("01_Mimari/AP_DVR_Ic_Pencere_4m", new Vector3(8, 0, 8), 90);
+            foreach (var c in new[] { new Vector3(0, 0, 0), new Vector3(8, 0, 0), new Vector3(0, 0, 8), new Vector3(8, 0, 8) })
+                place("01_Mimari/AP_DVR_KoseKolonu_Y3.5", c, 0);
+            place("05_Etkilesimli_Hazir/Pref_AP_Kapi_Surgulu", new Vector3(1.25f, 0, 0), 0);
+
+            place("03_Ofis_Etkilesim/AP_OFIS_Masa", new Vector3(5.6f, 0, 6.2f), 180);
+            place("03_Ofis_Etkilesim/AP_OFIS_Bilgisayar", new Vector3(5.6f, 0.78f, 6.2f), 180);
+            place("03_Ofis_Etkilesim/AP_OFIS_Sandalye", new Vector3(5.6f, 0, 5.2f), 165);
+            place("03_Ofis_Etkilesim/AP_OFIS_SunucuRafi", new Vector3(7.1f, 0, 7.1f), 180);
+            place("03_Ofis_Etkilesim/AP_OFIS_DosyaDolabi", new Vector3(3.6f, 0, 7.2f), 180);
+            place("05_Etkilesimli_Hazir/Pref_AP_Terminal_Etkilesim", new Vector3(1.6f, 0, 7.1f), 180);
+            place("05_Etkilesimli_Hazir/Pref_AP_Yuva_Enerji", new Vector3(0.9f, 0, 2.2f), 90);
+            place("05_Etkilesimli_Hazir/Pref_AP_Pil_Tasinabilir", new Vector3(6.8f, 0, 2.0f), 0);
+            place("05_Etkilesimli_Hazir/Pref_AP_Salter_Duvar", new Vector3(0.15f, 1.4f, 4.0f), 90);
+            place("05_Etkilesimli_Hazir/Pref_AP_Ilkyardim_Cantasi", new Vector3(6.8f, 0, 4.2f), 0);
+            place("05_Etkilesimli_Hazir/Pref_AP_Cephane_Sandigi", new Vector3(2.4f, 0, 4.4f), 0);
+        });
+
+        // 3. 8x12 Industrial Warehouse Combat Bay
+        count += MakeModule("Mod_AP_DepoOdasi_8x12", place =>
+        {
+            for (int gx = 0; gx < 2; gx++)
+                for (int gz = 0; gz < 3; gz++)
+                    place("01_Mimari/AP_ZMN_4x4_Karo", new Vector3(gx * 4, 0, gz * 4), 0);
+
+            place("01_Mimari/AP_DVR_Ic_KapiTek_4m", new Vector3(0, 0, 0), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(4, 0, 0), 0);
+            place("01_Mimari/AP_DVR_Ic_KapiTek_4m", new Vector3(4, 0, 12), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 12), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 0), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 4), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 8), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(8, 0, 4), 90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(8, 0, 8), 90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(8, 0, 12), 90);
+            foreach (var c in new[] { new Vector3(0, 0, 0), new Vector3(8, 0, 0), new Vector3(0, 0, 12), new Vector3(8, 0, 12) })
+                place("01_Mimari/AP_DVR_KoseKolonu_Y3.5", c, 0);
+
+            // Cover chain (3.5-5.0m spacing for LD Rule 5!)
+            place("02_Siper_Endustriyel/AP_RAF_Depo_3m_Y3.5", new Vector3(1.1f, 0, 6.0f), 90);
+            place("02_Siper_Endustriyel/AP_FRK_Forklift", new Vector3(6.0f, 0, 4.2f), -110);
+            place("02_Siper_Endustriyel/AP_SPR_BetonBariyer_3m", new Vector3(4.2f, 0, 8.2f), 10);
+            place("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", new Vector3(2.2f, 0, 2.6f), 12);
+            place("05_Etkilesimli_Hazir/Pref_AP_Varil_Patlayici", new Vector3(6.4f, 0, 9.5f), 0);
+            place("05_Etkilesimli_Hazir/Pref_AP_Kasa_Tasinabilir", new Vector3(5.6f, 0, 1.8f), 25);
+        });
+
+        // 4. 8x8 Sci-Fi Research Lab (Pack 5 showcase module!)
+        count += MakeModule("Mod_AP_BilimLab_8x8", place =>
+        {
+            for (int gx = 0; gx < 2; gx++)
+                for (int gz = 0; gz < 2; gz++)
+                    place("01_Mimari/AP_ZMN_4x4_Karo", new Vector3(gx * 4, 0, gz * 4), 0);
+
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_KapiCerceve_Altigen", new Vector3(0, 0, 0), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(4, 0, 0), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 8), 0);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_KapiCerceve_Altigen", new Vector3(4, 0, 8), 0);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 0), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(0, 0, 4), -90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(8, 0, 4), 90);
+            place("01_Mimari/AP_DVR_Ic_Duz_4m", new Vector3(8, 0, 8), 90);
+            foreach (var c in new[] { new Vector3(0, 0, 0), new Vector3(8, 0, 0), new Vector3(0, 0, 8), new Vector3(8, 0, 8) })
+                place("01_Mimari/AP_DVR_KoseKolonu_Y3.5", c, 0);
+
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_Reaktor_Cekirdek", new Vector3(4.0f, 0, 4.0f), 0);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_Kapsul_Stasis", new Vector3(1.2f, 0, 6.6f), 0);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_Kapsul_Stasis", new Vector3(6.8f, 0, 1.4f), 180);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_Konsol_Kavisli", new Vector3(6.0f, 0, 5.8f), -135);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_Siper_Enerji_2m", new Vector3(2.2f, 0, 2.4f), -35);
+            place("06_Tema_Korku_BilimKurgu/AP_BLG_HologramMasasi", new Vector3(1.8f, 0, 4.6f), 0);
         });
 
         return count;
