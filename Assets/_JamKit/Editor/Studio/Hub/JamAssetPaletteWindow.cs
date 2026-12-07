@@ -12,8 +12,8 @@ using UnityEngine;
 /// </summary>
 public sealed class JamAssetPaletteWindow : EditorWindow
 {
-    private enum SourceFilter { Tumu, JamKit, Oyun, Kutuphane }
-    private static readonly string[] FilterLabels = { "Tümü", "JamKit", "_Game", "Prefab Kütüphanesi" };
+    private enum SourceFilter { Tumu, AssetPaketi, JamKit, Oyun, Kutuphane }
+    private static readonly string[] FilterLabels = { "Tümü", "Asset Paketi", "JamKit", "_Game", "Kütüphane" };
 
     private sealed class PrefabItem
     {
@@ -63,6 +63,7 @@ public sealed class JamAssetPaletteWindow : EditorWindow
     private void RefreshCatalog()
     {
         allItems.Clear();
+        ScanFolder("Assets/_JamKit/AssetPack/Prefabs", SourceFilter.AssetPaketi);
         ScanFolder("Assets/_JamKit/Prefabs", SourceFilter.JamKit);
         ScanFolder("Assets/_Game/Prefabs", SourceFilter.Oyun);
         ScanFolder("Assets/_Game/Levels", SourceFilter.Oyun);
