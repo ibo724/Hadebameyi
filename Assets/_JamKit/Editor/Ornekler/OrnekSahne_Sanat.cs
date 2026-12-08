@@ -53,9 +53,10 @@ public static class OrnekSahne_Sanat
         z += 20f;
 
         // ---- Greybox next to its dressed twin ----
-        ctx.Library("12_Hazir_Oda_Koridor/ODA_8x8_TekKapi", new Vector3(-9f, 0f, z + 5f));
-        ctx.Library("07_Siper/KSA_Kasa_1", new Vector3(-10.5f, 0f, z + 6f));
-        ctx.Library("07_Siper/SPR_Alcak_2m", new Vector3(-8f, 0f, z + 3.5f));
+        // The greybox twin stays greybox on purpose (art: false).
+        ctx.Library("12_Hazir_Oda_Koridor/ODA_8x8_TekKapi", new Vector3(-9f, 0f, z + 5f), 0f, false);
+        ctx.Library("07_Siper/KSA_Kasa_1", new Vector3(-10.5f, 0f, z + 6f), 0f, false);
+        ctx.Library("07_Siper/SPR_Alcak_2m", new Vector3(-8f, 0f, z + 3.5f), 0f, false);
         ctx.Prefab(Pack + "07_Hazir_Moduller/Mod_AP_GuvenlikOdasi_8x8.prefab", new Vector3(9f, 0f, z + 5f));
         ctx.Label("Greybox (Prefab Kütüphanesi)", new Vector3(-9f, 0.6f, z - 0.5f), 0f, 0.04f);
         ctx.Label("Sanat (AssetPack)", new Vector3(9f, 0.6f, z - 0.5f), 0f, 0.04f);

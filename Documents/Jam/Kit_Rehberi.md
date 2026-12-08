@@ -11,6 +11,23 @@ Planın tamamı: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`.
 3. Sahnede LD kitinin `ScaleRef` kapsülü varsa kit onu doğma noktası olarak kullanır; ikinci bir oyuncu doğmaz.
 4. **Kendi iş dalının örnek sahnesi:** **Tools → Hadebameyi → Örnek Sahneler** (aşağıda).
 
+## AssetPack stili ("Maket-Çizgi")
+
+Vitrin ve örnek sahneler kurulurken `KitArt` hepsini Antigravity'nin AssetPack stiline giydirir:
+
+- Greybox malzemeleri `M_AP_*` malzemelerine dönüşür; doku kutu boyuna göre döşenir.
+- Kütüphane parçaları eşleme tablosuyla AssetPack karşılıklarına dönüşür. Tabloda olmayanlar için yakın bir parça geçici kullanılır.
+- Toplanabilirler model giyer:
+  - cephane: cephane sandığı
+  - can: ilk yardım çantası
+  - pil: enerji pili
+  - kart: anahtar kartı
+  - silahlar: kendi modelleri
+- Düğme ayakları kontrol terminali, kapı panelleri AssetPack kapısı, masalar ofis masası olur.
+- HUD panellerinde ikon vardır.
+
+Eksik parçalar `Documents/Jam/Antigravity_Istek_Listesi.md`'de. Düz greybox istersen `KitArt.Styled = false` yapıp sahneleri yeniden kur.
+
 ## Örnek sahneler (her iş dalına bir tane)
 
 Menü: **Tools → Hadebameyi → Örnek Sahneler**. Sahne yoksa ilk açılışta kurulur, **Hepsini yeniden kur** baştan üretir. Sahneler `Assets/_JamKit/Ornekler/` altında ve kodla üretilir: elle düzenleme yerine `Assets/_Game/Scenes/Sandbox/`'a kopyalayıp orada dene. Her sahnede, nasıl kurulduğunu ve hangi aracın kullanıldığını anlatan panolar var.

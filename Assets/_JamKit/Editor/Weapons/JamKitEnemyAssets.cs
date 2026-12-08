@@ -569,6 +569,13 @@ public static class JamKitEnemyAssets
         Part(shield, PrimitiveType.Cube, "Kenar", new Vector3(0f, 0f, 0.01f), new Vector3(0.68f, 0.06f, 0.06f) * s, Mat("Koyu"), false).transform.localPosition = new Vector3(0f, 0.6f * s, 0.01f);
         Part(shield, PrimitiveType.Cube, "Pencere", new Vector3(0f, 0.36f, 0.03f) * s, new Vector3(0.36f, 0.09f, 0.02f) * s, Mat("Koyu"), false);
         puppet.shield = shield;
+        // The AssetPack tactical shield replaces the box look; the collider and hitbox stay.
+        GameObject look = KitArt.Look(shield, "Prefabs/08_Karakterler/AP_EQP_TaktikKalkan", 1.18f * s, false);
+        if (look != null)
+        {
+            look.transform.localPosition = Vector3.zero;
+            foreach (string part in new[] { "Plaka", "Kenar", "Pencere" }) KitArt.HideBox(shield.Find(part)?.gameObject);
+        }
     }
 
     /// <summary>Breakable plates on chest and head: bullets wear them down (sparks), then they fall off.</summary>

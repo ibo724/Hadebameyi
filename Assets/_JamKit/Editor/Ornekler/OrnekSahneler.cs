@@ -120,6 +120,7 @@ public static class OrnekSahneler
         var root = new GameObject("Ornek_" + d.Role.Replace(" ", "")).transform;
         var ctx = new VitrinContext(root, d.Title, true, true);
         d.Build(ctx);
+        KitArt.Dress(root);
 
         JamKitEditorUtil.EnsureFolder(Folder);
         EditorSceneManager.SaveScene(scene, PathOf(d));

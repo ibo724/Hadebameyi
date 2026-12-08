@@ -32,6 +32,8 @@ public sealed class VitrinContext
     /// <summary>The active palette's material for a greybox material name, else the library material.</summary>
     public static Material Mat(string name)
     {
+        Material art = KitArt.Material(name); // AssetPack "Maket-Çizgi" look first
+        if (art != null) return art;
         Palette palette = Palette.Active;
         if (palette != null)
             foreach ((string library, string role) in RoleOf)
@@ -48,13 +50,20 @@ public sealed class VitrinContext
         box.transform.localPosition = center;
         box.transform.localScale = size;
         box.GetComponent<Renderer>().sharedMaterial = Mat(material);
+        KitArt.Tile(box.GetComponent<Renderer>(), size);
         GameObjectUtility.SetStaticEditorFlags(box, StaticEditorFlags.BatchingStatic);
         return box;
     }
 
     /// <summary>Instantiates a prefab-library piece (path relative to Prefablar/, without .prefab).</summary>
-    public GameObject Library(string relativePath, Vector3 position, float yaw = 0f)
+    /// <summary>A prefab-library piece; with art (default) its AssetPack twin when one exists.</summary>
+    public GameObject Library(string relativePath, Vector3 position, float yaw = 0f, bool art = true)
     {
+        if (art)
+        {
+            GameObject twin = KitArt.LibraryTwin(Root, System.IO.Path.GetFileName(relativePath), position, yaw);
+            if (twin != null) return twin;
+        }
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(LibraryRoot + relativePath + ".prefab");
         if (prefab == null)
         {

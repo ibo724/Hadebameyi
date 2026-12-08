@@ -68,6 +68,7 @@ public static class VitrinBuilder
             rooms[i].method.Invoke(null, new object[] { ctx });
             if (i < rooms.Count - 1) ctx.BuildCorridor(RoomStep - RoomSize);
         }
+        KitArt.Dress(roomsRoot);
         UnflagMovingParts();
 
         JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Vitrin");

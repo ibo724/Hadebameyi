@@ -136,6 +136,7 @@ public static class JamKitHudBuilder
         // Health (bottom left).
         RectTransform healthRoot = UiBuild.Rect(t, "Can", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 44f), new Vector2(380f, 64f));
         UiBuild.Image(healthRoot, white, panel);
+        Icon(healthRoot, "UI_Ikon_Can", text);
         UiBuild.Text(UiBuild.Rect(healthRoot, "Etiket", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(80f, 40f)), font, "CAN", 22f, UiBuild.WithAlpha(text, 0.7f), TextAlignmentOptions.Left);
         RectTransform barBack = UiBuild.Rect(healthRoot, "CubukArka", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(96f, 0f), new Vector2(200f, 16f));
         UiBuild.Image(barBack, white, UiBuild.Darken(text, 0.25f));
@@ -146,6 +147,7 @@ public static class JamKitHudBuilder
         RectTransform batteryRoot = UiBuild.Rect(t, "Fener", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 116f), new Vector2(380f, 36f));
         hud.batteryRoot = batteryRoot.gameObject;
         UiBuild.Image(batteryRoot, white, panel);
+        Icon(batteryRoot, "UI_Ikon_Fener", text);
         UiBuild.Text(UiBuild.Rect(batteryRoot, "Etiket", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(80f, 30f)), font, "FENER", 18f, UiBuild.WithAlpha(text, 0.7f), TextAlignmentOptions.Left);
         RectTransform batteryBack = UiBuild.Rect(batteryRoot, "CubukArka", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(96f, 0f), new Vector2(200f, 8f));
         UiBuild.Image(batteryBack, white, UiBuild.Darken(text, 0.25f));
@@ -155,6 +157,7 @@ public static class JamKitHudBuilder
         RectTransform ammo = UiBuild.Rect(t, "Cephane", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 44f), new Vector2(260f, 84f));
         hud.ammoRoot = ammo.gameObject;
         UiBuild.Image(ammo, white, panel);
+        Icon(ammo, "UI_Ikon_Cephane", text);
         hud.ammoText = UiBuild.Text(UiBuild.Rect(ammo, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-28f, -8f)), font, "30 / 90", 40f, text, TextAlignmentOptions.Right);
         hud.slotsText = UiBuild.Text(UiBuild.Rect(t, "Yuvalar", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-52f, 132f), new Vector2(620f, 30f)),
             font, "", 18f, UiBuild.WithAlpha(text, 0.8f), TextAlignmentOptions.Right);
@@ -183,5 +186,16 @@ public static class JamKitHudBuilder
         UiBuild.Image(hud.marker, disc, accent);
         hud.markerText = UiBuild.Text(UiBuild.Rect(hud.marker, "Mesafe", c, c, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(120f, 30f)), font, "", 20f, text, TextAlignmentOptions.Center);
         return root;
+    }
+
+    /// <summary>An AssetPack UI icon (UI_Ikon_*) just left of a HUD panel; nothing when the pack lacks it.</summary>
+    private static void Icon(RectTransform panel, string sprite, Color color)
+    {
+        var icon = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_JamKit/AssetPack/UI/{sprite}.png");
+        if (icon == null) return;
+        RectTransform r = UiBuild.Rect(panel, "Ikon", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(34f, 34f));
+        Image image = UiBuild.Image(r, icon, UiBuild.WithAlpha(color, 0.9f));
+        image.preserveAspect = true;
+        image.raycastTarget = false;
     }
 }
