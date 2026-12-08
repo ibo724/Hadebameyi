@@ -1170,7 +1170,18 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         if (dropOnDeath != null) Instantiate(dropOnDeath, transform.position + Vector3.up * 0.5f, Quaternion.identity);
         onDeath.Invoke();
-        if (body != null) body.Die(info); // ragdoll corpse instead of tipping over
+        if (body != null)
+        {
+            // An exploder bursts apart in its own blast.
+            if (D.attack == EnemyAttack.Explode)
+            {
+                info.Type = DamageType.Explosion;
+                info.Gore = 1f;
+                info.Force = Mathf.Max(info.Force, 8f);
+                info.Direction = Vector3.up;
+            }
+            body.Die(info); // ragdoll corpse instead of tipping over
+        }
         else StartCoroutine(Die(info.Direction));
     }
 

@@ -239,9 +239,10 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   | Asker, Manken | TaktikAsker |
   | Hücumcu | GuvenlikBotu |
   | Keskin Nişancı | KeskinNisanci |
-  | Bombacı | PatlayiciMinyon |
+  | Bombacı | TaktikAsker (göğsünde bomba kemeri) |
   | Kalkanlı, Ağır | AgirZirhli |
   | Koşucu | KorkuGolge |
+  | Patlayan | PatlayiciMinyon |
 
   Karakter Görünümü bileşeni, karakterin kemiklerini her karede kuklanın duruşuna kopyalar: yürüme, nişan, çömelme, vurulma, sendeleme ve ölümde ragdoll. Vuruş bölgeleri, fizik ve parçalanma kuklada kalır; kafa ya da uzuv kopunca karakterin o parçası gizlenir. Kutu kuklayı görmek için prefab'da "Karakter görünümü"nü kapat. Karakter değiştirmek için `JamKitEnemyAssets` içindeki `Dressed(..., "CHR_AP_...")` satırını değiştir ve prefab'ları yeniden kur.
 - **Türler** (`Assets/_JamKit/Enemies/ENM_*`, prefab'lar `Prefabs/Enemies`):
@@ -254,7 +255,8 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   | Bombacı | Tabanca + 4 bomba, oyalanan oyuncuyu siperden çıkarır | Bir yerde durma |
   | Kalkanlı | Kalkan önden her mermiyi durdurur (bacaklar açık), sendeleyince kalkan yana açılır | Bacağa ateş et, yandan dolan, bomba |
   | Ağır | Göğüs ve kask zırhı aşınıp kırılır (kıvılcım, metal ses), az sendeler, kurşun yağdırır | Kol ve bacak, zırh düşünce gövde |
-  | Koşucu, Patlayan, Taret | Eskisi gibi | |
+  | Patlayan | Koşarak yaklaşıp patlar; kendi patlamasında parçalanır | Uzaktan vur, bacağa ateş edip sendelet |
+  | Koşucu, Taret | Eskisi gibi | |
 
 - **Yeni tür yapmak:** bir `ENM_` dosyasını kopyala. Davranış ayarları:
   - "Taktik": siper, kuşatma, baskı, ilerleme, kör ateş, geri çekilme eşiği, sendeleme çarpanı, sinme

@@ -294,12 +294,13 @@ public static class JamKitEnemyAssets
         SavePrefab("Enemy_Asker", Dressed(BuildHumanoid(soldier, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
         SavePrefab("Enemy_Kosucu", Dressed(BuildHumanoid(rusher, "Tehlike", "Koyu", null, 0.9f), "CHR_AP_KorkuGolge", 0.9f));
         SavePrefab("Enemy_Taret", BuildTurret(turret));
-        SavePrefab("Enemy_Patlayan", BuildExploder(exploder));
+        // The exploder is a puppet too (it ragdolls and bursts apart), dressed as the explosive minion; "" = empty hands.
+        SavePrefab("Enemy_Patlayan", Dressed(BuildHumanoid(exploder, "Tehlike", "Vurgu", "", 0.85f), "CHR_AP_PatlayiciMinyon", 0.85f));
         SavePrefab("Enemy_Manken", Dressed(BuildHumanoid(dummy, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
         SavePrefab("Enemy_Hucumcu", Dressed(BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f), "CHR_AP_GuvenlikBotu", 1f));
         GameObject marksman = Dressed(BuildHumanoid(sniper, "Karakter_Ikincil", "Vurgu", "Sniper", 0.97f), "CHR_AP_KeskinNisanci", 0.95f);
         SavePrefab("Enemy_KeskinNisanci", marksman);
-        GameObject bomber = Dressed(BuildHumanoid(grenadier, "Karakter", "Tehlike", "Tabanca", 1f), "CHR_AP_PatlayiciMinyon", 1f);
+        GameObject bomber = Dressed(BuildHumanoid(grenadier, "Karakter", "Tehlike", "Tabanca", 1f), "CHR_AP_TaktikAsker", 1f);
         GrenadeBelt(bomber.GetComponent<EnemyBody>(), 1f);
         SavePrefab("Enemy_Bombaci", bomber);
         GameObject shielded = Dressed(BuildHumanoid(shield, "Karakter_Ikincil", "Koyu", "Tabanca", 1f, new Vector3(0.3f, 0.34f, 0.3f)), "CHR_AP_AgirZirhli", 1f);
@@ -467,7 +468,7 @@ public static class JamKitEnemyAssets
         puppet.thighRight = legs[2];
         puppet.shinRight = legs[3];
 
-        if (weaponModel != null)
+        if (!string.IsNullOrEmpty(weaponModel))
         {
             // The AssetPack gun held at the chest; it follows the torso's aim and drops on death.
             Transform weapon = new GameObject("Silah").transform;
@@ -488,7 +489,7 @@ public static class JamKitEnemyAssets
             brain.muzzle.SetParent(weapon, false);
             brain.muzzle.localPosition = Muzzles.TryGetValue(weaponModel, out Vector3 tip) ? tip : new Vector3(0f, 0.06f, 0.7f);
         }
-        else
+        else if (weaponModel == null)
         {
             // Rushers carry a knife in the right hand.
             GameObject knife = JamKitWeaponAssets.Model("Bicak");
@@ -628,24 +629,6 @@ public static class JamKitEnemyAssets
         brain.muzzle.localPosition = new Vector3(0f, -0.05f, 0.95f);
         brain.barkLabel = Label(root.transform, 1.8f);
         box.name = "Govde";
-        return root;
-    }
-
-    private static GameObject BuildExploder(EnemyData data)
-    {
-        GameObject root = Root("Enemy", data, true, out EnemyBrain brain);
-        var body = root.AddComponent<SphereCollider>();
-        body.center = new Vector3(0f, 0.6f, 0f);
-        body.radius = 0.45f;
-        Transform visual = new GameObject("Gorsel").transform;
-        visual.SetParent(root.transform, false);
-        brain.visual = visual;
-        Part(visual, PrimitiveType.Sphere, "Govde", new Vector3(0f, 0.6f, 0f), Vector3.one * 0.9f, Mat("Tehlike"), false);
-        Part(visual, PrimitiveType.Sphere, "Cekirdek", new Vector3(0f, 0.65f, 0.32f), Vector3.one * 0.35f, Mat("Vurgu"), false);
-        brain.eye = new GameObject("Goz").transform;
-        brain.eye.SetParent(visual, false);
-        brain.eye.localPosition = new Vector3(0f, 0.9f, 0.3f);
-        brain.barkLabel = Label(root.transform, 1.6f);
         return root;
     }
 
