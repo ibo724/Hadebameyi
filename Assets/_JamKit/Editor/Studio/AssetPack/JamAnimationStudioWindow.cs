@@ -15,10 +15,10 @@ using UnityEngine;
 public sealed class JamAnimationStudioWindow : EditorWindow
 {
     private enum Tab { StilSablonu, AnimasyonKutuphanesi, KarakterVeHareketli }
-    private static readonly string[] TabNames = { "Stil Şablonu (Maket-Çizgi)", "Animasyon Kütüphanesi (52)", "Karakter & Hareketli Prop" };
+    private static readonly string[] TabNames = { "Stil Şablonu (Maket-Çizgi)", "Animasyon Kütüphanesi (62)", "Karakter, Prop & Tabela" };
 
     private enum AnimCategory { Tumu, Karakter, Silah, Dunya, UI }
-    private static readonly string[] CategoryNames = { "Tümü", "Karakter (16)", "Silah (12)", "Dünya / Prop (16)", "UI / HUD (8)" };
+    private static readonly string[] CategoryNames = { "Tümü", "Karakter (22)", "Silah (12)", "Dünya / Prop (20)", "UI / HUD (8)" };
 
     private sealed class ClipRow
     {
@@ -87,7 +87,7 @@ public sealed class JamAnimationStudioWindow : EditorWindow
     {
         JamStudioStyle.DrawBanner(
             "Animasyon ve Stil Stüdyosu — Hadebameyi Maket-Çizgi",
-            "Tek elden çıkmış anti-slop görsel stil ön ayarları, 52 snappy stilize animasyon klibi, 4 rig'li karakter ve 8 hareketli mekanizma.");
+            "Tek elden çıkmış anti-slop görsel stil ön ayarları, 62 snappy stilize animasyon klibi, 6 rig'li karakter, 10 hareketli mekanizma, 12 yönlendirme tabelası ve 28 mimari/boss/avlu parçası.");
 
         tab = (Tab)GUILayout.Toolbar((int)tab, TabNames, GUILayout.Height(24f));
         scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -113,7 +113,7 @@ public sealed class JamAnimationStudioWindow : EditorWindow
 
         EditorGUILayout.Space(6f);
         EditorGUILayout.HelpBox(
-            "Tüm AssetPack modelleri (108 FBX) Blender aşamasında pişirilmiş taban temas AO'su (Vertex Color) ve keskin pahlı mimari silüetlere sahiptir. Aşağıdan tek tıkla 4 görsel stilden birini tüm 120+ prefab'a uygulayabilirsin.",
+            "Tüm AssetPack modelleri (124+ FBX) Blender aşamasında pişirilmiş taban temas AO'su (Vertex Color) ve keskin pahlı mimari silüetlere sahiptir. Aşağıdan tek tıkla 4 görsel stilden birini tüm 165+ prefab'a uygulayabilirsin.",
             MessageType.Info);
 
         DrawPresetButton(
@@ -244,6 +244,12 @@ public sealed class JamAnimationStudioWindow : EditorWindow
 
         JamStudioStyle.DrawSection("Pack 9 — Yer İşaretleri, Dikeylik ve Hikâye Detayları");
         DrawSpawnGrid(JamAnimationPackBuilder.LandmarkPrefabsFolder, attachRifle: false);
+
+        JamStudioStyle.DrawSection("Pack 10 — Yönlendirme & Tehlike Tabelaları (Duvara Sıfır Montaj)");
+        DrawSpawnGrid(JamAnimationPackBuilder.SignPrefabsFolder, attachRifle: false);
+
+        JamStudioStyle.DrawSection("Pack 11 — Geniş Mimari, Boss Arenası ve Avlu Parçaları");
+        DrawSpawnGrid(JamAnimationPackBuilder.Pack11PrefabsFolder, attachRifle: false);
     }
 
     private void DrawSpawnGrid(string folder, bool attachRifle)

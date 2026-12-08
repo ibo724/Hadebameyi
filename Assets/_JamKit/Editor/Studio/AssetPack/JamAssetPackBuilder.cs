@@ -1059,7 +1059,7 @@ public static class JamAssetPackBuilder
         }
     }
 
-    private static int BuildGreyboxArtMap()
+    public static int BuildGreyboxArtMap()
     {
         var map = AssetDatabase.LoadAssetAtPath<JamGreyboxArtMap>(ArtMapPath);
         if (map == null)
@@ -1073,16 +1073,24 @@ public static class JamAssetPackBuilder
         {
             // Architecture
             ($"{lib}/01_Zemin/ZMN_4x4.prefab", $"{PrefabsFolder}/01_Mimari/AP_ZMN_4x4_Karo.prefab"),
+            ($"{lib}/01_Zemin/ZMN_8x8.prefab", $"{PrefabsFolder}/12_Mimari_Boss_Avlu/AP_ZMN_8x8_Karo.prefab"),
+            ($"{lib}/10_Dis_Mekan/ZMN_Dis_8x8.prefab", $"{PrefabsFolder}/12_Mimari_Boss_Avlu/AP_ZMN_8x8_Karo.prefab"),
             ($"{lib}/02_Duvar/DVR_Ic_Duz_4m.prefab", $"{PrefabsFolder}/01_Mimari/AP_DVR_Ic_Duz_4m.prefab"),
             ($"{lib}/02_Duvar/DVR_Ic_Duz_2m.prefab", $"{PrefabsFolder}/01_Mimari/AP_DVR_Ic_Duz_2m.prefab"),
             ($"{lib}/02_Duvar/DVR_Ic_KapiTek_4m.prefab", $"{PrefabsFolder}/01_Mimari/AP_DVR_Ic_KapiTek_4m.prefab"),
+            ($"{lib}/02_Duvar/DVR_Ic_KapiCift_4m.prefab", $"{PrefabsFolder}/12_Mimari_Boss_Avlu/AP_DVR_Ic_KapiCift_4m.prefab"),
+            ($"{lib}/02_Duvar/DVR_Yarim_4m_Y1.prefab", $"{PrefabsFolder}/12_Mimari_Boss_Avlu/AP_DVR_Yarim_4m_Y1.05.prefab"),
             ($"{lib}/02_Duvar/DVR_Ic_PencereAlcak_4m.prefab", $"{PrefabsFolder}/01_Mimari/AP_DVR_Ic_Pencere_4m.prefab"),
             ($"{lib}/02_Duvar/DVR_Ic_KanalAgzi_4m.prefab", $"{PrefabsFolder}/01_Mimari/AP_DVR_Ic_KanalAgzi_4m.prefab"),
             ($"{lib}/02_Duvar/DVR_KoseKolonu_0.25_Y3.5.prefab", $"{PrefabsFolder}/01_Mimari/AP_DVR_KoseKolonu_Y3.5.prefab"),
+            ($"{lib}/03_Tavan_Cati/TVN_4x4.prefab", $"{PrefabsFolder}/10_YerIsareti_Detay/AP_ARC_TavanIzgara_4x4.prefab"),
+            ($"{lib}/03_Tavan_Cati/CTI_Parapet_4m_Y1.prefab", $"{PrefabsFolder}/12_Mimari_Boss_Avlu/AP_DVR_Yarim_4m_Y1.05.prefab"),
             ($"{lib}/03_Tavan_Cati/KRS_Kiris_4m.prefab", $"{PrefabsFolder}/01_Mimari/AP_TVN_Kiris_4m.prefab"),
             ($"{lib}/04_Merdiven_Rampa/MRD_Duz_G2_Y2.prefab", $"{PrefabsFolder}/01_Mimari/AP_MRD_Duz_G2_Y2.prefab"),
             ($"{lib}/04_Merdiven_Rampa/MRD_Duz_G2_Y4.prefab", $"{PrefabsFolder}/01_Mimari/AP_MRD_Duz_G2_Y4.prefab"),
+            ($"{lib}/04_Merdiven_Rampa/RMP_20derece_G2_Y2.prefab", $"{PrefabsFolder}/10_YerIsareti_Detay/AP_ARC_Rampa_20deg_G2_Y2.prefab"),
             ($"{lib}/05_Platform_Korkuluk/KRK_Korkuluk_2m_Y1.prefab", $"{PrefabsFolder}/01_Mimari/AP_KRK_Korkuluk_2m.prefab"),
+            ($"{lib}/05_Platform_Korkuluk/KTW_YurumeYolu_4m.prefab", $"{PrefabsFolder}/10_YerIsareti_Detay/AP_ARC_Kopru_4m.prefab"),
             ($"{lib}/06_Kapi_Pencere_Kanal/KPI_Kanat_Tek_1.5x2.5.prefab", $"{InteractiveFolder}/Pref_AP_Kapi_Menteseli.prefab"),
             ($"{lib}/06_Kapi_Pencere_Kanal/HVL_Kanal_Duz_3m.prefab", $"{PrefabsFolder}/01_Mimari/AP_HVL_Kanal_Duz_3m.prefab"),
 
@@ -1102,6 +1110,7 @@ public static class JamAssetPackBuilder
             ($"{lib}/08_Endustriyel/KNT_Konteyner_6m.prefab", $"{PrefabsFolder}/02_Siper_Endustriyel/AP_KNT_Konteyner_6m.prefab"),
             ($"{lib}/08_Endustriyel/RAF_Depo_3m_Y4.prefab", $"{PrefabsFolder}/02_Siper_Endustriyel/AP_RAF_Depo_3m_Y3.5.prefab"),
             ($"{lib}/08_Endustriyel/MKN_Jenerator.prefab", $"{PrefabsFolder}/02_Siper_Endustriyel/AP_MKN_Jenerator.prefab"),
+            ($"{lib}/08_Endustriyel/MKN_KabloMakarasi.prefab", $"{PrefabsFolder}/10_YerIsareti_Detay/AP_DTL_KabloMakarasi.prefab"),
             ($"{lib}/08_Endustriyel/MKN_KontrolPaneli.prefab", $"{InteractiveFolder}/Pref_AP_Terminal_Etkilesim.prefab"),
             ($"{lib}/08_Endustriyel/TNK_Yatay_D2_L5.prefab", $"{PrefabsFolder}/02_Siper_Endustriyel/AP_TNK_Yatay_Tank.prefab"),
             ($"{lib}/08_Endustriyel/FRK_Forklift.prefab", $"{PrefabsFolder}/02_Siper_Endustriyel/AP_FRK_Forklift.prefab"),
@@ -1112,9 +1121,12 @@ public static class JamAssetPackBuilder
             ($"{lib}/10_Dis_Mekan/AGC_Agac_Basit.prefab", $"{PrefabsFolder}/04_DisMekan_Silah/AP_DIS_Agac_Genis.prefab"),
             ($"{lib}/10_Dis_Mekan/AGC_Agac_Uzun.prefab", $"{PrefabsFolder}/04_DisMekan_Silah/AP_DIS_Agac_Cam.prefab"),
             ($"{lib}/10_Dis_Mekan/SOK_Bank.prefab", $"{PrefabsFolder}/04_DisMekan_Silah/AP_DIS_Bank.prefab"),
+            ($"{lib}/10_Dis_Mekan/SOK_Bariyer_Kollu.prefab", $"{PrefabsFolder}/12_Mimari_Boss_Avlu/AP_DIS_Bariyer_Kollu.prefab"),
+            ($"{lib}/10_Dis_Mekan/SOK_Duba.prefab", $"{PrefabsFolder}/10_YerIsareti_Detay/AP_DTL_TrafikKonisi.prefab"),
             ($"{lib}/10_Dis_Mekan/SOK_CopKonteyneri.prefab", $"{PrefabsFolder}/04_DisMekan_Silah/AP_DIS_CopKonteyneri.prefab"),
             ($"{lib}/10_Dis_Mekan/SOK_Lamba.prefab", $"{PrefabsFolder}/03_Ofis_Etkilesim/AP_ISK_SokakLambasi.prefab"),
             ($"{lib}/10_Dis_Mekan/CIT_Tel_4m_Y2.prefab", $"{PrefabsFolder}/04_DisMekan_Silah/AP_DIS_TelCit_4m.prefab"),
+            ($"{lib}/11_Ofis/BTK_Saksi.prefab", $"{PrefabsFolder}/10_YerIsareti_Detay/AP_DTL_SaksiBitki.prefab"),
             ($"{lib}/11_Ofis/MSA_Masa_Ofis_1.6.prefab", $"{PrefabsFolder}/03_Ofis_Etkilesim/AP_OFIS_Masa.prefab"),
             ($"{lib}/11_Ofis/SND_Sandalye.prefab", $"{PrefabsFolder}/03_Ofis_Etkilesim/AP_OFIS_Sandalye.prefab"),
             ($"{lib}/11_Ofis/DLP_DosyaDolabi.prefab", $"{PrefabsFolder}/03_Ofis_Etkilesim/AP_OFIS_DosyaDolabi.prefab"),

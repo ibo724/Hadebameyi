@@ -145,7 +145,7 @@ public sealed class JamHubWindow : EditorWindow
             else
                 JamAssetPackBuilder.BuildCatalogScene();
         }
-        if (GUILayout.Button("Animasyon & Stil Stüdyosu (52 Klip)", GUILayout.Height(24f)))
+        if (GUILayout.Button("Animasyon & Stil Stüdyosu (62 Klip)", GUILayout.Height(24f)))
             JamAnimationStudioWindow.Open();
         if (GUILayout.Button("Etkin Paleti AssetPack'e Uygula", GUILayout.Height(24f), GUILayout.Width(195f)))
             JamAnimationPackBuilder.ApplyStylePreset(JamAnimationPackBuilder.StylePreset.MaketCizgiKlasik);

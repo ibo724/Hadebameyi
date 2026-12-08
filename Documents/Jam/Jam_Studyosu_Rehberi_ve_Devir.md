@@ -108,8 +108,20 @@ Blender 5.2 `bmesh` + Python üreticileri (`Tools/AssetPack/*.py`) ve Unity `Jam
 | **Kusursuz Dokular & Palet Malzemeleri** | `AssetPack/Textures/` & `AssetPack/Materials/` | **8 PNG + 14 Mat** | 512×512 seamless gri-tonlu dokular (`T_AP_BetonPanel`, `MetalPlaka`, `TuglaDuvar`, `AhsapTahta`, `IzgaraZemin`, `TehlikeSeridi`, `OlukluSac`, `ZeminKaro`) + etkin `Palette`'e bağlı `Jam/Matte` malzemeleri (`M_AP_*`). |
 | **UI İkonları (Sprite)** | `AssetPack/UI/UI_Ikon_*.png` | **16 Sprite** | 256×256 SDF anti-aliased, kenar çizgili beyaz ikonlar (`Can`, `Cephane`, `Kalkan`, `AnahtarKarti`, `EnerjiPili`, `Fener`, `Bomba`, `Uyari`, `Hedef`, `Kilitli`, `AcikKilit`, `Kapi`, `Tehlike`, `Etkilesim`, `Tabanca`, `Tufek`) — `ItemDefinition.icon` ve HUD için doğrudan hazır. |
 | **Prosedürel SFX & SoundCue** | `AssetPack/Audio/` & `Audio/Cues/` | **16 WAV + 16 Cue** | Mono 44.1 kHz 16-bit WAV efektler + hazır `SC_AP_*.asset` `SoundCue` varlıkları (tüm 13 etkileşimli prefab'a otomatik bağlı). |
-| **Tek Tıkla Greybox → Sanat Eşlemesi** | `AssetPack/MAP_KutuphaneToAssetPack.asset` | **43 çift** | `PrefabKutuphanesi` greybox prefab'larını tek tıkla Blender AssetPack sanat prefab'larına dönüştürür (`Sanat Stüdyosu → Greybox'tan Sanata`). |
-| **Katalog Sahnesi** | `AssetPack/AssetPack_Katalog.unity` | **1 sahne** | 93 prefab'ın tamamını + modüler örnek dioramasını güneş ışığında sergiler. |
+| **Tek Tıkla Greybox → Sanat Eşlemesi** | `AssetPack/MAP_KutuphaneToAssetPack.asset` | **55 çift** | `PrefabKutuphanesi` greybox prefab'larını tek tıkla Blender AssetPack sanat prefab'larına dönüştürür (`Sanat Stüdyosu → Greybox'tan Sanata`). |
+| **Katalog & Animasyon Vitrin Sahneleri** | `AssetPack_Katalog.unity` & `AssetPack_Animasyon_Vitrini.unity` | **2 sahne** | Tüm statik/etkileşimli prefab'ları, 6 rig'li karakteri, 10 hareketli hero prop'u, 12 yönlendirme tabelasını ve Pack 9/11 parçalarını sergiler. |
+
+---
+
+## 5. Maket-Çizgi Stil Yükseltmesi, 62 Animasyon ve Pack 7–12 (`halil/antigravity-stil-ve-animasyon`)
+
+`halil/savas-cekirdegi` (`abdea1e`) tabanı üzerine **sıfır çakışma ile** eklenen 2. büyük paket (ayrıntılar: `Documents/Jam/Stil_Rehberi_ve_Varlik_Plani.md`):
+
+- **İmza Stil Şablonu ("Hadebameyi Maket-Çizgi"):** Tüm Pack 1–12 modellerinde (124+ FBX) Blender aşamasında pişirilmiş Vertex Color temas AO'su, pahlı mimari silüetler ve `JamAnimationStudioWindow` (14. Stüdyo penceresi) üzerinden tek tıkla değiştirilebilen **4 stil ön ayarı** (`MaketCizgiKlasik`, `KeskinCizgiRoman`, `KaranlikEndustriyel`, `PastelMinyatur`).
+- **62 Snappy Stilize Animasyon Klibi + 13 AnimatorController:** 22 Karakter (`AC_AP_Karakter`), 12 FPS Silah (`AC_AP_Silah`), 20 Dünya/Mekanizma (`AC_PRP_*`), 8 UI/HUD (`AC_AP_UI`).
+- **6 Rig'li Stilize Karakter + Taktik Kalkan (`08_Karakterler/`):** `CHR_AP_TaktikAsker`, `CHR_AP_AgirZirhli`, `CHR_AP_KorkuGolge`, `CHR_AP_GuvenlikBotu`, `CHR_AP_KeskinNisanci`, `CHR_AP_PatlayiciMinyon` + `AP_EQP_TaktikKalkan` (tamamı aynı 12 kemikli rig + `Weapon_R` soketi).
+- **10 Hareketli Hero Mekanizma (`09_Hareketli_Hazir/`):** Tavan fanı, dönen radar (`YerIsareti`), açılan sandık, lazer kapı, piston presi, sallanan ışıklı fener, ikiz namlulu taret, `4×4m` yük asansörü, kollu güvenlik bariyeri ve dönen kırmızı spot ışıklı alarm sireni.
+- **Pack 9 (16 Yer İşareti, Dikeylik & Detay) · Pack 10 (8 FPS Nişangah/İsabet Sprite + 12 Duvara Sıfır Yönlendirme Tabelası `SGN_AP_*`) · Pack 11 (12 Geniş Mimari, Boss Arenası & Avlu Parçası):** Tamamı LD Kuralları uyumlu (`AlcakSiper 0.90–1.20m`, `YuksekSiper ≥ 1.90m`, `Rampa ≤ 35°`, açık geçitli çift kapı `LDRole.Kapi`).
 
 ### Ekip İçin Kullanım Kısayolları
 - **Hızlı Yerleştirme Paleti (A2):** `Asset Paketi` sekmesinden 93 prefab'ı arayarak `0,25 m` ızgara + `R` döndürme ile doğrudan sahneye damgala.
