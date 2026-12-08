@@ -24,6 +24,16 @@ public sealed class AnimatorParameter : MonoBehaviour
     public void SetFalse() => Set(false, true);
     public void Toggle() => Set(!Value, true);
 
+    /// <summary>True for a moment, then false: a pressed button that springs back.</summary>
+    public void Pulse()
+    {
+        Set(true, true);
+        CancelInvoke(nameof(Release));
+        Invoke(nameof(Release), 0.25f);
+    }
+
+    private void Release() => Set(false, false);
+
     /// <summary>For trigger parameters (Fire, Taunt...).</summary>
     public void Fire()
     {

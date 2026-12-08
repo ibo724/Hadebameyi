@@ -60,6 +60,7 @@ public sealed class EnemyData : ScriptableObject
     [DisplayLabel("Bomba fitili")] [Min(0.5f)] public float grenadeFuse = 2f;
     [DisplayLabel("Bomba patlama sesi")] public SoundCue grenadeSound;
     [DisplayLabel("Bomba sekme sesi")] public SoundCue grenadeBounceSound;
+    [DisplayLabel("Bomba görünüşü")] [Tooltip("Atılan bombanın modeli (AssetPack AP_EQP_ElBombasi). Boşsa küre.")] public GameObject grenadeModel;
 
     [Header("Taktik")]
     [DisplayLabel("Siper kullanır")] [Tooltip("Siper noktalarını kullanır (LD aracının ürettiği).")] public bool useCover = true;

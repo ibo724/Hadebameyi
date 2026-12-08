@@ -26,6 +26,7 @@ public static class JamKitPlayerAssets
         weapons.meleeSound = JamKitAudioSetup.Cue("Dipcik");
         weapons.grenadeSound = JamKitAudioSetup.Cue("Patlama");
         weapons.grenadeBounceSound = JamKitAudioSetup.Cue("Bomba_Sekme");
+        weapons.grenadeModel = AssetDatabase.LoadAssetAtPath<GameObject>(KitArt.Pack + "Prefabs/14_Oynanis_Poligon/AP_EQP_ElBombasi.prefab");
         weapons.knife = JamKitWeaponAssets.Get("WPN_Bicak");
         weapons.hitSound = JamKitAudioSetup.Cue("Isabet");
         weapons.headshotSound = JamKitAudioSetup.Cue("Isabet_Kafa");

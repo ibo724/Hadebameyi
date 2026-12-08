@@ -16,17 +16,22 @@ Planın tamamı: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`.
 Vitrin ve örnek sahneler kurulurken `KitArt` hepsini Antigravity'nin AssetPack stiline giydirir:
 
 - Greybox malzemeleri `M_AP_*` malzemelerine dönüşür; doku kutu boyuna göre döşenir.
-- Kütüphane parçaları eşleme tablosuyla AssetPack karşılıklarına dönüşür. Tabloda olmayanlar için yakın bir parça geçici kullanılır.
+- Kütüphane parçaları eşleme tablosuyla AssetPack karşılıklarına dönüşür (`13_Istek_Kutuphane` ile kitin kullandığı her parçanın birebir ikizi var). Tabloda olmayan yeni bir parça için `KitArt.Fallbacks`'e geçici bir karşılık yazılabilir.
 - Toplanabilirler model giyer:
   - cephane: cephane sandığı
   - can: ilk yardım çantası
   - pil: enerji pili
-  - kart: anahtar kartı
+  - bomba: 2'li bomba paketi
+  - fener: yerdeki el feneri
+  - kart: anahtar kartı; adı "Belge" geçen eşya: belge klasörü
   - silahlar: kendi modelleri
-- Düğme ayakları kontrol terminali, kapı panelleri AssetPack kapısı, masalar ofis masası olur.
-- HUD panellerinde ikon vardır.
+- Düğmeler AssetPack düğme kolonu olur; basınca kırmızı düğme iner (Animatör Parametresi `Basildi`, `Pulse`). Kapı panelleri AssetPack kapısı, masalar ofis masası, poligon tezgâhı atış tezgâhı olur.
+- Hedef mankenleri (`Hedef Mankeni` bileşeni) AssetPack mankenini giyer: menteşesi devrilir, kafası ×2 zayıf nokta.
+- Örnek sahnelerdeki panolar ayaklı AssetPack bilgi panosudur; yazıya göre 2 × 1,2 / 3 × 1,5 / 4 × 2 boyu seçilir, yazı yüze sığacak gibi ölçeklenir.
+- Uzun Atış Poligonu'nda 10 / 25 / 50 m AssetPack mesafe tabelaları var.
+- HUD panellerinde ikon vardır; cephane panelindeki ikon elindeki silahınkidir (silah dosyasında "HUD ikonu").
 
-Eksik parçalar `Documents/Jam/Antigravity_Istek_Listesi.md`'de. Düz greybox istersen `KitArt.Styled = false` yapıp sahneleri yeniden kur.
+Eksik parçalar ve teslim edilenler `Documents/Jam/Antigravity_Istek_Listesi.md`'de. Düz greybox istersen `KitArt.Styled = false` yapıp sahneleri yeniden kur.
 
 ## Örnek sahneler (her iş dalına bir tane)
 
@@ -213,6 +218,8 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 - **İsabet hissi:** isabet işareti (kafada kırmızı ve büyük, öldürmede çarpı), isabet, kafa ve öldürme sesleri, kısa zaman durması (hit stop). Düşmana giden "sendeleme" ve "kan" gücü A3'te düşman tepkilerini sürer.
 - **Bıçak (V):** dokun: hızlı kesme (sağ, sol diye sırayla, 55 hasar); 0,35 sn basılı tutup bırak: saplama (130). Seni fark etmemiş düşmana arkadan saplama ×10 (sessiz öldürme). Vururken ileri atılırsın.
 - Silah modelleri `AssetPack/Prefabs/04_DisMekan_Silah/AP_WPN_*`; yenisini eklersen Silah dosyasındaki "Model" alanına sürükle, konumları Play'de ayarla.
+- Silah dosyasında **HUD ikonu** (`UI_Ikon_*`, cephane panelinde) ve mermili silahlarda **Mermi görünüşü** var: roketatar `AP_EQP_Roket` atar. Oyuncunun ve düşmanların attığı bomba `AP_EQP_ElBombasi` (Oyuncu Silahları ve düşman dosyasında "Bomba görünüşü"); boşsa küre.
+- **İsabet işareti:** AssetPack `UI_Nisangah_Isabet` (gövde), `UI_Nisangah_KafaIsabet` (kafa, vurgu rengi), `UI_Nisangah_Oldurme` (öldürme, tehlike rengi ve büyük). Yakına düşen bomba uyarısı `UI_Ikon_BombaUyari`.
 
 - **Nişangâh simgesi:** silah dosyasında "Nişangâh simgesi" (AssetPack `UI_Nisangah_*`) ve "Simge yayılmayla büyür" var. Tabanca ve magnumda nokta, pompalıda saçmanın alanını gösteren ve yayılmayla büyüyen halka, roketatarda roket simgesi, keskin nişancıda belden atış simgesi kullanılıyor. Yayılma çizgileri her silahta kalıyor.
 
@@ -258,8 +265,8 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   | Asker, Manken | TaktikAsker |
   | Hücumcu | GuvenlikBotu |
   | Keskin Nişancı | KeskinNisanci |
-  | Bombacı | TaktikAsker (göğsünde bomba kemeri) |
-  | Kalkanlı, Ağır | AgirZirhli |
+  | Bombacı | TaktikAsker (göğsünde `AP_EQP_BombaKemeri`) |
+  | Kalkanlı, Ağır | AgirZirhli (Ağır'da kırılan `AP_EQP_ZirhGogus` ve `AP_EQP_ZirhKask`) |
   | Koşucu | KorkuGolge |
   | Patlayan | PatlayiciMinyon |
 

@@ -1081,7 +1081,7 @@ public sealed class EnemyBrain : MonoBehaviour
         if (grenadeTemplate == null)
         {
             Palette palette = Palette.Active;
-            grenadeTemplate = Projectile.Template("DusmanBomba", palette != null && palette.Has("Tehlike") ? palette.Get("Tehlike") : Color.red, 0.18f);
+            grenadeTemplate = Projectile.Template("DusmanBomba", palette != null && palette.Has("Tehlike") ? palette.Get("Tehlike") : Color.red, 0.18f, D.grenadeModel);
         }
         const float gravity = -15f;
         Vector3 delta = goal - start;

@@ -112,19 +112,36 @@ public sealed class Projectile : MonoBehaviour
     }
 
     /// <summary>Builds an inactive template (a small glowing shape with a trail) to spawn copies from.</summary>
-    public static GameObject Template(string name, Color color, float size)
+    public static GameObject Template(string name, Color color, float size, GameObject model = null)
     {
         var go = new GameObject("Mermi_" + name);
         go.SetActive(false);
         Object.DontDestroyOnLoad(go);
-        var shape = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Object.DestroyImmediate(shape.GetComponent<Collider>()); // Destroy would leave it on copies made this frame
-        shape.transform.SetParent(go.transform, false);
-        shape.transform.localScale = new Vector3(size, size, size * 2.2f);
         var material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
         material.SetColor("_BaseColor", color * 1.5f);
-        shape.GetComponent<Renderer>().sharedMaterial = material;
-        shape.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (model != null)
+        {
+            // An AssetPack model (grenade, rocket) as the look: no colliders or scripts, centred on the shot.
+            GameObject look = Object.Instantiate(model, go.transform, false);
+            foreach (Collider c in look.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            foreach (MonoBehaviour m in look.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(m);
+            var renderers = look.GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+            {
+                Bounds b = renderers[0].bounds;
+                foreach (Renderer r in renderers) b.Encapsulate(r.bounds);
+                look.transform.localPosition = -b.center;
+            }
+        }
+        else
+        {
+            var shape = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.DestroyImmediate(shape.GetComponent<Collider>()); // Destroy would leave it on copies made this frame
+            shape.transform.SetParent(go.transform, false);
+            shape.transform.localScale = new Vector3(size, size, size * 2.2f);
+            shape.GetComponent<Renderer>().sharedMaterial = material;
+            shape.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
         var trail = go.AddComponent<TrailRenderer>();
         trail.time = 0.25f;
         trail.widthMultiplier = size * 0.8f;

@@ -27,6 +27,7 @@ public sealed class PlayerWeapons : MonoBehaviour
     [Min(1f)] public float throwSpeed = 14f;
     [Tooltip("Patlama sesi.")] public SoundCue grenadeSound;
     public SoundCue grenadeBounceSound;
+    [Tooltip("Atılan bombanın görünüşü (AssetPack AP_EQP_ElBombasi). Boşsa küre.")] public GameObject grenadeModel;
 
     [Header("Vuruş geri bildirimi")]
     [Tooltip("Bıçak yokken yakın dövüş sesi.")] public SoundCue meleeSound;
@@ -443,7 +444,7 @@ public sealed class PlayerWeapons : MonoBehaviour
     private void FireProjectile(WeaponData d, Transform eye, Vector3 direction)
     {
         if (!projectileTemplates.TryGetValue(d, out GameObject template) || template == null)
-            projectileTemplates[d] = template = Projectile.Template(d.name, d.tracerColor, d.projectileSize);
+            projectileTemplates[d] = template = Projectile.Template(d.name, d.tracerColor, d.projectileSize, d.projectileModel);
         // Aim from the muzzle at the point under the crosshair, so shots land where the player looks.
         Vector3 muzzle = eye.position + eye.forward * 0.5f + eye.right * 0.15f - eye.up * 0.12f;
         Vector3 target = Physics.Raycast(eye.position, direction, out RaycastHit hit, d.range, GameLayers.ShotMask, QueryTriggerInteraction.Ignore)
@@ -705,7 +706,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (grenadeTemplate == null)
         {
             Palette palette = Palette.Active;
-            grenadeTemplate = Projectile.Template("Bomba", palette != null && palette.Has("Tehlike") ? palette.Get("Tehlike") : Color.red, 0.18f);
+            grenadeTemplate = Projectile.Template("Bomba", palette != null && palette.Has("Tehlike") ? palette.Get("Tehlike") : Color.red, 0.18f, grenadeModel);
         }
         Transform eye = motor.ViewCamera.transform;
         Vector3 start = eye.position + eye.forward * 0.5f + eye.right * 0.1f;
@@ -726,6 +727,9 @@ public sealed class PlayerWeapons : MonoBehaviour
 
     // ---- HUD ----
 
+    /// <summary>Fills the HUD's ammo panel, slots and crosshair again (a HUD that starts late calls this).</summary>
+    public void ShowOnHud() => RefreshHud();
+
     private void RefreshHud()
     {
         Slot slot = Active;
@@ -736,6 +740,7 @@ public sealed class PlayerWeapons : MonoBehaviour
             return;
         }
         HudController.SetCrosshairGlyph(slot.data.crosshairGlyph, slot.data.glyphFollowsSpread);
+        HudController.SetWeaponIcon(slot.data.hudIcon);
         string label = slot.data.displayName.ToUpperInvariant() + (grenades > 0 ? $"   BOMBA {grenades}" : "");
         HudController.SetAmmo(slot.magazine, slot.data.infiniteAmmo ? 0 : slot.reserve, label);
         var sb = new System.Text.StringBuilder();

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEngine;
 
 /// <summary>
@@ -29,13 +30,8 @@ public static class KitArt
     /// </summary>
     private static readonly Dictionary<string, (string art, Vector3 scale)> Fallbacks = new Dictionary<string, (string, Vector3)>
     {
-        { "SPR_AlcakInce_2m", ("Prefabs/02_Siper_Endustriyel/AP_SPR_TaktikSiper_2m", Vector3.one) },
-        { "SPR_AlcakInce_4m", ("Prefabs/02_Siper_Endustriyel/AP_SPR_BetonBariyer_3m", new Vector3(1.31f, 1f, 1f)) },
-        { "SPR_Alcak_1m", ("Prefabs/02_Siper_Endustriyel/AP_KSA_Kasa_1m", Vector3.one) },
-        { "KSA_Kasa_1.5", ("Prefabs/02_Siper_Endustriyel/AP_KSA_Kasa_1m", Vector3.one * 1.5f) },
-        { "KSA_Kasa_2", ("Prefabs/02_Siper_Endustriyel/AP_KSA_Kasa_1m", Vector3.one * 2f) },
-        { "KSA_Yigin_2Kat", ("Prefabs/02_Siper_Endustriyel/AP_KSA_Kasa_1m", new Vector3(1f, 2f, 1f)) },
-        { "VRL_Grup_3", ("Prefabs/02_Siper_Endustriyel/AP_VRL_Varil", new Vector3(1.6f, 1f, 1.6f)) },
+        // Empty since Antigravity's request pack (13_Istek_Kutuphane): every library piece the kit uses has an exact twin
+        // in the art map. A new piece without one can stand in here until it is made.
     };
 
     private static JamGreyboxArtMap map;
@@ -121,14 +117,18 @@ public static class KitArt
         foreach (Pickup p in root.GetComponentsInChildren<Pickup>(true)) DressPickup(p);
         foreach (Interactable i in root.GetComponentsInChildren<Interactable>(true)) DressButton(i);
         foreach (Door d in root.GetComponentsInChildren<Door>(true)) DressDoor(d);
+        foreach (TargetDummy t in root.GetComponentsInChildren<TargetDummy>(true)) DressTarget(t);
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
-            if (t.name.StartsWith("Masa_") && t.GetComponent<Renderer>() != null) DressTable(t);
+        {
+            if (t.name.StartsWith("Masa_") && t.GetComponent<Renderer>() != null) DressTable(t, "Prefabs/03_Ofis_Etkilesim/AP_OFIS_Masa");
+            else if (t.name == "Tezgah" && t.GetComponent<Renderer>() != null) DressTable(t, "Prefabs/14_Oynanis_Poligon/AP_PRP_AtisTezgahi");
+        }
     }
 
     /// <summary>A greybox table box ("Masa_...") wears the AssetPack office desk, stretched to it.</summary>
-    private static void DressTable(Transform table)
+    private static void DressTable(Transform table, string model)
     {
-        GameObject look = Look(table, "Prefabs/03_Ofis_Etkilesim/AP_OFIS_Masa", 0f, false);
+        GameObject look = Look(table, model, 0f, false);
         if (look == null) return;
         FitInto(look, table);
         HideBox(table.gameObject);
@@ -144,8 +144,11 @@ public static class KitArt
             case PickupKind.Ammo: look = Look(p.transform, "Prefabs/03_Ofis_Etkilesim/AP_EQP_CephaneSandigi", 0.55f, false); break;
             case PickupKind.Health: look = Look(p.transform, "Prefabs/03_Ofis_Etkilesim/AP_EQP_IlkyardimCantasi", 0.5f, false); break;
             case PickupKind.Battery: look = Look(p.transform, "Prefabs/03_Ofis_Etkilesim/AP_ETK_EnerjiPili", 0.4f, false); break;
+            case PickupKind.Grenade: look = Look(p.transform, "Prefabs/14_Oynanis_Poligon/AP_EQP_ElBombasi_Paket", 0.3f, false); break;
+            case PickupKind.Flashlight: look = Look(p.transform, "Prefabs/14_Oynanis_Poligon/AP_EQP_FenerToplanabilir", 0.35f, false); break;
             case PickupKind.Item:
                 if (p.item != null && p.item.name.Contains("Kart")) look = Look(p.transform, "Prefabs/03_Ofis_Etkilesim/AP_EQP_AnahtarKarti", 0.35f, false);
+                else if (p.item != null && p.item.name.Contains("Belge")) look = Look(p.transform, "Prefabs/14_Oynanis_Poligon/AP_EQP_Belge", 0.4f, false);
                 break;
             case PickupKind.Weapon:
                 if (p.weapon != null && p.weapon.model != null) look = Look(p.transform, p.weapon.model, 0f, false);
@@ -156,17 +159,82 @@ public static class KitArt
         HideBox(box.gameObject);
     }
 
-    /// <summary>A pressable button on a greybox stand ("Kaide_" + name): the stand becomes a small control terminal.</summary>
+    /// <summary>
+    /// A pressable button on a greybox stand ("Kaide_" + name) becomes the AssetPack button column; its red
+    /// button sinks when pressed ("Basildi"). The greybox button keeps the collider you aim at.
+    /// </summary>
     private static void DressButton(Interactable button)
     {
         Transform parent = button.transform.parent;
         Transform stand = parent != null ? parent.Find("Kaide_" + button.name) : null;
-        if (stand == null) return;
-        var anchor = new GameObject("Terminal").transform;
-        anchor.SetParent(parent, false);
-        anchor.position = new Vector3(stand.position.x, stand.position.y - stand.lossyScale.y * 0.5f, stand.position.z);
-        anchor.rotation = Quaternion.Euler(0f, 180f, 0f) * parent.rotation;
-        if (Look(anchor, "Prefabs/03_Ofis_Etkilesim/AP_ETK_KontrolTerminali", 1.05f) != null) HideBox(stand.gameObject);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Pack + "Prefabs/14_Oynanis_Poligon/AP_ETK_DugmeKolonu.prefab");
+        if (stand == null || prefab == null) return;
+        var column = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+        column.name = "Dugme_Kolonu_" + button.name;
+        column.transform.position = new Vector3(stand.position.x, stand.position.y - stand.lossyScale.y * 0.5f, stand.position.z);
+        column.transform.rotation = parent.rotation;
+        foreach (Collider c in column.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+        var press = column.AddComponent<AnimatorParameter>();
+        press.parameter = "Basildi";
+        UnityEventTools.AddPersistentListener(button.onInteract, press.Pulse);
+        HideBox(stand.gameObject);
+        HideBox(button.gameObject);
+        // The aimed-at collider sits on the column's button.
+        Transform top = column.transform.Find("Dugme");
+        if (top != null) button.transform.position = top.position;
+    }
+
+    /// <summary>A practice target (TargetDummy) becomes the AssetPack target: its hinge falls, its head is the weak spot.</summary>
+    private static void DressTarget(TargetDummy dummy)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Pack + "Prefabs/14_Oynanis_Poligon/AP_PRP_HedefManken.prefab");
+        if (prefab == null || dummy.visual == null || dummy.visual.name == "Mentese_AP") return;
+        var art = (GameObject)Object.Instantiate(prefab, dummy.transform, false);
+        art.name = "Hedef_AP";
+        Transform hinge = art.transform.Find("Mentese");
+        if (hinge == null) { Object.DestroyImmediate(art); return; }
+        hinge.name = "Mentese_AP";
+        foreach (Transform t in hinge.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = GameLayers.Enemy;
+        Transform head = hinge.Find("Kafa");
+        if (head != null)
+        {
+            var weak = head.gameObject.AddComponent<Hitbox>();
+            weak.multiplier = 2f;
+            weak.weakPoint = true;
+            weak.part = BodyPart.Head;
+        }
+        Object.DestroyImmediate(dummy.visual.gameObject); // the greybox hinge with its boxes
+        dummy.visual = hinge;
+    }
+
+    // Standing AssetPack boards and their cream faces (board space: x centre, y bottom..top), smallest first.
+    private static readonly (string size, float width, float bottom, float top)[] BoardFaces =
+    {
+        ("2x1.2", 1.91f, 0.765f, 1.875f), ("3x1.5", 2.91f, 0.765f, 2.175f), ("4x2", 3.91f, 0.545f, 2.455f)
+    };
+
+    /// <summary>The face's front, off the board centre: the face is 2.9 cm thick.</summary>
+    public const float BoardFaceFront = 0.03f;
+
+    /// <summary>
+    /// A text board in the AssetPack style: the smallest standing board whose face holds width × height
+    /// (the largest when none does). face is the face rectangle in the board's space (x centre, y bottom).
+    /// Faces −Z like the greybox board: rotated half a turn, since AssetPack pieces face +Z.
+    /// </summary>
+    public static GameObject Board(Transform parent, float width, float height, out Rect face)
+    {
+        face = default;
+        if (!Styled) return null;
+        (string size, float w, float bottom, float top) pick = BoardFaces[BoardFaces.Length - 1];
+        foreach (var f in BoardFaces)
+            if (width <= f.width && height <= f.top - f.bottom) { pick = f; break; }
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}Prefabs/14_Oynanis_Poligon/AP_PRP_BilgiPanosu_{pick.size}_Ayakli.prefab");
+        if (prefab == null) return null;
+        var board = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+        board.transform.localPosition = Vector3.zero;
+        board.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        face = new Rect(-pick.w * 0.5f, pick.bottom, pick.w, pick.top - pick.bottom);
+        return board;
     }
 
     /// <summary>A greybox door panel ("Kanat") wears the AssetPack sliding or hinged door, stretched to the panel.</summary>
@@ -194,7 +262,7 @@ public static class KitArt
     }
 
     /// <summary>Stretches a look to fill a unit box's volume (the box's own scale gives the size).</summary>
-    private static void FitInto(GameObject look, Transform box)
+    public static void FitInto(GameObject look, Transform box)
     {
         look.transform.localRotation = Quaternion.identity;
         look.transform.localScale = Vector3.one;

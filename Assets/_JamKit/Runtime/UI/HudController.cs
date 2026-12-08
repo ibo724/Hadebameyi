@@ -34,6 +34,9 @@ public sealed class HudController : MonoBehaviour
     public Image damageArc;
     [Tooltip("Yakında canlı bomba varken nişangâhın çevresinde bombanın yönünü gösterir.")] public CanvasGroup grenadeWarning;
     public Image grenadeIcon;
+    [Tooltip("Cephane panelindeki silah ikonu.")] public Image weaponIcon;
+    [Tooltip("İsabet işareti sprite'ı ve çeşitleri: normal, kafa, öldürme.")] public Image hitSprite;
+    public Sprite hitNormal, hitHead, hitKill;
     [Tooltip("Yaralanınca kızaran ekran kenarı.")] public Image painVignette;
     public CanvasGroup hitMarker;
     [Tooltip("Siperdeyken görünen simge.")] public Image coverIcon;
@@ -91,6 +94,8 @@ public sealed class HudController : MonoBehaviour
         if (ammoRoot != null) ammoRoot.SetActive(false);
         if (objectiveRoot != null) objectiveRoot.SetActive(false);
         if (marker != null) marker.gameObject.SetActive(false);
+        // The player's weapons may have started first and filled the ammo panel hidden above.
+        if (PlayerWeapons.Current != null) PlayerWeapons.Current.ShowOnHud();
     }
 
     private void OnDestroy() => Bind(null);
@@ -322,6 +327,11 @@ public sealed class HudController : MonoBehaviour
         Current.hitUntil = Time.unscaledTime + (kill ? 0.32f : weakPoint ? 0.18f : 0.1f);
         Current.hitScale = kill ? 1.7f : weakPoint ? 1.3f : 1.1f;
         Color c = kill ? Current.dangerColor : weakPoint ? Current.accentColor : Current.textColor;
+        if (Current.hitSprite != null)
+        {
+            Sprite s = kill ? Current.hitKill : weakPoint ? Current.hitHead : Current.hitNormal;
+            if (s != null) Current.hitSprite.sprite = s;
+        }
         foreach (Image i in Current.hitMarker.GetComponentsInChildren<Image>()) i.color = c;
     }
 
@@ -345,6 +355,16 @@ public sealed class HudController : MonoBehaviour
     }
 
     private bool glyphFollowsSpread;
+    private Sprite defaultWeaponIcon;
+
+    /// <summary>The equipped weapon's icon on the ammo panel (null: the generic ammo icon).</summary>
+    public static void SetWeaponIcon(Sprite icon)
+    {
+        HudController h = Current;
+        if (h == null || h.weaponIcon == null) return;
+        if (h.defaultWeaponIcon == null) h.defaultWeaponIcon = h.weaponIcon.sprite;
+        h.weaponIcon.sprite = icon != null ? icon : h.defaultWeaponIcon;
+    }
 
     /// <summary>The weapon's crosshair glyph in the middle (null hides it); a spread glyph grows with the spread.</summary>
     public static void SetCrosshairGlyph(Sprite sprite, bool followsSpread)

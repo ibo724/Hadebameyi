@@ -96,10 +96,19 @@ public static class JamKitHudBuilder
         RectTransform cover = UiBuild.Rect(t, "Siper", c, c, c, new Vector2(0f, -64f), new Vector2(30f, 30f));
         hud.coverIcon = UiBuild.Image(cover, shield != null ? shield : white, text);
 
-        // Hit marker: four diagonal strokes.
+        // Hit marker: the AssetPack marks (hit, headshot, kill), else four diagonal strokes.
         RectTransform hit = UiBuild.Rect(t, "IsabetIsareti", c, c, c, Vector2.zero, new Vector2(48f, 48f));
         hud.hitMarker = hit.gameObject.AddComponent<CanvasGroup>();
-        foreach (float a in new[] { 45f, 135f, 225f, 315f })
+        hud.hitNormal = PackSprite("UI_Nisangah_Isabet");
+        hud.hitHead = PackSprite("UI_Nisangah_KafaIsabet");
+        hud.hitKill = PackSprite("UI_Nisangah_Oldurme");
+        if (hud.hitNormal != null)
+        {
+            hud.hitSprite = UiBuild.Image(UiBuild.Rect(hit, "Isaret", c, c, c, Vector2.zero, new Vector2(56f, 56f)), hud.hitNormal, text);
+            hud.hitSprite.preserveAspect = true;
+            hud.hitSprite.raycastTarget = false;
+        }
+        else foreach (float a in new[] { 45f, 135f, 225f, 315f })
         {
             RectTransform s = UiBuild.Rect(hit, "Vurus", c, c, c, Quaternion.Euler(0, 0, a) * Vector2.up * 16f, new Vector2(3f, 12f));
             s.localRotation = Quaternion.Euler(0f, 0f, a);
@@ -118,8 +127,10 @@ public static class JamKitHudBuilder
 
         // Grenade warning: a pulsing "!" around the crosshair, pointing at a live grenade nearby.
         RectTransform grenade = UiBuild.Rect(t, "BombaUyarisi", c, c, c, Vector2.zero, new Vector2(46f, 46f));
-        hud.grenadeIcon = UiBuild.Image(grenade, disc, danger);
-        UiBuild.Text(UiBuild.Stretch(grenade, "Yazi"), font, "!", 34f, text, TextAlignmentOptions.Center);
+        Sprite grenadeSprite = PackSprite("UI_Ikon_BombaUyari");
+        hud.grenadeIcon = UiBuild.Image(grenade, grenadeSprite != null ? grenadeSprite : disc, danger);
+        hud.grenadeIcon.preserveAspect = true;
+        if (grenadeSprite == null) UiBuild.Text(UiBuild.Stretch(grenade, "Yazi"), font, "!", 34f, text, TextAlignmentOptions.Center);
         hud.grenadeWarning = grenade.gameObject.AddComponent<CanvasGroup>();
         hud.grenadeWarning.alpha = 0f;
 
@@ -157,7 +168,7 @@ public static class JamKitHudBuilder
         RectTransform ammo = UiBuild.Rect(t, "Cephane", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 44f), new Vector2(260f, 84f));
         hud.ammoRoot = ammo.gameObject;
         UiBuild.Image(ammo, white, panel);
-        Icon(ammo, "UI_Ikon_Cephane", text);
+        hud.weaponIcon = Icon(ammo, "UI_Ikon_Cephane", text); // the held weapon's icon in Play (WeaponData.hudIcon)
         hud.ammoText = UiBuild.Text(UiBuild.Rect(ammo, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-28f, -8f)), font, "30 / 90", 40f, text, TextAlignmentOptions.Right);
         hud.slotsText = UiBuild.Text(UiBuild.Rect(t, "Yuvalar", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-52f, 132f), new Vector2(620f, 30f)),
             font, "", 18f, UiBuild.WithAlpha(text, 0.8f), TextAlignmentOptions.Right);
@@ -188,14 +199,17 @@ public static class JamKitHudBuilder
         return root;
     }
 
+    private static Sprite PackSprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_JamKit/AssetPack/UI/{name}.png");
+
     /// <summary>An AssetPack UI icon (UI_Ikon_*) just left of a HUD panel; nothing when the pack lacks it.</summary>
-    private static void Icon(RectTransform panel, string sprite, Color color)
+    private static Image Icon(RectTransform panel, string sprite, Color color)
     {
-        var icon = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_JamKit/AssetPack/UI/{sprite}.png");
-        if (icon == null) return;
+        Sprite icon = PackSprite(sprite);
+        if (icon == null) return null;
         RectTransform r = UiBuild.Rect(panel, "Ikon", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(34f, 34f));
         Image image = UiBuild.Image(r, icon, UiBuild.WithAlpha(color, 0.9f));
         image.preserveAspect = true;
         image.raycastTarget = false;
+        return image;
     }
 }

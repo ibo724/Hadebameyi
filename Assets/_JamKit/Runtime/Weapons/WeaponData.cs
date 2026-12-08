@@ -107,6 +107,7 @@ public sealed class WeaponData : ScriptableObject
     [DisplayLabel("Vurgu rengi")] public Color accentColor = new Color(0.84f, 0.6f, 0.3f);
     [DisplayLabel("İz rengi")] public Color tracerColor = new Color(1f, 0.82f, 0.5f);
     [DisplayLabel("Nişangâh simgesi")] [Tooltip("Nişangâhın ortasındaki simge (AssetPack UI_Nisangah_*). Boşsa yalnız yayılma çizgileri.")] public Sprite crosshairGlyph;
+    [DisplayLabel("HUD ikonu")] [Tooltip("Cephane panelinde görünen silah ikonu (AssetPack UI_Ikon_*).")] public Sprite hudIcon;
     [DisplayLabel("Simge yayılmayla büyür")] [Tooltip("Pompalı halkası gibi: simge saçmanın yayıldığı alanı gösterir.")] public bool glyphFollowsSpread;
 
     [Header("Efekt")]
@@ -137,6 +138,7 @@ public sealed class WeaponData : ScriptableObject
     [DisplayLabel("Mermi hızı")] [Min(1f)] public float projectileSpeed = 25f;
     [DisplayLabel("Mermi yerçekimi")] [Tooltip("Mermiye yerçekimi (eksi değer aşağı çeker; roket 0, bomba -15).")] public float projectileGravity;
     [DisplayLabel("Patlama yarıçapı")] [Min(0f), Tooltip("Patlama yarıçapı (0 = yalnız çarptığına vurur).")] public float explosionRadius = 4f;
+    [DisplayLabel("Mermi görünüşü")] [Tooltip("Uçan merminin modeli (AssetPack AP_EQP_Roket). Boşsa parlayan küre.")] public GameObject projectileModel;
     [DisplayLabel("Mermi boyu")] [Range(0.03f, 0.5f)] public float projectileSize = 0.14f;
     [DisplayLabel("Patlama sesi")] [Tooltip("Mermi çarpınca / patlayınca çalar.")] public SoundCue explosionSound;
 

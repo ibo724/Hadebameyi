@@ -288,6 +288,7 @@ public static class JamKitEnemyAssets
             d.grenadeBounceSound = JamKitAudioSetup.Cue("Bomba_Sekme");
             d.barkSound = JamKitAudioSetup.Cue("Telsiz");
             d.whizSound = JamKitAudioSetup.Cue("Vizilti");
+            d.grenadeModel = AssetDatabase.LoadAssetAtPath<GameObject>(KitArt.Pack + "Prefabs/14_Oynanis_Poligon/AP_EQP_ElBombasi.prefab");
             EditorUtility.SetDirty(d);
         }
 
@@ -581,11 +582,12 @@ public static class JamKitEnemyAssets
     /// <summary>Breakable plates on chest and head: bullets wear them down (sparks), then they fall off.</summary>
     private static void Armour(EnemyBody puppet, float s)
     {
-        Plate(puppet.spine, "Zirh_Gogus", new Vector3(0f, 0.3f, 0f) * s, new Vector3(0.46f, 0.5f, 0.38f) * s, BodyPart.Torso, 160f, 0.15f);
-        Plate(puppet.head, "Zirh_Kask", new Vector3(0f, 0.16f, 0f) * s, new Vector3(0.34f, 0.31f, 0.35f) * s, BodyPart.Head, 80f, 0.2f);
+        Plate(puppet.spine, "Zirh_Gogus", new Vector3(0f, 0.3f, 0f) * s, new Vector3(0.46f, 0.5f, 0.38f) * s, BodyPart.Torso, 160f, 0.15f, "AP_EQP_ZirhGogus");
+        Plate(puppet.head, "Zirh_Kask", new Vector3(0f, 0.16f, 0f) * s, new Vector3(0.34f, 0.31f, 0.35f) * s, BodyPart.Head, 80f, 0.2f, "AP_EQP_ZirhKask");
     }
 
-    private static void Plate(Transform bone, string name, Vector3 center, Vector3 size, BodyPart part, float armour, float passThrough)
+    /// <summary>A plate wearing the AssetPack armour piece (art) stretched to its box; it falls off with it.</summary>
+    private static void Plate(Transform bone, string name, Vector3 center, Vector3 size, BodyPart part, float armour, float passThrough, string art)
     {
         var plate = new GameObject(name);
         plate.transform.SetParent(bone, false);
@@ -596,7 +598,11 @@ public static class JamKitEnemyAssets
         hitbox.armor = armour;
         hitbox.armorPassThrough = passThrough;
         plate.AddComponent<Surface>().type = SurfaceType.Metal;
-        Part(plate.transform, PrimitiveType.Cube, "Plaka", Vector3.zero, size * 1.02f, Mat("Metal"), false);
+        GameObject box = Part(plate.transform, PrimitiveType.Cube, "Plaka", Vector3.zero, size * 1.02f, Mat("Metal"), false);
+        GameObject look = KitArt.Look(box.transform, "Prefabs/08_Karakterler/" + art, 0f, false);
+        if (look == null) return;
+        KitArt.FitInto(look, box.transform);
+        KitArt.HideBox(box);
     }
 
     /// <summary>A bandolier of grenades across the chest so the grenadier reads at a glance.</summary>
@@ -607,6 +613,14 @@ public static class JamKitEnemyAssets
             .transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
         for (int i = 0; i < 4; i++)
             Part(puppet.spine, PrimitiveType.Sphere, "Bomba_" + i, new Vector3(-0.15f + i * 0.1f, 0.2f + i * 0.07f, 0.17f) * s, Vector3.one * 0.08f * s, red, false);
+        // The AssetPack bandolier replaces the box and spheres.
+        GameObject look = KitArt.Look(puppet.spine, "Prefabs/08_Karakterler/AP_EQP_BombaKemeri", 0f, false);
+        if (look == null) return;
+        look.transform.localPosition = new Vector3(0f, 0.12f, 0.1f) * s;
+        look.transform.localRotation = Quaternion.identity;
+        look.transform.localScale = Vector3.one * s;
+        KitArt.HideBox(puppet.spine.Find("Kemer")?.gameObject);
+        for (int i = 0; i < 4; i++) KitArt.HideBox(puppet.spine.Find("Bomba_" + i)?.gameObject);
     }
 
     /// <summary>

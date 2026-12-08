@@ -83,7 +83,11 @@ public static class VitrinRooms_Combat
             point.transform.SetParent(encounter.transform, false);
             point.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
             encounter.waves = new[] { new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Manken"), count = 1, delay = 0.2f } };
-            ctx.Label($"{distance:0} m", new Vector3(line + distance, 2.5f, z), 90f, 0.04f * (1f + distance / 12f));
+            // AssetPack distance sign over the target (its face looks down the lane, back towards the firing line).
+            float scale = 1f + distance / 40f;
+            GameObject sign = ctx.Prefab($"{KitArt.Pack}Prefabs/11_Tabela_Isaret/AP_SGN_Mesafe_{distance:0}m.prefab", new Vector3(line + distance, 2.25f + 0.47f * scale, z), 90f);
+            if (sign != null) sign.transform.localScale = Vector3.one * scale;
+            else ctx.Label($"{distance:0} m", new Vector3(line + distance, 2.5f, z), 90f, 0.04f * (1f + distance / 12f));
         }
 
         GameObject board = ctx.Label("Mankenlerden birini vur", new Vector3(line + 6f, 3f, 0f), 90f, 0.025f);

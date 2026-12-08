@@ -100,6 +100,10 @@ public static class JamKitWeaponAssets
             : name == "WPN_Roketatar" ? "Roket" : name == "WPN_Sniper" ? "Keskin" : null;
         if (glyph != null) w.crosshairGlyph = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_JamKit/AssetPack/UI/UI_Nisangah_{glyph}.png");
         w.glyphFollowsSpread = name == "WPN_Pompali";
+        // HUD icon beside the ammo count, and the rocket's flying model (AssetPack).
+        string icon = name == "WPN_Taramali" ? "Tufek" : name.Substring("WPN_".Length);
+        w.hudIcon = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_JamKit/AssetPack/UI/UI_Ikon_{icon}.png");
+        w.projectileModel = name == "WPN_Roketatar" ? AssetDatabase.LoadAssetAtPath<GameObject>(KitArt.Pack + "Prefabs/14_Oynanis_Poligon/AP_EQP_Roket.prefab") : null;
         switch (name)
         {
             case "WPN_Tabanca":

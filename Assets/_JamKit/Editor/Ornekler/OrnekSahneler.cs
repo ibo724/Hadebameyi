@@ -307,12 +307,26 @@ public static class OrnekSahneler
         board.transform.SetParent(ctx.Root, false);
         board.transform.localPosition = position;
         board.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        string body = string.Join("\n", lines);
+
+        // AssetPack board: the text is scaled to its face (a little up when there is room, down when there is not).
+        float textWidth = width - 0.5f, textHeight = height - 0.45f;
+        const float margin = 0.18f;
+        if (KitArt.Board(board.transform, textWidth + margin * 2f, textHeight + margin * 2f, out Rect face) != null)
+        {
+            float k = Mathf.Min(1.25f, (face.width - margin * 2f) / textWidth, (face.height - margin * 2f) / textHeight);
+            float z = -KitArt.BoardFaceFront - 0.005f;
+            float faceTop = face.yMax - margin - (face.height - margin * 2f - textHeight * k) * 0.5f;
+            Text(board.transform, title, new Vector3(0f, faceTop - titleHeight * k * 0.5f, z), TitleSize * k, TextAnchor.MiddleCenter, new Color(0.5f, 0.1f, 0.08f));
+            Text(board.transform, body, new Vector3(-textWidth * k * 0.5f, faceTop - (titleHeight + 0.08f) * k, z), BodySize * k, TextAnchor.UpperLeft, new Color(0.1f, 0.12f, 0.15f));
+            return board;
+        }
+
         ctx.Box("Ayak", new Vector3(0f, bottom * 0.5f, 0.05f), new Vector3(0.12f, bottom, 0.12f), "M_LVL_Metal", board.transform);
         ctx.Box("Levha", new Vector3(0f, bottom + height * 0.5f, 0.05f), new Vector3(width, height, 0.06f), "M_LVL_Duvar", board.transform);
         ctx.Box("Cerceve", new Vector3(0f, bottom + height * 0.5f, 0.09f), new Vector3(width + 0.12f, height + 0.12f, 0.04f), "M_LVL_Pervaz", board.transform);
         float top = bottom + height - 0.25f;
         Text(board.transform, title, new Vector3(0f, top - titleHeight * 0.5f, 0f), TitleSize, TextAnchor.MiddleCenter, new Color(0.5f, 0.1f, 0.08f));
-        string body = string.Join("\n", lines);
         Text(board.transform, body, new Vector3(-width * 0.5f + 0.25f, top - titleHeight - 0.08f, 0f), BodySize, TextAnchor.UpperLeft, new Color(0.1f, 0.12f, 0.15f));
         return board;
     }
