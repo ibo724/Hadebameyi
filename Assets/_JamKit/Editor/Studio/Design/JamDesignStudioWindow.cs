@@ -26,6 +26,9 @@ public sealed class JamDesignStudioWindow : EditorWindow
     private int newWeaponTemplate;
     private static readonly string[] WeaponTemplates = { "Hafif Tabanca", "Taarruz Tüfeği", "Pompalı", "Keskin Nişancı", "Roketatar", "Hızlı Makineli (SMG)" };
     private bool showHeadshotTtk;
+    private float ttkDistance = 10f;
+    // Prefab of each enemy type, so armour and shields count in the TTK line.
+    private readonly Dictionary<EnemyData, EnemyBrain> enemyPrefabs = new Dictionary<EnemyData, EnemyBrain>();
 
     // Tab 2: Enemy wizard
     private string newEnemyName = "MuhafizAgir";
@@ -98,6 +101,13 @@ public sealed class JamDesignStudioWindow : EditorWindow
             if (e != null) enemies.Add(e);
         }
         enemies.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
+        enemyPrefabs.Clear();
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_JamKit/Prefabs/Enemies", "Assets/_Game" }))
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            if (go != null && go.TryGetComponent(out EnemyBrain brain) && brain.data != null && !enemyPrefabs.ContainsKey(brain.data))
+                enemyPrefabs.Add(brain.data, brain);
+        }
 
         if (activePlayerData == null)
         {
@@ -121,7 +131,10 @@ public sealed class JamDesignStudioWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal();
         EditorGUILayout.LabelField($"Silah Karşılaştırma ve TTK Matrisi ({weapons.Count} silah)", JamStudioStyle.SubHeader);
-        showHeadshotTtk = GUILayout.Toggle(showHeadshotTtk, "Kafa ×2 TTK Göster", "Button", GUILayout.Width(145f));
+        showHeadshotTtk = GUILayout.Toggle(showHeadshotTtk, "Kafa TTK Göster", "Button", GUILayout.Width(120f));
+        ttkDistance = EditorGUILayout.Slider(ttkDistance, 1f, 80f, GUILayout.Width(150f));
+        GUILayout.Label("m", GUILayout.Width(14f));
+        if (GUILayout.Button("Atölye", GUILayout.Width(60f))) WeaponWorkshopWindow.Open();
         if (GUILayout.Button("Yenile", GUILayout.Width(60f))) RefreshDataAssets();
         EditorGUILayout.EndHorizontal();
 
@@ -129,6 +142,11 @@ public sealed class JamDesignStudioWindow : EditorWindow
         {
             if (w == null) continue;
             JamCombatMath.WeaponMetrics m = JamCombatMath.EvaluateWeapon(w);
+            // Shot damage with falloff and pellet share at the chosen distance, pump/bolt and shell-by-shell reload included.
+            float shot = JamCombatMath.ShotDamage(w, ttkDistance, JamCombatMath.HitZone.Body);
+            float cycle = JamCombatMath.ShotCycle(w);
+            m.BurstDps = shot / cycle;
+            m.SustainedDps = w.melee || w.infiniteAmmo ? m.BurstDps : shot * w.magazine / (w.magazine * cycle + JamCombatMath.ReloadTime(w));
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField($"{w.displayName}  ({w.name})", EditorStyles.boldLabel, GUILayout.Width(210f));
@@ -159,12 +177,14 @@ public sealed class JamDesignStudioWindow : EditorWindow
             // TTK line per enemy
             if (enemies.Count > 0)
             {
-                float mult = showHeadshotTtk ? 2f : 1f;
-                string tag = showHeadshotTtk ? "Kafa TTK: " : "Gövde TTK: ";
+                var zone = showHeadshotTtk ? JamCombatMath.HitZone.Head : JamCombatMath.HitZone.Body;
+                string tag = (showHeadshotTtk ? "Kafa" : "Gövde") + $" TTK ({ttkDistance:0} m): ";
                 string line = tag + string.Join("   |   ", enemies.Select(e =>
                 {
-                    float ttk = JamCombatMath.TimeToKill(w, e.maxHealth, mult);
-                    return $"{e.displayName} ({e.maxHealth:0} HP): {(ttk <= 0.001f ? "Tek atış" : $"{ttk:0.00}s")}";
+                    JamCombatMath.TargetProfile target = enemyPrefabs.TryGetValue(e, out EnemyBrain prefab)
+                        ? JamCombatMath.Target(prefab, zone)
+                        : new JamCombatMath.TargetProfile { Health = e.maxHealth, PassThrough = 1f };
+                    return $"{e.displayName} ({e.maxHealth:0} HP): {JamCombatMath.KillLabel(w, target, ttkDistance, zone)}";
                 }));
                 EditorGUILayout.LabelField(line, JamStudioStyle.MiniWrap);
             }

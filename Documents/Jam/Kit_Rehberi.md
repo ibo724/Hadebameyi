@@ -231,6 +231,32 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   - **Düşman Türleri** galerisi: saldırmazlar ama vurulunca tepki verirler; kalkanı, zırhı ve lazeri burada dene.
   - **Takım Savaşı**: asker, hücumcu, bombacı ve keskin nişancı birlikte gelir; ardından kalkanlı ve ağır.
 
+### Silah ve Vuruş Atölyesi (savaş çekirdeği A5)
+- **Tools → Hadebameyi → Stüdyolar → Silah ve Vuruş Atölyesi**; Jam Merkezi'nde de var.
+- **Ne zaman değişir:** Play'de değiştirdiğin her şey anında etkiler ve Play bitince de kalır, çünkü sayılar veri dosyalarında.
+- **Silahlar sekmesi:** silahı seç; Inspector'daki bütün bölümler pencerenin altında. Üstte şunlar var:
+  - **Mesafe** (10 / 25 / 50 m düğmeleri) ve **nişanda / belden**.
+  - Bir atışın gövde, kafa ve uzuv hasarı.
+  - Atış arası (pompa ve sürgü dahil), boş şarjörden doldurma süresi (tek tek doldurma dahil), sürekli hasar/sn ve pompalıda saçmanın ne kadarının hedefe düştüğü.
+  - **Öldürme süresi tablosu:** her düşman türüne gövde, kafa ve uzuv ayrı. Zırh "(zırh)" diye işaretlenir; kalkan önden "kalkan" yazar.
+  - **Mesafeyle hasar** eğrisi ve **tepme deseni**: bir şarjör basılı tutunca nişanın nereye gittiği, belden ya da nişanda.
+  - **Ön ayar:** ad yaz, Kaydet. Dosya `Assets/_JamKit/Weapons/OnAyarlar/` altına gider ve oradan yüklenir.
+  - **Varsayılana dön:** yalnız kit silahları için; model ve sesler değişmez.
+  - **Eline ver** ve **Poligona git** Play'de çalışır.
+- **Düşman türleri sekmesi:**
+  - Türün açıklaması ve seri hasarı.
+  - Oyuncunun tek başına ne kadar dayandığı.
+  - Her silahla öldürme süresi.
+  - **Önüme doğur** (saldırır) ve **Saldırmadan doğur** (zırhı ya da kalkanı denemek için).
+  - Bütün ayarlar.
+- **Vuruş hissi sekmesi:** Vuruş Hissi Profili. **Hafif** (az kan, parçalanma yok), **Varsayılan** ve **Vahşi** (bol kan, kolay parçalanma) ön ayarları var; sesler korunur.
+- **Uzun Atış Poligonu (Vitrin):**
+  - Odanın sağındaki 56 m'lik şeritte 10, 25 ve 50 m'de mankenler var; ölünce 2,5 sn sonra yeniden gelirler.
+  - Şeridin üstündeki tabela son isabeti yazar: hasar, parça, mesafe, kalan can.
+  - Masalarda keskin nişancı, magnum ve taramalı var.
+- **Keskin nişancı:** dürbündeyken Shift artık koşturmaz, nefes tutturur (nişan koşmanın önüne geçer).
+- Oynanış ve Denge Stüdyosu'nun TTK satırı da aynı hesabı kullanır: mesafe sürgüsü, zırh ve kalkan.
+
 ### Fener ve ışık kiti (G1)
 - **Fener** oyuncuda hazır: **T** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:
   - "Başta oyuncuda fener var" kapatılırsa fener bulunarak alınır (Toplanabilir → **Fener**).

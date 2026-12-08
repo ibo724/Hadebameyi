@@ -99,4 +99,13 @@ Play'de görülenler:
 - oyuncu oyalanınca bombacı bomba atıyor
 
 Elle his ve zorluk kontrolü Halil'de. |
-| A5 | Sırada | |
+| A5 | Bitti (8 Aralık) | **Silah ve Vuruş Atölyesi** penceresi:
+- silahlar: mesafe ve parçaya göre hasar, her türe öldürme süresi (zırh ve kalkan dahil), hasar düşüşü eğrisi, tepme deseni, ön ayar kaydet / yükle, varsayılana dön, eline ver, poligona git
+- düşman türleri: öldürme tablosu, önüne doğur, saldırmadan doğur
+- vuruş hissi: Hafif, Varsayılan, Vahşi
+
+`JamCombatMath` yeni hasar modeli: düşüş, bölge, saçma payı, pompa / sürgü, tek tek doldurma, zırh, kalkan. Oynanış ve Denge Stüdyosu bunu kullanıyor. Vitrin'e Uzun Atış Poligonu eklendi (10 / 25 / 50 m mankenleri, son isabet tabelası).
+
+Ana mekanik turu: nişan koşmanın önüne geçer (dürbünde Shift nefes tutar). Silahlar odası, siper odası, düşman galerisi ve takım arenası önceki aşamalarda kurulmuştu. 6 test eklendi (toplam 134).
+
+Play'de görülen: 50 m'de keskin nişancıyla kafa vuruşu tabelaya "100 hasar · kafa · 50 m · ÖLDÜ" diye düştü. |

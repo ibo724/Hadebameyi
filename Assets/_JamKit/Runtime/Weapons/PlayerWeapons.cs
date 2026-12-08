@@ -100,7 +100,11 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (Current == this) Current = null;
         HudController.HideAmmo();
         HudController.SetScope(false);
-        if (motor != null) motor.ViewSway = Vector2.zero;
+        if (motor != null)
+        {
+            motor.ViewSway = Vector2.zero;
+            motor.SprintBlocked = false;
+        }
     }
 
     private void Start()
@@ -204,6 +208,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (control && knifeT <= 0f && GameInput.UsePressed && grenades > 0) ThrowGrenade();
 
         Slot slot = Active;
+        motor.SprintBlocked = false;
         if (slot != null)
         {
             if (control && !KnifeBusy) HandleSwitching();
@@ -211,6 +216,8 @@ public sealed class PlayerWeapons : MonoBehaviour
             WeaponData d = slot.data;
             bool canAct = control && !KnifeBusy && Time.time >= switchUntil;
             UpdateReload(slot, canAct);
+            // Aiming wins over sprinting: Shift in the scope holds breath.
+            motor.SprintBlocked = canAct && !Reloading && GameInput.AimHeld;
             UpdateAim(d, canAct && !Reloading && !motor.IsSprinting && GameInput.AimHeld, dt);
             if (canAct) HandleFire(slot);
             UpdateAction(d);

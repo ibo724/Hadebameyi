@@ -42,6 +42,8 @@ public sealed class PlayerMotor : MonoBehaviour
     public Collider GroundCollider { get; private set; }
     public bool IsCrouching { get; private set; }
     public bool IsSprinting { get; private set; }
+    /// <summary>Set by the weapons while aiming: Shift then holds breath in the scope instead of sprinting.</summary>
+    public bool SprintBlocked { get; set; }
     public Vector3 Velocity => planarVelocity + externalVelocity + Vector3.up * verticalSpeed;
     public float HorizontalSpeed => new Vector2(planarVelocity.x + externalVelocity.x, planarVelocity.z + externalVelocity.z).magnitude;
     public float Pitch => pitch;
@@ -105,7 +107,7 @@ public sealed class PlayerMotor : MonoBehaviour
         UpdateCrouch(GameInput.CrouchHeld, d, dt);
 
         Vector2 move = Vector2.ClampMagnitude(GameInput.Move, 1f);
-        IsSprinting = GameInput.SprintHeld && !IsCrouching && move.y > 0.1f;
+        IsSprinting = GameInput.SprintHeld && !IsCrouching && move.y > 0.1f && !SprintBlocked;
         float speed = (IsCrouching ? d.crouchSpeed : IsSprinting ? d.sprintSpeed : d.walkSpeed) * SpeedMultiplier();
         Vector3 wish = (transform.right * move.x + transform.forward * move.y) * speed;
         planarVelocity = Accelerate(planarVelocity, wish, Grounded ? d.groundAcceleration : d.airAcceleration, dt);

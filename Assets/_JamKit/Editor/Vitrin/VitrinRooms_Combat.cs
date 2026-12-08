@@ -44,6 +44,65 @@ public static class VitrinRooms_Combat
         ctx.Label("Hedefler: kafa ×2 hasar, düşünce yeniden kalkar", new Vector3(0f, 2.8f, 6.8f));
     }
 
+    [VitrinRoom(51, "UZUN ATIŞ POLİGONU\nSağdaki şeritte 10, 25 ve 50 m'de mankenler · keskin nişancıda sağ tık dürbün, Shift nefes tut · tabela son isabeti yazar · ayar: Silah ve Vuruş Atölyesi")]
+    public static void Room_Poligon(VitrinContext ctx)
+    {
+        // The right wall opens onto a long lane.
+        float h = ctx.Half, wall = 3.5f, t = 0.25f, laneHalf = 2.5f, laneLength = 56f;
+        Transform right = ctx.Root.Find("Duvar_Sag");
+        if (right != null) Object.DestroyImmediate(right.gameObject);
+        float piece = h - laneHalf;
+        ctx.Box("Duvar_Sag_On", new Vector3(h, wall * 0.5f, laneHalf + piece * 0.5f), new Vector3(t, wall, piece));
+        ctx.Box("Duvar_Sag_Arka", new Vector3(h, wall * 0.5f, -laneHalf - piece * 0.5f), new Vector3(t, wall, piece));
+        float center = h + laneLength * 0.5f;
+        ctx.Box("Serit_Zemin", new Vector3(center, -0.1f, 0f), new Vector3(laneLength, 0.2f, laneHalf * 2f), "M_LVL_Zemin");
+        ctx.Box("Serit_Sol", new Vector3(center, wall * 0.5f, laneHalf), new Vector3(laneLength, wall, t));
+        ctx.Box("Serit_Sag", new Vector3(center, wall * 0.5f, -laneHalf), new Vector3(laneLength, wall, t));
+        ctx.Box("Serit_Son", new Vector3(h + laneLength, wall * 0.75f, 0f), new Vector3(t, wall * 1.5f, laneHalf * 2f));
+
+        // Firing line with a waist-high bench; the workshop's "Poligona git" lands here.
+        const float line = 4f;
+        var marker = new GameObject(WeaponWorkshopWindow.RangeMarker);
+        marker.transform.SetParent(ctx.Root, false);
+        marker.transform.localPosition = new Vector3(line, 0f, 0f);
+        marker.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        ctx.Box("Tezgah", new Vector3(line + 0.9f, 0.45f, 0f), new Vector3(0.5f, 0.9f, 3f), "M_LVL_Metal");
+
+        (float distance, float z)[] targets = { (10f, -1.2f), (25f, 0f), (50f, 1.2f) };
+        foreach ((float distance, float z) in targets)
+        {
+            var encounter = new GameObject($"Manken_{distance:0}m").AddComponent<Encounter>();
+            encounter.transform.SetParent(ctx.Root, false);
+            encounter.transform.localPosition = new Vector3(line + distance, 0f, z);
+            encounter.start = EncounterStart.OnStart;
+            encounter.engageOnSpawn = false;
+            encounter.avoidPlayerView = false;
+            encounter.loop = true;
+            encounter.loopDelay = 2.5f;
+            var point = new GameObject("Dogma");
+            point.transform.SetParent(encounter.transform, false);
+            point.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            encounter.waves = new[] { new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Manken"), count = 1, delay = 0.2f } };
+            ctx.Label($"{distance:0} m", new Vector3(line + distance, 2.5f, z), 90f, 0.04f * (1f + distance / 12f));
+        }
+
+        GameObject board = ctx.Label("Mankenlerden birini vur", new Vector3(line + 6f, 3f, 0f), 90f, 0.025f);
+        board.name = "Poligon_Tabela";
+        var readout = board.AddComponent<RangeReadout>();
+        readout.text = board.GetComponent<TextMesh>();
+        readout.area = new Bounds(new Vector3(laneLength * 0.5f - 1f, -2f, 0f), new Vector3(laneLength + 4f, 4f, laneHalf * 2f));
+
+        (string id, string file)[] guns = { ("Sniper_Poligon", "WPN_Sniper"), ("Magnum_Poligon", "WPN_Magnum"), ("Taramali_Poligon", "WPN_Taramali") };
+        for (int i = 0; i < guns.Length; i++)
+        {
+            WeaponData w = JamKitWeaponAssets.Get(guns[i].file);
+            Vector3 at = new Vector3(-5.5f + i * 2.2f, 0f, 4.5f);
+            Pickup(ctx, guns[i].id, at, PickupKind.Weapon, w);
+            if (w != null) ctx.Label(w.displayName, at + new Vector3(0f, 1.75f, -0.45f), 0f, 0.035f);
+        }
+        Pickup(ctx, "Cephane_Poligon", new Vector3(1.1f, 0f, 4.5f), PickupKind.Ammo, null);
+    }
+
     [VitrinRoom(52, "KAN VE TEPKİ\nMankenler saldırmaz: vurulan parça savrulur, bacağa ateş sendeletir · magnum / sniper kafayı parçalar · pompalı uzuv koparır · bomba")]
     public static void Room_Kan(VitrinContext ctx)
     {

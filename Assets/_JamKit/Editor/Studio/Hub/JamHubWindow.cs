@@ -166,8 +166,9 @@ public sealed class JamHubWindow : EditorWindow
         DrawRoleCard("Arayüz (UI) & Metin", "WCAG Kontrast, Türkçe Yazı Tipi, Hazır Ekranlar, Düşman Replik & Kopya",
             ("UI Stüdyosu", () => JamUiStudioWindow.Open()),
             ("Metin & Bark", () => JamNarrativeStudioWindow.Open()));
-        DrawRoleCard("Game Dev & Işık", "Silah TTK Matrisi, Düşman Sihirbazı, Bulmaca Kurucu, G1 Işık Mikseri",
+        DrawRoleCard("Game Dev & Işık", "Silah TTK Matrisi, Silah ve Vuruş Atölyesi, Düşman Sihirbazı, Bulmaca Kurucu, G1 Işık Mikseri",
             ("Oynanış Stüdyosu", () => JamDesignStudioWindow.Open()),
+            ("Silah Atölyesi", () => WeaponWorkshopWindow.Open()),
             ("Işık & Atmosfer", () => JamLightingStudioWindow.Open()));
         EditorGUILayout.EndHorizontal();
 
@@ -211,14 +212,14 @@ public sealed class JamHubWindow : EditorWindow
         EditorGUILayout.EndVertical();
     }
 
-    private static void DrawRoleCard(string title, string desc, (string label, Action action) btn1, (string label, Action action) btn2)
+    private static void DrawRoleCard(string title, string desc, params (string label, Action action)[] buttons)
     {
         EditorGUILayout.BeginVertical(JamStudioStyle.Card);
         EditorGUILayout.LabelField(title, JamStudioStyle.SubHeader);
         EditorGUILayout.LabelField(desc, JamStudioStyle.MiniWrap, GUILayout.MinHeight(28f));
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button(btn1.label, GUILayout.Height(24f))) btn1.action?.Invoke();
-        if (GUILayout.Button(btn2.label, GUILayout.Height(24f))) btn2.action?.Invoke();
+        foreach ((string label, Action action) in buttons)
+            if (GUILayout.Button(label, GUILayout.Height(24f))) action?.Invoke();
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.EndVertical();
     }

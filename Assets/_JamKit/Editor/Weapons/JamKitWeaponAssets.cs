@@ -66,6 +66,18 @@ public static class JamKitWeaponAssets
         AssetDatabase.SaveAssets();
     }
 
+    /// <summary>Is this one of the kit's own weapons (with tuned defaults to go back to)?</summary>
+    public static bool IsKitWeapon(WeaponData w) => w != null && System.Array.IndexOf(All, w.name) >= 0;
+
+    /// <summary>Puts one kit weapon's numbers back to the tuned defaults (model and sounds stay).</summary>
+    public static void ResetTuning(WeaponData w)
+    {
+        if (!IsKitWeapon(w)) return;
+        Undo.RecordObject(w, "Silahı varsayılana döndür");
+        ApplyTuning(w, w.name);
+        EditorUtility.SetDirty(w);
+    }
+
     // ---- Look: model, positions, colours, sounds ----
 
     private static void ApplyLook(WeaponData w, string name)

@@ -79,6 +79,130 @@ public static class JamCombatMath
         return (shotsNeeded - 1) * interval + reloads * Mathf.Max(0.1f, w.reloadSeconds);
     }
 
+    // ---- Savaş çekirdeği damage model: falloff, body zones, pellets, pump/bolt, shell-by-shell reload, armour, shields ----
+
+    public enum HitZone
+    {
+        [InspectorName("Gövde")] Body,
+        [InspectorName("Kafa")] Head,
+        [InspectorName("Kol / bacak")] Limb
+    }
+
+    /// <summary>The puppet's own hitbox multipliers (JamKitEnemyAssets): head ×2, limbs ×0.75.</summary>
+    public const float HeadMultiplier = 2f, LimbMultiplier = 0.75f;
+    /// <summary>Radius of a body as a target around the aim point (m): what share of a shotgun's pellets lands on it.</summary>
+    public const float TorsoRadius = 0.35f;
+
+    /// <summary>What a shot has to get through in one zone of one enemy type.</summary>
+    public struct TargetProfile
+    {
+        public float Health;
+        public float Armour;
+        public float PassThrough;
+        /// <summary>A shield covers this zone from the front: nothing gets through.</summary>
+        public bool Shielded;
+    }
+
+    /// <summary>Seconds between two shots, counting the pump or bolt.</summary>
+    public static float ShotCycle(WeaponData w)
+    {
+        if (w == null) return 1f;
+        if (w.melee) return Mathf.Max(0.1f, w.meleeCooldown);
+        float cycle = w.ShotInterval;
+        if (w.action != WeaponAction.None) cycle = Mathf.Max(cycle, 0.1f + w.actionSeconds);
+        return cycle;
+    }
+
+    /// <summary>A reload from empty: whole magazine, or shell by shell.</summary>
+    public static float ReloadTime(WeaponData w)
+    {
+        if (w == null || w.melee || w.infiniteAmmo) return 0f;
+        float t = w.reloadSeconds + w.emptyReloadExtra;
+        if (w.reloadStyle == ReloadStyle.OneByOne) t += Mathf.Max(1, w.magazine) * w.reloadRoundSeconds;
+        return t;
+    }
+
+    /// <summary>Share of a multi-pellet shot that lands on a torso at this distance (1 for single bullets).</summary>
+    public static float PelletHitShare(WeaponData w, float distance, bool aimed = true)
+    {
+        if (w == null || w.pellets <= 1 || w.melee || w.projectile) return 1f;
+        float spread = aimed ? w.aimSpread : w.hipSpread;
+        float cone = Mathf.Max(0.001f, distance) * Mathf.Tan(spread * Mathf.Deg2Rad);
+        if (cone <= TorsoRadius) return 1f;
+        float share = TorsoRadius / cone;
+        return share * share;
+    }
+
+    /// <summary>Damage of one trigger pull at a distance into a zone, before armour.</summary>
+    public static float ShotDamage(WeaponData w, float distance, HitZone zone, bool aimed = true)
+    {
+        if (w == null) return 0f;
+        if (w.melee) return w.meleeDamage * Zone(zone, 1f);
+        if (w.projectile) return w.damage; // explosions hit the whole body once, no headshot
+        float perPellet = w.damage * w.FalloffAt(distance) * Zone(zone, w.headshotMultiplier);
+        return perPellet * Mathf.Max(1, w.pellets) * PelletHitShare(w, distance, aimed);
+    }
+
+    private static float Zone(HitZone zone, float headBonus) =>
+        zone == HitZone.Head ? HeadMultiplier * headBonus : zone == HitZone.Limb ? LimbMultiplier : 1f;
+
+    /// <summary>Trigger pulls to kill, wearing armour down first. -1 when it cannot be done (shield, no damage).</summary>
+    public static int ShotsToKill(WeaponData w, TargetProfile target, float distance, HitZone zone, bool aimed = true)
+    {
+        if (target.Shielded && !(w != null && w.projectile)) return -1;
+        float d = ShotDamage(w, distance, zone, aimed);
+        if (d <= 0.001f || target.Health <= 0f) return -1;
+        float hp = target.Health, armour = w.projectile ? 0f : target.Armour;
+        for (int shots = 1; shots <= 999; shots++)
+        {
+            if (armour > 0f)
+            {
+                hp -= d * target.PassThrough;
+                armour -= d;
+            }
+            else hp -= d;
+            if (hp <= 0.001f) return shots;
+        }
+        return -1;
+    }
+
+    /// <summary>Seconds from the first shot to the killing one, reloads included. Negative when impossible.</summary>
+    public static float TimeToKill(WeaponData w, int shots)
+    {
+        if (w == null || shots < 0) return -1f;
+        if (shots <= 1) return 0f;
+        float t = (shots - 1) * ShotCycle(w);
+        if (!w.melee && !w.infiniteAmmo && w.magazine > 0) t += (shots - 1) / w.magazine * ReloadTime(w);
+        return t;
+    }
+
+    /// <summary>Health, armour and shield of one enemy prefab in one zone (seen from the front).</summary>
+    public static TargetProfile Target(EnemyBrain prefab, HitZone zone)
+    {
+        var t = new TargetProfile { Health = prefab != null && prefab.data != null ? prefab.data.maxHealth : 100f, PassThrough = 1f };
+        if (prefab == null) return t;
+        BodyPart part = zone == HitZone.Head ? BodyPart.Head : zone == HitZone.Body ? BodyPart.Torso : BodyPart.Leg;
+        foreach (Hitbox h in prefab.GetComponentsInChildren<Hitbox>(true))
+        {
+            if (h.shield && zone != HitZone.Limb) t.Shielded = true;
+            if (h.armor > 0f && h.part == part)
+            {
+                t.Armour += h.armor;
+                t.PassThrough = h.armorPassThrough;
+            }
+        }
+        return t;
+    }
+
+    /// <summary>"0,85 sn · 4 atış", "tek atış", "kalkan" for tables.</summary>
+    public static string KillLabel(WeaponData w, TargetProfile target, float distance, HitZone zone, bool aimed = true)
+    {
+        int shots = ShotsToKill(w, target, distance, zone, aimed);
+        if (shots < 0) return target.Shielded ? "kalkan" : "—";
+        if (shots == 1) return "tek atış";
+        return $"{TimeToKill(w, shots):0.00} sn · {shots}";
+    }
+
     public static EnemyMetrics EvaluateEnemy(EnemyData e, float playerMaxHp = 100f)
     {
         var m = new EnemyMetrics();
@@ -98,7 +222,7 @@ public static class JamCombatMath
         else
         {
             int burst = Mathf.Max(1, e.burst);
-            m.BurstDamage = e.damage * burst;
+            m.BurstDamage = e.damage * Mathf.Max(1, e.pellets) * burst;
             float cycle = Mathf.Max(0.1f, e.attackInterval) + (burst - 1) * Mathf.Max(0.02f, e.burstInterval);
             m.EffectiveDps = m.BurstDamage / cycle;
             m.PlayerSurvivalSeconds = m.EffectiveDps > 0f ? playerMaxHp / m.EffectiveDps : float.PositiveInfinity;
