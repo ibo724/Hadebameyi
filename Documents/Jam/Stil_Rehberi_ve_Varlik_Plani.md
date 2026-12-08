@@ -62,3 +62,32 @@ Aynı modeller ve animasyonlar, jam temasına göre tek tıkla 4 farklı görsel
   2. İsteğe bağlı olarak `EnemyBrain` / `EnemyBody` prefab'larında `CHR_AP_*` rig'li karakterleri görünüm seçeneği olarak destekle (örn. `TaktikAsker` → Tüfekçi, `AgirZirhli` → Kalkanlı/Tank, `KorkuGolge` → Yakın Dövüş, `KeskinNisanci` → Nişancı, `PatlayiciMinyon` → Patlayıcı Koşucu, `GuvenlikBotu` → Robot/Taret).
   3. `ANM_AP_Asansor_Platform`, `ANM_AP_LazerKapi`, `ANM_AP_Bariyer_Kollu`, `ANM_AP_HazineSandigi` prefab'larındaki bool parametreleri (`Yukari`, `Acik`) `Switch`/`Interactable`/`TriggerZone` UnityEvent'lerinden doğrudan `Animator.SetBool` ile tetiklenebilir.
   4. **A8 — URP Render Graph Stil Geçişi (Kenar Çizgisi / Posterize Volume):** Maket-Çizgi stilini kamera sonrası ince çizgi roman konturu ile taçlandırmak için harika bir sonraki adım.
+
+## 5. Claude'un entegrasyonu (8 Aralık, `halil/antigravity-stil-ve-animasyon` üstünde)
+
+Bu daldaki iş denetlendi:
+- derleme temiz, 145 test geçiyor, depo denetiminde hata ya da uyarı yok
+- 168 prefab'ın hiçbirinde kayıp mesh ya da script yok
+- silah modellerinin ölçüleri ve namlu uçları değişmemiş
+
+Sonra yapılanlar:
+
+- **Rig'li karakterler düşmanlarda:** Karakter Görünümü bileşeni (`EnemyRigVisual`) `CHR_AP_*` kemiklerini her karede eklemli kuklanın (`EnemyBody`) duruşuna kopyalıyor. Vuruş bölgeleri, ragdoll, kan ve parçalanma kuklada kaldı; karakterin çarpıştırıcısı kaldırıldı ve Animator'ı kapalı. Eşleme:
+
+  | Düşman | Karakter |
+  |---|---|
+  | Asker, Manken, Bombacı | TaktikAsker |
+  | Hücumcu | GuvenlikBotu |
+  | Keskin Nişancı | KeskinNisanci |
+  | Kalkanlı, Ağır | AgirZirhli |
+  | Koşucu | KorkuGolge |
+  | Patlayan | PatlayiciMinyon (artık kuklalı ve patlayınca parçalanıyor) |
+
+  Animator parametreleri (Speed, Fire, Reload...) şimdilik kullanılmıyor, çünkü duruşu kukla veriyor.
+- **Taret:** `ANM_AP_GuvenlikTaret` görünümünde. Kafa, beynin nişan kafasının altında; Animator kapalı.
+- **Hareketli prop'lar:** Animatör Parametresi bileşeni (`AnimatorParameter`) `Acik` / `Yukari` / `Ates` parametrelerini olaylardan sürüyor. Oynanış örnek sahnesinde bariyer, lazer kapı (ışın çarpıştırıcısı açılıp kapanıyor), sandık ve 4 m'lik asansör çalışıyor.
+- **Görsel ve Sanat örnek sahnesi:** galeride 08–12 numaralı paketler de dizili.
+- **Bağlanmadı:**
+  - `ANM_WPN_*` silah klipleri (silah görünüşü kodla yaylı tepme yapıyor)
+  - `UI_Nisangah_*` sprite'ları (nişangâh yayılmaya göre açılan çizgiler)
+  - Render Graph kontur geçişi (A8)
