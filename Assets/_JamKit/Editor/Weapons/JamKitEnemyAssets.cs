@@ -602,6 +602,37 @@ public static class JamKitEnemyAssets
             Part(puppet.spine, PrimitiveType.Sphere, "Bomba_" + i, new Vector3(-0.15f + i * 0.1f, 0.2f + i * 0.07f, 0.17f) * s, Vector3.one * 0.08f * s, red, false);
     }
 
+    /// <summary>
+    /// Dresses the turret in the AssetPack security turret: its base on the stand, its head under our
+    /// aiming head (the brain turns it). Colliders and the red weak-point eye stay ours; its animator is
+    /// off because the brain aims the head.
+    /// </summary>
+    private static void DressTurret(Transform root, Transform aimHead)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_JamKit/AssetPack/Prefabs/09_Hareketli_Hazir/ANM_AP_GuvenlikTaret.prefab");
+        if (prefab == null) return;
+        var turret = (GameObject)Object.Instantiate(prefab, root, false);
+        turret.name = "Taret_Gorunum";
+        foreach (Collider c in turret.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+        foreach (Animator a in turret.GetComponentsInChildren<Animator>(true)) Object.DestroyImmediate(a);
+        Transform head = turret.transform.Find("Head");
+        if (head != null)
+        {
+            head.SetParent(aimHead, true);
+            head.localRotation = Quaternion.identity;
+        }
+        Hide(root, "Ayak");
+        Hide(aimHead, "Govde");
+        Hide(aimHead, "Namlu");
+    }
+
+    /// <summary>Hides a box part's look; its collider keeps working.</summary>
+    private static void Hide(Transform parent, string name)
+    {
+        Transform t = parent.Find(name);
+        if (t != null && t.TryGetComponent(out Renderer r)) r.enabled = false;
+    }
+
     private static GameObject Dressed(GameObject root, string character, float s)
     {
         Dress(root, character, s);
@@ -629,6 +660,7 @@ public static class JamKitEnemyAssets
         brain.muzzle.localPosition = new Vector3(0f, -0.05f, 0.95f);
         brain.barkLabel = Label(root.transform, 1.8f);
         box.name = "Govde";
+        DressTurret(root.transform, head);
         return root;
     }
 
