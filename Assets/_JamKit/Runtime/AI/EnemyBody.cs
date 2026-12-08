@@ -21,6 +21,7 @@ public sealed class EnemyBody : MonoBehaviour
     public Transform upperArmLeft, lowerArmLeft, upperArmRight, lowerArmRight;
     public Transform thighLeft, shinLeft, thighRight, shinRight;
     [Tooltip("Elde tutulan silah (ölünce düşer).")] public Transform gun;
+    [Tooltip("Kalkan (isteğe bağlı): sendeleyince yana açılır.")] public Transform shield;
 
     [Header("Hareket")]
     [Min(0.2f), Tooltip("Adım uzunluğu (m): yürüme döngüsünün hızı.")] public float stepLength = 0.75f;
@@ -55,8 +56,12 @@ public sealed class EnemyBody : MonoBehaviour
     private Bone bHips, bSpine, bHead, bUpperL, bLowerL, bUpperR, bLowerR, bThighL, bShinL, bThighR, bShinR;
     private NavMeshAgent agent;
     private Health health;
+    private float shieldOpen;
     private float phase, crouch, aim, staggerUntil, staggerMeter, attackT = 1f, fireKick, deathTime;
     private Vector3 knockback;
+    private EnemyBrain brain;
+    private Quaternion shieldRest;
+    private Vector3 shieldRestPosition;
     private static MaterialPropertyBlock blockStore;
     private static MaterialPropertyBlock block => blockStore ?? (blockStore = new MaterialPropertyBlock());
 
@@ -79,6 +84,17 @@ public sealed class EnemyBody : MonoBehaviour
         bShinR = Add(shinRight, bThighR);
         foreach (Bone b in bones)
             if (b.body != null) b.body.isKinematic = true;
+        brain = GetComponent<EnemyBrain>();
+        if (shield != null)
+        {
+            shieldRest = shield.localRotation;
+            shieldRestPosition = shield.localPosition;
+        }
+        foreach (Hitbox box in GetComponentsInChildren<Hitbox>(true))
+        {
+            box.Deflected += OnDeflected;
+            box.Broken += OnArmorBroken;
+        }
     }
 
     private Bone Add(Transform t, Bone parent)
@@ -166,6 +182,14 @@ public sealed class EnemyBody : MonoBehaviour
         Pose(bUpperR, Mathf.Lerp(-s * armSwing, raise, armed ? 0.6f + aim * 0.4f : 0f) - 100f * attack - 40f * stagger, armed ? -15f * aim : -10f * attack, 8f + 25f * stagger);
         Pose(bLowerR, (armed ? -35f - 10f * aim : -15f * move) - 40f * attack + 60f * attack * attack, 0f, 0f);
         if (gun != null) gun.localRotation = Quaternion.Euler(pitch * 0.4f - fireKick * 6f, 0f, 0f);
+        if (shield != null)
+        {
+            // A stagger swings the shield aside: the moment to shoot.
+            float open = Staggered ? Mathf.Clamp01((staggerUntil - Time.time) / Mathf.Max(0.05f, P.staggerSeconds) * 2f) : 0f;
+            shieldOpen = Mathf.MoveTowards(shieldOpen, open, dt * 6f);
+            shield.localRotation = shieldRest * Quaternion.Euler(10f * shieldOpen, -75f * shieldOpen, 0f);
+            shield.localPosition = shieldRestPosition + new Vector3(-0.3f, -0.1f, -0.15f) * shieldOpen;
+        }
 
         // Hit reaction springs on top of the pose.
         float k = P.flinchSpring * P.flinchSpring;
@@ -195,14 +219,56 @@ public sealed class EnemyBody : MonoBehaviour
 
     private void OnDamaged(DamageInfo info)
     {
-        Bone hit = info.HitPart != null && byTransform.TryGetValue(info.HitPart.transform, out Bone b) ? b : bSpine;
-        BodyPart part = info.HitPart != null ? info.HitPart.part : BodyPart.Torso;
         Vector3 direction = info.Direction.sqrMagnitude > 0.01f ? info.Direction : -transform.forward;
         float gore = info.Type == DamageType.Explosion ? Mathf.Max(info.Gore, 0.8f) : info.Gore;
         float power = Mathf.Clamp01(info.Amount / 60f) + gore * 0.6f;
-        if (info.Type != DamageType.Fall && info.Type != DamageType.Fire)
+        if (info.Type != DamageType.Fall && info.Type != DamageType.Fire && !info.Armored)
             Gore.Bleed(info.Point, info.Type == DamageType.Explosion ? Vector3.up : direction, power);
+        if (!info.Armored) React(info);
+    }
+
+    /// <summary>Armour or the shield took the hit: it still rocks the body and can stagger it, but does not bleed.</summary>
+    private void OnDeflected(Hitbox box, DamageInfo info)
+    {
         if (Dead) return;
+        info.Amount = Mathf.Max(info.Amount, 6f);
+        React(info);
+    }
+
+    /// <summary>Worn-through armour comes off with a clang and the part beneath is open.</summary>
+    private void OnArmorBroken(Hitbox plate)
+    {
+        Vector3 at = plate.transform.position;
+        ImpactEffects.Sparks(at, (at - transform.position + Vector3.up).normalized, 24);
+        AudioService.Play(SurfaceAudio.Impact(plate.GetComponent<Collider>()), at);
+        foreach (Collider c in plate.GetComponents<Collider>()) c.enabled = false;
+        plate.enabled = false;
+        Transform piece = plate.transform;
+        piece.SetParent(null, true);
+        loose.Add(piece.gameObject);
+        SetLayer(piece, GameLayers.Ragdoll);
+        var box = piece.gameObject.AddComponent<BoxCollider>();
+        box.size = Vector3.one * 0.25f;
+        var body = piece.gameObject.AddComponent<Rigidbody>();
+        body.mass = 2f;
+        body.linearVelocity = (at - transform.position).normalized * 2.5f + Vector3.up * 2f;
+        body.angularVelocity = Random.insideUnitSphere * 8f;
+        Destroy(piece.gameObject, 20f);
+    }
+
+    private Bone BoneOf(Transform t)
+    {
+        for (; t != null && t != transform; t = t.parent)
+            if (byTransform.TryGetValue(t, out Bone b)) return b;
+        return bSpine;
+    }
+
+    private void React(DamageInfo info)
+    {
+        if (Dead) return;
+        Bone hit = info.HitPart != null ? BoneOf(info.HitPart.transform) : bSpine;
+        BodyPart part = info.HitPart != null ? info.HitPart.part : BodyPart.Torso;
+        Vector3 direction = info.Direction.sqrMagnitude > 0.01f ? info.Direction : -transform.forward;
 
         // Flinch: the struck part and the chain above it tip away from the hit.
         float kick = P.flinch * Mathf.Clamp(info.Amount * 1.1f + info.Force * 3f, 8f, 55f) * (part == BodyPart.Head ? 1.4f : 1f);
@@ -215,9 +281,10 @@ public sealed class EnemyBody : MonoBehaviour
 
         // Stagger builds up from weapon stagger power, more from legs and head.
         float partScale = part == BodyPart.Leg ? 1.4f : part == BodyPart.Head ? 1.3f : part == BodyPart.Arm ? 0.7f : 1f;
-        staggerMeter += info.Stagger * partScale + info.Amount / Mathf.Max(1f, health.maximum) * 0.5f;
+        float resist = brain != null && brain.data != null ? brain.data.staggerScale : 1f;
+        staggerMeter += (info.Stagger * partScale + info.Amount / Mathf.Max(1f, health.maximum) * 0.5f) * resist;
         Vector3 flat = new Vector3(direction.x, 0f, direction.z).normalized;
-        knockback += flat * info.Force * P.knockback * 0.3f;
+        knockback += flat * info.Force * P.knockback * 0.3f * Mathf.Max(0.3f, resist);
         if (staggerMeter >= P.staggerThreshold && P.staggerThreshold > 0f)
         {
             staggerMeter = 0f;
@@ -244,8 +311,16 @@ public sealed class EnemyBody : MonoBehaviour
             b.body.linearVelocity = inherited;
         }
         DropGun(info.Direction, inherited);
+        // Armour plates and a shield ride on their bone; keep them from fighting the neighbouring limbs.
+        foreach (Hitbox box in GetComponentsInChildren<Hitbox>())
+        {
+            if (!box.Armored || byTransform.ContainsKey(box.transform)) continue;
+            Collider plate = box.GetComponent<Collider>();
+            foreach (Bone b in bones)
+                if (plate != null && b.t.TryGetComponent(out Collider limb)) Physics.IgnoreCollision(plate, limb);
+        }
 
-        Bone hit = info.HitPart != null && byTransform.TryGetValue(info.HitPart.transform, out Bone h) ? h : bSpine;
+        Bone hit = info.HitPart != null ? BoneOf(info.HitPart.transform) : bSpine;
         BodyPart part = info.HitPart != null ? info.HitPart.part : BodyPart.Torso;
         Vector3 direction = info.Direction.sqrMagnitude > 0.01f ? info.Direction : -transform.forward;
         float gore = info.Type == DamageType.Explosion ? Mathf.Max(info.Gore, 0.8f) : info.Gore;

@@ -221,7 +221,7 @@ public sealed class JamPlaytestBenchWindow : EditorWindow
                 : e.State == EnemyState.Alert || e.State == EnemyState.Search ? JamStudioStyle.WarnColor : JamStudioStyle.OkColor;
             JamStudioStyle.DrawBadge(e.State.ToString(), col, 86f);
             float hpVal = e.Health != null ? e.Health.Current : 0f;
-            EditorGUILayout.LabelField($"{e.name}  ({hpVal:0} HP){(e.IsFlanker ? " · Kuşatıcı" : "")}", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField($"{e.name}  ({hpVal:0} HP){(e.State == EnemyState.Combat ? $" · {EnemyTactics.Label(e.Role)} · {EnemyTactics.Label(e.Tactic)}" : "")}", EditorStyles.miniLabel);
             if (GUILayout.Button("Seç", GUILayout.Width(42f))) Selection.activeGameObject = e.gameObject;
             EditorGUILayout.EndHorizontal();
         }

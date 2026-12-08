@@ -20,6 +20,13 @@ public static class ImpactEffects
     {
         if (!Application.isPlaying) return; // edit-mode tests fire bullets too
         Ensure();
+        if (character && hit.collider.TryGetComponent(out Hitbox armour) && armour.Armored)
+        {
+            // Armour and shields ring and spark.
+            AudioService.Play(SurfaceAudio.Impact(hit.collider), hit.point);
+            EmitSparks(hit.point, hit.normal, 14);
+            return;
+        }
         AudioService.Play(character ? SurfaceAudio.CharacterImpact : SurfaceAudio.Impact(hit.collider), hit.point);
         if (character && hit.collider.GetComponentInParent<EnemyBody>() != null) return; // flesh: EnemyBody bleeds instead
         EmitSparks(hit.point, hit.normal, character ? 6 : 10);
@@ -36,6 +43,14 @@ public static class ImpactEffects
         float size = Random.Range(0.07f, 0.11f);
         Vector3 scale = mark.lossyScale;
         mark.localScale = new Vector3(size / Mathf.Max(0.001f, scale.x), size / Mathf.Max(0.001f, scale.y), 1f / Mathf.Max(0.001f, scale.z));
+    }
+
+    /// <summary>A spray of sparks (armour coming off, a ricochet).</summary>
+    public static void Sparks(Vector3 point, Vector3 normal, int count)
+    {
+        if (!Application.isPlaying) return;
+        Ensure();
+        EmitSparks(point, normal, count);
     }
 
     private static void EmitSparks(Vector3 point, Vector3 normal, int count)

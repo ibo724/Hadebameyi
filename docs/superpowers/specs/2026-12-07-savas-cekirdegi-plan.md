@@ -77,4 +77,26 @@ Her aşama ayrı commit'lenir, açık Unity'de derlenir, testleri çalıştırı
 | A1 | Bitti (7 Aralık, `4c6f5e2`) | Siper ve eğilme, tuşlar, Vitrin Siper odası, 3 test |
 | A2 | Bitti (7 Aralık) | 6 silah + bıçak, `WeaponBallistics` (düşüş, delme, kafa bonusu, bir gövdeye tek isabet), `WeaponViewmodel` (AssetPack modelleri, yay tepmesi, alev, kovan, iz, bıçak kesme / saplama), 3 silah yuvası ve F ile değiştirme, dürbün ve nefes tutma, dinamik nişangâh, 14 yeni ses, 9 test. Ölçümler: taramalı 30 mermide ≈12° tırmanır; magnum 60 canlık mankeni tek atar; pompalı 4 m'de öldürür. Kulakla ve elle his kontrolü Halil'de. |
 | A3 | Bitti (7 Aralık) | `EnemyBody` eklemli beden (11 kemik, parça başına vuruş bölgesi, kod ile yürüme / nişan / çömelme), yaylı vurulma tepkisi, sendeleme birikimi ve geri itme, ragdoll ve kalıcı ceset, `Gore` (fışkırma, sis, duvar ve yer lekeleri, kan gölü, et parçaları, kesik fışkırması), kafa parçalanma ve uzuv kopma, patlamanın bedeni tek seferde vurması, `HitFeelProfile` (Resources), kanlı ekran ve kalp atışı, `Enemy_Manken` ve Vitrin Kan ve Tepki odası, Çatışma Dalgaları'nda döngü, 4 test. |
-| A4 | Sırada | |
+| A4 | Bitti (8 Aralık) | `EnemySquad`:
+- ortak bilgi: son görülen yer, saklanma, oyalanma süresi
+- saniyede bir rol: baskı, kuşatma, bombacı, hücum, gözcü
+
+`EnemyTactics`: fayda puanıyla 12 taktik ve siper seçimi (normal, kuşatma, ilerleme, geri çekilme).
+
+Düşman davranışı:
+- oyuncunun görünen parçasına nişan, mermi yakından geçince sinme, kör ateş
+- şarjör ve siperde doldurma, bombadan kaçma ve bomba atma
+- dost ateşinden kaçınma, aramada yelpaze gibi dağılma
+- haykırışlar
+
+`Hitbox` zırh ve kalkanı. 5 yeni tür: Hücumcu, Keskin Nişancı (lazer), Bombacı, Kalkanlı, Ağır. Vitrin'e Düşman Türleri ve Takım Savaşı odaları, 9 test (toplam 128).
+
+Play'de görülenler:
+- roller dağılıyor; askerler siperde dolduruyor
+- nişancı lazerle kilitlenip vuruyor
+- kalkan saçmayı ve sniper'ı durduruyor, bacağa magnum sendeletiyor
+- ağırın göğüs zırhı yaklaşık 7 taramalı mermisinde düşüyor
+- oyuncu oyalanınca bombacı bomba atıyor
+
+Elle his ve zorluk kontrolü Halil'de. |
+| A5 | Sırada | |

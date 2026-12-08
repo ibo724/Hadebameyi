@@ -144,11 +144,42 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 453248988141462823}
-  - {fileID: 2778596676749670800}
-  - {fileID: 5958443112143127830}
   - {fileID: 6326578802866539424}
+  - {fileID: 5958443112143127830}
+  - {fileID: 2283963717005027634}
   - {fileID: 1529964083586491188}
   m_Father: {fileID: 163857861241068773}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2239352932887803531
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2283963717005027634}
+  m_Layer: 13
+  m_Name: Goz
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2283963717005027634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2239352932887803531}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.05, z: 0.45}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1586742124692556823}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3101426825092119687
 GameObject:
@@ -224,11 +255,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: JamKit::EnemyBrain
   data: {fileID: 11400000, guid: 2eb3fa384e1851e47b6043bf8cd93867, type: 2}
   patrol: {fileID: 0}
-  eye: {fileID: 6326578802866539424}
+  eye: {fileID: 2283963717005027634}
   muzzle: {fileID: 1529964083586491188}
   visual: {fileID: 1586742124692556823}
   barkLabel: {fileID: 2132585957576574298}
   dropOnDeath: {fileID: 0}
+  dormant: 0
   onDeath:
     m_PersistentCalls:
       m_Calls: []
@@ -241,6 +273,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6326578802866539424}
+  - component: {fileID: 5702718235402159674}
+  - component: {fileID: 8357800677509784421}
+  - component: {fileID: 2897863668715891853}
+  - component: {fileID: 2324010169199731657}
   m_Layer: 13
   m_Name: Goz
   m_TagString: Untagged
@@ -257,62 +293,27 @@ Transform:
   m_GameObject: {fileID: 3315415460237777806}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.05, z: 0.45}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1586742124692556823}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &4048038038748137015
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2778596676749670800}
-  - component: {fileID: 7927917690983681820}
-  - component: {fileID: 606131304140367118}
-  - component: {fileID: 7834437558065727255}
-  - component: {fileID: 873538952699663380}
-  m_Layer: 13
-  m_Name: Goz
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2778596676749670800
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4048038038748137015}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.05, z: 0.36}
   m_LocalScale: {x: 0.3, y: 0.12, z: 0.06}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1586742124692556823}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7927917690983681820
+--- !u!33 &5702718235402159674
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4048038038748137015}
+  m_GameObject: {fileID: 3315415460237777806}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!65 &606131304140367118
+--- !u!65 &8357800677509784421
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4048038038748137015}
+  m_GameObject: {fileID: 3315415460237777806}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -327,13 +328,13 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!23 &7834437558065727255
+--- !u!23 &2897863668715891853
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4048038038748137015}
+  m_GameObject: {fileID: 3315415460237777806}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -376,13 +377,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &873538952699663380
+--- !u!114 &2324010169199731657
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4048038038748137015}
+  m_GameObject: {fileID: 3315415460237777806}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf2076ccda132144ab8759d64f16c106, type: 3}
@@ -392,6 +393,9 @@ MonoBehaviour:
   weakPoint: 1
   target: {fileID: 0}
   part: 0
+  armor: 0
+  armorPassThrough: 0.2
+  shield: 0
 --- !u!1 &4406577987862716541
 GameObject:
   m_ObjectHideFlags: 0

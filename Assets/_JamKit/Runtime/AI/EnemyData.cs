@@ -36,22 +36,56 @@ public sealed class EnemyData : ScriptableObject
     [Min(0.1f), Tooltip("İki saldırı arası (sn).")] public float attackInterval = 1.1f;
     [Min(1)] public int burst = 3;
     [Min(0.02f)] public float burstInterval = 0.12f;
-    [Min(0f)] public float damage = 7f;
+    [Min(0f), Tooltip("Mermi (saçma) başına hasar.")] public float damage = 7f;
+    [Min(1), Tooltip("Atış başına mermi: pompalı için 6–8 saçma.")] public int pellets = 1;
     [Range(0f, 20f), Tooltip("Atış sapması (derece).")] public float spread = 4f;
+    [Min(0), Tooltip("Şarjör (0 = sonsuz). Boşalınca siperde doldurur ve 'Şarjör!' diye bağırır.")] public int magazine = 24;
+    [Min(0.1f)] public float reloadSeconds = 2.2f;
     [Min(0.5f)] public float meleeRange = 1.8f;
     [Min(0.5f)] public float explodeRadius = 4.5f;
+
+    [Header("Nişan lazeri (keskin nişancı)")]
+    [Min(0f), Tooltip("Ateşten önce lazerle nişan süresi (sn). 0 = lazer yok. Lazer oyuncuya yaklaşarak kilitlenir.")] public float aimTime;
+    public Color laserColor = new Color(1f, 0.1f, 0.05f, 0.85f);
+    [Min(0), Tooltip("Bu kadar atıştan sonra yer değiştirir (0 = değiştirmez).")] public int relocateAfterShots;
+
+    [Header("El bombası")]
+    [Min(0), Tooltip("Taşıdığı bomba sayısı (0 = atmaz).")] public int grenades;
+    [Min(0f)] public float grenadeCooldown = 7f;
+    [Min(0f)] public float grenadeDamage = 70f;
+    [Min(0.5f)] public float grenadeRadius = 4f;
+    [Min(0.5f)] public float grenadeFuse = 2f;
+    public SoundCue grenadeSound, grenadeBounceSound;
 
     [Header("Taktik")]
     [Tooltip("Siper noktalarını kullanır (LD aracının ürettiği).")] public bool useCover = true;
     [Tooltip("Kuşatıcı olabilir: arkadaşından farklı açıdan yaklaşır.")] public bool canFlank = true;
+    [Tooltip("Oyuncu siperdeyken onu baskı ateşiyle orada tutabilir.")] public bool canSuppress = true;
+    [Tooltip("Takımda baskı ateşi rolüne önce bu seçilir (ağır silahlı).")] public bool prefersSuppress;
+    [Tooltip("Siperden sipere oyuncuya doğru ilerler (hücumcu).")] public bool advances;
+    [Tooltip("Baskı altındayken siperden başını çıkarmadan kör ateş eder.")] public bool blindFire = true;
+    [Range(0f, 1f), Tooltip("Can bu oranın altına inince bir kez daha geri bir sipere çekilir (0 = çekilmez).")] public float retreatHealth = 0.35f;
+    [Range(0f, 2f), Tooltip("Sendeleme çarpanı: ağır düşman için düşük.")] public float staggerScale = 1f;
+    [Range(0f, 1f), Tooltip("Mermi yakından geçince ne kadar sinip eğilir (0 = hiç, 1 = çok).")] public float suppressible = 1f;
     [Min(2f)] public float coverSearchRadius = 16f;
 
     [Header("Ses ve haykırışlar")]
-    public SoundCue alertSound, attackSound, hurtSound, deathSound;
+    public SoundCue alertSound, attackSound, hurtSound, deathSound, reloadSound;
     public string barkSpotted = "Orada!";
     public string barkLost = "Nereye gitti?";
     public string barkFlank = "Yandan dolanıyorum!";
     public string barkCover = "Siperdeyim!";
     public string barkHurt = "Vuruldum!";
     public string barkSearch = "Etrafı tarayın!";
+    public string barkSuppress = "Baskı ateşi!";
+    public string barkGrenade = "El bombası!";
+    public string barkGrenadeWarn = "Bomba! Dağılın!";
+    public string barkRetreat = "Geri çekiliyorum!";
+    public string barkReload = "Şarjör!";
+    public string barkAdvance = "İlerliyorum!";
+    public string barkManDown = "Adam vuruldu!";
+    public string barkRelocate = "Görüldüm, yer değiştiriyorum!";
+
+    /// <summary>Kit builder bookkeeping: which kit version last filled in this file's defaults.</summary>
+    [HideInInspector] public int kitVersion;
 }

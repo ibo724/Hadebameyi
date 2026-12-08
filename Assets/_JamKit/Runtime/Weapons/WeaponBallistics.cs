@@ -95,6 +95,7 @@ public static class WeaponBallistics
             travelled = distance + thickness + 0.01f;
             from = exit.point + direction * 0.01f;
         }
+        EnemyBrain.BulletPassed(origin, result.End, shooter);
         return result;
     }
 

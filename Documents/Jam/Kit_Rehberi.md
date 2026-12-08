@@ -187,6 +187,50 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 - Kan istemeyen bir level için profilde "kan miktarı" 0 ve eşikler 1,01 yeterli.
 - Vitrin'de **Kan ve Tepki** odası: dört manken, ölünce 4 sn sonra yeniden gelir.
 
+### Takım halinde düşünen düşmanlar (savaş çekirdeği A4)
+- **Takım (`EnemySquad`):** çatışmadaki düşmanlar oyuncu hakkında bildiklerini paylaşır: son görülen yer, siperde saklanıyor mu, aynı yerde ne kadar oyalandı. Saniyede bir rol dağıtılır:
+  - **Baskıcı:** oyuncuyu siperde tutar ve göremese de son yerine ateş eder. Ağır silahlı olan, yoksa oyuncuyu gören seçilir.
+  - **Kuşatıcı:** takımın üçte biri kadar düşman, baskıcıdan en az 60° farklı açıdaki bir sipere koşar. Önce hücumcu seçilir.
+  - **Bombacı:** oyuncu aynı yerde 3 sn oyalanırsa (siperde saklanıyorsa daha erken) bomba atar. Oyuncunun yanında arkadaşı varsa atmaz.
+  - **Hücum:** yakın dövüşçüler ve patlayanlar doğrudan saldırır.
+  - **Gözcü:** keskin nişancı uzaktan bekler.
+- **Bireysel kararlar (`EnemyTactics`, fayda puanı):** her düşman 0,3–0,5 saniyede bir durumuna bakıp en yüksek puanlı taktiği seçer:
+  - sipere geç, alçak siperde çömelip ara ara doğrularak ateş et
+  - baskı ateşi, kör ateş (mermi yakından geçerken başını çıkarmadan)
+  - kuşat, siperden sipere ilerle
+  - yer değiştir (görüldüyse ya da yandan dolanıldıysa)
+  - geri çekil (can azsa, bir kez), siperde şarjör değiştir
+  - bombadan kaç, bomba at
+  - kimse 4 sn oyuncuyu görmezse siperi bırakıp son görülen yere git, aramada yelpaze gibi dağıl
+
+  Puanlar `EnemyTactics.Score` içinde, tek tek sayılar.
+- **Gerçekçi atış:** düşman oyuncunun görünen parçasına nişan alır (göğüs, kafa, kalça, diz sırasıyla); alçak siperin arkasındaysan yalnız kafan hedeftir, siper mermiyi gerçekten keser. Arkadaşı ateş hattındaysa ateş etmez; mermileri arkadaşına işlemez (bombası ise işler).
+- **Baskı:** oyuncunun mermisi yakından geçen düşman siner, alçak siperde çömelir, isabeti düşer; arkadaşı ölünce yakındakiler irkilir ve "Adam vuruldu!" diye bağırır.
+- **Haykırışlar** planı duyurur: "Baskı ateşi!", "Yandan dolanıyorum!", "El bombası!", "Bomba! Dağılın!", "Geri çekiliyorum!", "Şarjör!", "İlerliyorum!", "Görüldüm, yer değiştiriyorum!". Takım sırayla konuşur; bomba uyarısı sırayı beklemez. Hepsi düşman dosyasındaki "Ses ve haykırışlar" bölümünde.
+- **Türler** (`Assets/_JamKit/Enemies/ENM_*`, prefab'lar `Prefabs/Enemies`):
+
+  | Tür | Nasıl savaşır | Nasıl yenilir |
+  |---|---|---|
+  | Asker | Taramalı, siper, baskı, kuşatma | Siperden siperine bombayla çıkar |
+  | Hücumcu | Pompalı, siperden sipere koşarak yaklaşır, yakındayken sıra beklemez | Uzakta tut, koşarken vur |
+  | Keskin Nişancı | Kırmızı lazer oyuncuya kayarak kilitlenir (1,5 sn) sonra ateş; 2 atışta bir yer değiştirir | Lazeri görünce saklan |
+  | Bombacı | Tabanca + 4 bomba, oyalanan oyuncuyu siperden çıkarır | Bir yerde durma |
+  | Kalkanlı | Kalkan önden her mermiyi durdurur (bacaklar açık), sendeleyince kalkan yana açılır | Bacağa ateş et, yandan dolan, bomba |
+  | Ağır | Göğüs ve kask zırhı aşınıp kırılır (kıvılcım, metal ses), az sendeler, kurşun yağdırır | Kol ve bacak, zırh düşünce gövde |
+  | Koşucu, Patlayan, Taret | Eskisi gibi | |
+
+- **Yeni tür yapmak:** bir `ENM_` dosyasını kopyala. Davranış ayarları:
+  - "Taktik": siper, kuşatma, baskı, ilerleme, kör ateş, geri çekilme eşiği, sendeleme çarpanı, sinme
+  - "Saldırı": saçma sayısı, şarjör, doldurma süresi
+  - "Nişan lazeri"
+  - "El bombası"
+
+  Prefab'ı da kopyalayıp yeni veriyi ver. Zırh ve kalkan, her **Vuruş Bölgesi**nin "Zırh ve kalkan" bölümünden kurulur: zırh dayanıklılığı, içeri geçen oran, kalkan.
+- **Hata ayıklama:** **Oyun Testi Tezgâhı** penceresi çatışmadaki her düşmanın rolünü ve taktiğini gösterir.
+- Vitrin'de iki oda daha var:
+  - **Düşman Türleri** galerisi: saldırmazlar ama vurulunca tepki verirler; kalkanı, zırhı ve lazeri burada dene.
+  - **Takım Savaşı**: asker, hücumcu, bombacı ve keskin nişancı birlikte gelir; ardından kalkanlı ve ağır.
+
 ### Fener ve ışık kiti (G1)
 - **Fener** oyuncuda hazır: **T** (gamepad: yön yukarı) açar/kapar. Yumuşak gölgeli, sıcak bir huzme; eldeki silahı aydınlatmaz. Ayarlar oyuncunun **Fener** bileşeninde:
   - "Başta oyuncuda fener var" kapatılırsa fener bulunarak alınır (Toplanabilir → **Fener**).

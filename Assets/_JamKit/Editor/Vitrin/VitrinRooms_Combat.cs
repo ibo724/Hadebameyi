@@ -139,4 +139,95 @@ public static class VitrinRooms_Combat
         if (turret != null) turret.name = "Taret";
         ctx.Label("Taret: göz (kırmızı) zayıf nokta", new Vector3(6.5f, 2.6f, 6f));
     }
+
+    [VitrinRoom(61, "DÜŞMAN TÜRLERİ\nGaleri: saldırmazlar, vurulunca tepki verir · kalkanı, zırhı ve lazeri burada dene")]
+    public static void Room_Galeri(VitrinContext ctx)
+    {
+        var types = JamKitEnemyAssets.Types;
+        for (int i = 0; i < types.Length; i++)
+        {
+            int row = i / 4, column = i % 4;
+            Vector3 at = new Vector3(-5.4f + column * 3.6f, 0f, 0.5f + row * 4.5f);
+            GameObject enemy = ctx.Prefab($"{JamKitEnemyAssets.PrefabFolder}/{types[i].prefab}.prefab", at, 180f);
+            if (enemy == null) continue;
+            enemy.GetComponent<EnemyBrain>().dormant = true;
+            ctx.Label(types[i].title, at + new Vector3(0f, 2.55f, -0.4f), 0f, 0.05f);
+            ctx.Label(Wrap(types[i].tip, 26), at + new Vector3(0f, 2.15f, -0.4f), 0f, 0.025f);
+        }
+    }
+
+    [VitrinRoom(62, "TAKIM SAVAŞI\nİçeri gir: asker, hücumcu, bombacı ve keskin nişancı birlikte plan yapar; sonra kalkanlı ve ağır gelir · başlarının üstündeki yazılar planı söyler")]
+    public static void Room_TakimSavasi(VitrinContext ctx)
+    {
+        // Player side, middle and enemy side cover from the prefab library.
+        ctx.Library("07_Siper/SPR_AlcakInce_2m", new Vector3(-3.2f, 0f, -3.5f));
+        ctx.Library("07_Siper/SPR_AlcakInce_2m", new Vector3(3.2f, 0f, -3.5f));
+        ctx.Library("07_Siper/KSA_Kasa_1", new Vector3(0f, 0f, 0f));
+        ctx.Library("07_Siper/SPR_AlcakInce_2m", new Vector3(-5.2f, 0f, 1f));
+        ctx.Library("07_Siper/SPR_AlcakInce_2m", new Vector3(5.2f, 0f, 1.5f));
+        ctx.Library("07_Siper/SPR_AlcakInce_4m", new Vector3(0f, 0f, 4f));
+        ctx.Library("07_Siper/KSA_Kasa_1.5", new Vector3(-5.6f, 0f, 5.2f));
+        ctx.Library("07_Siper/KSA_Kasa_1.5", new Vector3(5.8f, 0f, 5.6f));
+        ctx.Library("07_Siper/KSA_Yigin_2Kat", new Vector3(-2.6f, 0f, 6.6f));
+        ctx.Library("07_Siper/KSA_Kasa_1", new Vector3(3f, 0f, 6.8f));
+
+        var trigger = new GameObject("Tetik_Giris");
+        trigger.transform.SetParent(ctx.Root, false);
+        trigger.transform.localPosition = new Vector3(0f, 1.5f, -6f);
+        trigger.AddComponent<BoxCollider>().size = new Vector3(8f, 3f, 2f);
+        var volume = trigger.AddComponent<TriggerVolume>();
+
+        var encounter = new GameObject("Takim").AddComponent<Encounter>();
+        encounter.transform.SetParent(ctx.Root, false);
+        encounter.transform.localPosition = new Vector3(0f, 0f, 7f);
+        encounter.start = EncounterStart.OnTrigger;
+        encounter.trigger = volume;
+        encounter.spawnInterval = 0.3f;
+        foreach (Vector3 p in new[] { new Vector3(-6.4f, 0f, 0.4f), new Vector3(-1f, 0f, 0.6f), new Vector3(1.5f, 0f, 0.6f), new Vector3(6.4f, 0f, 0.4f) })
+        {
+            var point = new GameObject("Dogma");
+            point.transform.SetParent(encounter.transform, false);
+            point.transform.localPosition = p;
+            point.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        }
+        encounter.waves = new[]
+        {
+            new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Asker"), count = 2, delay = 0.5f, waitForClear = false },
+            new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Hucumcu"), count = 1, delay = 0.4f, waitForClear = false },
+            new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Bombaci"), count = 1, delay = 0.4f, waitForClear = false },
+            new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_KeskinNisanci"), count = 1, delay = 0.4f },
+            new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Kalkanli"), count = 1, delay = 2f, waitForClear = false },
+            new Encounter.Wave { prefab = JamKitEnemyAssets.Prefab("Enemy_Agir"), count = 1, delay = 1f },
+        };
+        var cleared = encounter.gameObject.AddComponent<Feedback>();
+        cleared.sound = JamKitAudioSetup.Cue("Kazanma");
+        cleared.flashColor = new Color(1f, 0.9f, 0.6f, 0.3f);
+        UnityEventTools.AddPersistentListener(encounter.onCleared, cleared.Play);
+
+        Pickup(ctx, "Cephane_Takim", new Vector3(-6.4f, 0f, -6.2f), PickupKind.Ammo, null);
+        Pickup(ctx, "Bomba_Takim", new Vector3(6.4f, 0f, -6.2f), PickupKind.Grenade, null);
+        ctx.Label("Aynı siperde oyalanma: bombacı seni oradan çıkarır", new Vector3(0f, 2.9f, -4.6f), 0f, 0.035f);
+    }
+
+    private static string Wrap(string text, int width)
+    {
+        var lines = new System.Text.StringBuilder();
+        int column = 0;
+        foreach (string word in text.Split(' '))
+        {
+            if (column > 0 && column + word.Length > width)
+            {
+                lines.Append('\n');
+                column = 0;
+            }
+            else if (column > 0)
+            {
+                lines.Append(' ');
+                column++;
+            }
+            lines.Append(word);
+            column += word.Length;
+        }
+        return lines.ToString();
+    }
 }

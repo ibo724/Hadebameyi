@@ -32,19 +32,49 @@ MonoBehaviour:
   burst: 3
   burstInterval: 0.12
   damage: 7
+  pellets: 1
   spread: 4
+  magazine: 24
+  reloadSeconds: 2.2
   meleeRange: 1.8
   explodeRadius: 4.5
+  aimTime: 0
+  laserColor: {r: 1, g: 0.1, b: 0.05, a: 0.85}
+  relocateAfterShots: 0
+  grenades: 0
+  grenadeCooldown: 7
+  grenadeDamage: 70
+  grenadeRadius: 4
+  grenadeFuse: 2
+  grenadeSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
+  grenadeBounceSound: {fileID: 11400000, guid: 8b6cbe848cfff1643b9d732ccf361fbb, type: 2}
   useCover: 1
   canFlank: 1
+  canSuppress: 1
+  prefersSuppress: 0
+  advances: 0
+  blindFire: 1
+  retreatHealth: 0.35
+  staggerScale: 1
+  suppressible: 1
   coverSearchRadius: 16
   alertSound: {fileID: 11400000, guid: 3f4757d1c89e22b468eb34aba44ad17c, type: 2}
-  attackSound: {fileID: 11400000, guid: 829b2eb1b3744d14a90009964fbf1aec, type: 2}
+  attackSound: {fileID: 11400000, guid: b8f4ecea0dc6849478f2f20f2fe61965, type: 2}
   hurtSound: {fileID: 11400000, guid: 382ea956ebe59aa4490cf3212c388b22, type: 2}
   deathSound: {fileID: 0}
+  reloadSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
   barkSpotted: Orada!
   barkLost: Nereye gitti?
   barkFlank: "Yandan dolan\u0131yorum!"
   barkCover: Siperdeyim!
   barkHurt: Vuruldum!
   barkSearch: "Etraf\u0131 taray\u0131n!"
+  barkSuppress: "Bask\u0131 ate\u015Fi!"
+  barkGrenade: "El bombas\u0131!"
+  barkGrenadeWarn: "Bomba! Da\u011F\u0131l\u0131n!"
+  barkRetreat: "Geri \xE7ekiliyorum!"
+  barkReload: "\u015Earj\xF6r!"
+  barkAdvance: "\u0130lerliyorum!"
+  barkManDown: Adam vuruldu!
+  barkRelocate: "G\xF6r\xFCld\xFCm, yer de\u011Fi\u015Ftiriyorum!"
+  kitVersion: 4

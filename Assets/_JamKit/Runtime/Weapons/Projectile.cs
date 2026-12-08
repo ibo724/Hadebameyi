@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -20,9 +21,22 @@ public sealed class Projectile : MonoBehaviour
     public SoundCue impactSound;
     [Tooltip("Sekince çalar (el bombası).")] public SoundCue bounceSound;
 
+    /// <summary>Shots in flight; enemies scan it for grenades to run from.</summary>
+    public static readonly List<Projectile> Live = new List<Projectile>();
+
     private Vector3 velocity;
     private float bornAt;
     private GameObject owner;
+
+    public GameObject Owner => owner;
+    public bool Explosive => explosionRadius > 0f;
+    public Vector3 Velocity => velocity;
+
+    private void OnEnable() => Live.Add(this);
+    private void OnDisable() => Live.Remove(this);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Live.Clear();
     private readonly RaycastHit[] hits = new RaycastHit[8];
 
     public void Launch(Vector3 position, Vector3 direction, GameObject shooter, Vector3 inheritVelocity = default)

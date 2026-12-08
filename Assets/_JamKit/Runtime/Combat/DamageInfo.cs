@@ -31,6 +31,8 @@ public struct DamageInfo
     public float Gore;
     /// <summary>The body part that was hit, if any (set by Hitbox).</summary>
     public Hitbox HitPart;
+    /// <summary>Armour or a shield took the hit (sparks instead of blood).</summary>
+    public bool Armored;
 
     public DamageInfo(float amount, DamageType type, GameObject source, Vector3 point, Vector3 direction, float force = 0f)
     {
@@ -44,6 +46,7 @@ public struct DamageInfo
         Stagger = 0f;
         Gore = 0f;
         HitPart = null;
+        Armored = false;
     }
 }
 

@@ -16,9 +16,12 @@ public enum EnemyState
 
 /// <summary>
 /// One enemy: patrol → hear or see → react → fight → search → patrol. Sees with a view cone and
-/// line of sight, hears NoiseSystem sounds, tells nearby allies, takes cover on LD cover points,
-/// flanks, respects AttackTokens, and on death tips over and dissolves. Attack style comes from
-/// EnemyData (hitscan, melee, explode); stationary enemies act as turrets.
+/// line of sight to the player's body parts, hears NoiseSystem sounds, tells nearby allies.
+/// In a fight it belongs to the squad (EnemySquad hands out suppress / flank / grenadier roles) and
+/// picks its own tactic by utility score (EnemyTactics): take cover, peek and shoot, suppress,
+/// blind-fire, flank, advance cover to cover, relocate when seen or flanked, fall back when hurt,
+/// reload in cover, run from grenades, throw them. Bullets passing close make it duck. Snipers
+/// telegraph with a laser. Everything it plans it shouts. Stationary enemies act as turrets.
 /// </summary>
 [RequireComponent(typeof(Health))]
 [DisallowMultipleComponent]
@@ -32,28 +35,46 @@ public sealed class EnemyBrain : MonoBehaviour
     [Tooltip("Dönen görsel kök (taret kafası ya da gövde).")] public Transform visual;
     [Tooltip("Haykırış yazısı (başın üstünde).")] public TextMesh barkLabel;
     [Tooltip("Ölünce bırakılacak eşya (isteğe bağlı).")] public GameObject dropOnDeath;
+    [Tooltip("Vitrin galerisi: saldırmadan durur, vurulunca tepki verir.")] public bool dormant;
     public UnityEvent onDeath = new UnityEvent();
 
     public static readonly List<EnemyBrain> All = new List<EnemyBrain>();
     private static readonly HashSet<LDCoverPoint> TakenCover = new HashSet<LDCoverPoint>();
+    private static readonly List<LDCoverPoint> coverCache = new List<LDCoverPoint>();
+    private static float coverCacheTime = float.NegativeInfinity;
+    private static readonly List<CoverOption> options = new List<CoverOption>();
+    private static readonly List<LDCoverPoint> optionPoints = new List<LDCoverPoint>();
+    private static readonly List<Vector3> mates = new List<Vector3>();
+    private static GameObject grenadeTemplate;
 
     public EnemyState State { get; private set; } = EnemyState.Patrol;
     public Health Health { get; private set; }
-    public bool IsFlanker { get; set; }
+    public Tactic Tactic { get; private set; } = Tactic.Engage;
+    public SquadRole Role => EnemySquad.RoleOf(this);
+    public bool IsFlanker => Role == SquadRole.Flank;
+    /// <summary>0..1: how pinned down it feels from bullets passing close.</summary>
+    public float Suppression { get; private set; }
+    public int Magazine => magazine;
+    public bool InCover => cover != null && Flat(transform.position - cover.transform.position).sqrMagnitude < 0.6f;
+
+    private enum FireMode { Aimed, Suppressive, Blind }
 
     private NavMeshAgent agent;
     private EnemyBody body;
     private EnemyData D => data;
-    private Vector3 lastSeen, investigatePoint;
+    private Vector3 lastSeen, investigatePoint, aimPoint;
     private float lastSeenTime = float.NegativeInfinity, reactUntil, nextAttack, searchUntil, nextPerception, nextRepath;
     private float barkUntil, coverSince, waitUntil, nextBark;
-    private bool canSee;
-    private int patrolIndex, patrolDirection = 1;
+    private float nextThink, reloadUntil, nextGrenade, peekUntil, nextPeek, noCoverUntil;
+    private bool canSee, wantFlank, retreated, throwing, stunned;
+    private int patrolIndex, patrolDirection = 1, magazine, grenadesLeft, shotsSinceMove, searchSlot;
     private LDCoverPoint cover;
-    private LineRenderer tracer;
+    private Projectile threat;
+    private LineRenderer tracer, laser;
     private float tracerUntil;
     private Coroutine burstRoutine;
     private readonly RaycastHit[] hits = new RaycastHit[12];
+    private readonly Vector3[] parts = new Vector3[4];
     private static MaterialPropertyBlock blockStore;
     // Created on first use: Unity forbids creating it during type initialisation of a MonoBehaviour.
     private static MaterialPropertyBlock block => blockStore ?? (blockStore = new MaterialPropertyBlock());
@@ -66,6 +87,8 @@ public sealed class EnemyBrain : MonoBehaviour
         if (data == null) data = ScriptableObject.CreateInstance<EnemyData>();
         Health.maximum = D.maxHealth;
         Health.Restore();
+        magazine = D.magazine;
+        grenadesLeft = D.grenades;
         if (eye == null) eye = transform;
         if (muzzle == null) muzzle = eye;
         if (agent != null)
@@ -76,14 +99,21 @@ public sealed class EnemyBrain : MonoBehaviour
             agent.stoppingDistance = 0.3f;
             if (D.stationary) agent.enabled = false;
         }
-        tracer = new GameObject("Iz").AddComponent<LineRenderer>();
-        tracer.transform.SetParent(transform, false);
-        tracer.positionCount = 2;
-        tracer.widthMultiplier = 0.025f;
-        tracer.material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
-        tracer.material.SetColor("_BaseColor", new Color(1f, 0.45f, 0.3f));
-        tracer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        tracer.enabled = false;
+        tracer = Line("Iz", 0.025f, new Color(1f, 0.45f, 0.3f));
+        if (D.aimTime > 0f) laser = Line("Lazer", 0.03f, D.laserColor * 4f); // HDR: glows under bloom
+    }
+
+    private LineRenderer Line(string name, float width, Color color)
+    {
+        var line = new GameObject(name).AddComponent<LineRenderer>();
+        line.transform.SetParent(transform, false);
+        line.positionCount = 2;
+        line.widthMultiplier = width;
+        line.material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
+        line.material.SetColor("_BaseColor", color);
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        line.enabled = false;
+        return line;
     }
 
     private void OnEnable()
@@ -102,23 +132,36 @@ public sealed class EnemyBrain : MonoBehaviour
         Health.Died -= OnDied;
         ReleaseCover();
         AttackTokens.Release(this);
+        EnemySquad.Forget(this);
     }
 
     private void Update()
     {
         if (State == EnemyState.Dead) return;
-        if (D.passive)
+        if (D.passive || dormant)
         {
             UpdateBody();
             return;
         }
+        EnemySquad.Tick();
+        Suppression = Mathf.MoveTowards(Suppression, 0f, Time.deltaTime * 0.45f);
         if (Time.time >= nextPerception)
         {
             nextPerception = Time.time + 0.1f;
             Perceive();
         }
-        if (body != null && body.Staggered) Stop(); // a staggered body cannot move or shoot
+        if (body != null && body.Staggered)
+        {
+            Stop(); // a staggered body cannot move or shoot
+            stunned = true;
+        }
         else
+        {
+            if (stunned)
+            {
+                stunned = false;
+                Resume();
+            }
             switch (State)
             {
                 case EnemyState.Patrol: Patrol(); break;
@@ -127,6 +170,7 @@ public sealed class EnemyBrain : MonoBehaviour
                 case EnemyState.Combat: Combat(); break;
                 case EnemyState.Search: Search(); break;
             }
+        }
         UpdateBody();
         if (barkLabel != null)
         {
@@ -146,13 +190,22 @@ public sealed class EnemyBrain : MonoBehaviour
         PlayerMotor target = Target;
         Health targetHealth = target != null ? target.GetComponent<Health>() : null;
         canSee = target != null && targetHealth != null && targetHealth.Alive && CanSee(target);
-        if (!canSee) return;
-        lastSeen = target.transform.position;
-        lastSeenTime = Time.time;
-        if (State == EnemyState.Patrol || State == EnemyState.Investigate || State == EnemyState.Search)
+        if (canSee)
         {
-            BecomeAlert(true);
-            ShareAlert();
+            lastSeen = target.transform.position;
+            lastSeenTime = Time.time;
+            EnemySquad.Report(lastSeen);
+            if (State == EnemyState.Patrol || State == EnemyState.Investigate || State == EnemyState.Search)
+            {
+                BecomeAlert(true);
+                ShareAlert();
+            }
+        }
+        else if (State == EnemyState.Combat && EnemySquad.LastSeenTime > lastSeenTime)
+        {
+            // Shared knowledge: a squadmate saw the player more recently.
+            lastSeen = EnemySquad.LastKnown;
+            lastSeenTime = EnemySquad.LastSeenTime;
         }
     }
 
@@ -161,11 +214,32 @@ public sealed class EnemyBrain : MonoBehaviour
         Vector3 from = eye.position;
         Vector3 to = target.EyePosition - Vector3.up * 0.3f;
         Vector3 delta = to - from;
-        float distance = delta.magnitude;
-        if (distance > D.sightRange) return false;
+        if (delta.magnitude > D.sightRange) return false;
         bool engaged = State == EnemyState.Combat || State == EnemyState.Alert;
         if (!engaged && Vector3.Angle(Flat(transform.forward), Flat(delta)) > D.fieldOfView * 0.5f) return false;
-        return Clear(from, to, target.transform);
+        return VisiblePart(from, target, out aimPoint);
+    }
+
+    /// <summary>
+    /// The first body part of the player in clear view from <paramref name="from"/>: chest, head, hips,
+    /// knees. Behind low cover only the head may show; behind a corner only a shoulder. Shots go there,
+    /// so cover really stops them.
+    /// </summary>
+    private bool VisiblePart(Vector3 from, PlayerMotor target, out Vector3 point)
+    {
+        Vector3 feet = target.transform.position, top = target.EyePosition;
+        parts[0] = Vector3.Lerp(feet, top, 0.75f);
+        parts[1] = top - Vector3.up * 0.06f;
+        parts[2] = Vector3.Lerp(feet, top, 0.5f);
+        parts[3] = Vector3.Lerp(feet, top, 0.22f);
+        foreach (Vector3 p in parts)
+        {
+            if (!Clear(from, p, target.transform)) continue;
+            point = p;
+            return true;
+        }
+        point = parts[0];
+        return false;
     }
 
     private bool Clear(Vector3 from, Vector3 to, Transform target)
@@ -186,7 +260,7 @@ public sealed class EnemyBrain : MonoBehaviour
 
     private void OnNoise(Vector3 position, float radius, GameObject source)
     {
-        if (State == EnemyState.Dead || State == EnemyState.Combat || State == EnemyState.Alert || D.hearing <= 0f) return;
+        if (State == EnemyState.Dead || State == EnemyState.Combat || State == EnemyState.Alert || D.hearing <= 0f || dormant || D.passive) return;
         if (source != null && source.transform.IsChildOf(transform)) return;
         if (Vector3.Distance(position, transform.position) > radius * D.hearing) return;
         investigatePoint = position;
@@ -202,12 +276,15 @@ public sealed class EnemyBrain : MonoBehaviour
         Bark(D.barkHurt, 0.4f);
         AudioService.Play(D.hurtSound, transform.position);
         FlashBody(1f);
-        if (info.Source != null)
+        Suppression = Mathf.Min(1f, Suppression + 0.3f * D.suppressible);
+        if (info.Source != null && !info.Source.transform.IsChildOf(transform))
         {
             lastSeen = info.Source.transform.position;
             lastSeenTime = Time.time;
+            EnemySquad.Report(lastSeen);
         }
         if (State != EnemyState.Combat) BecomeAlert(false);
+        else nextThink = Mathf.Min(nextThink, Time.time + 0.1f);
     }
 
     private void BecomeAlert(bool sawTarget)
@@ -224,7 +301,7 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         foreach (EnemyBrain other in All)
         {
-            if (other == this || other.State == EnemyState.Dead || other.State == EnemyState.Combat) continue;
+            if (other == this || other.State == EnemyState.Dead || other.State == EnemyState.Combat || other.dormant) continue;
             if (Vector3.Distance(other.transform.position, transform.position) > D.alertShareRadius) continue;
             other.lastSeen = lastSeen;
             other.lastSeenTime = Time.time;
@@ -235,10 +312,67 @@ public sealed class EnemyBrain : MonoBehaviour
     /// <summary>Starts fighting at once, knowing roughly where the target is (spawned waves, alarms).</summary>
     public void Engage(Vector3 knownPosition)
     {
-        if (State == EnemyState.Dead) return;
+        if (State == EnemyState.Dead || dormant) return;
         lastSeen = knownPosition;
         lastSeenTime = Time.time;
+        EnemySquad.Report(knownPosition);
         BecomeAlert(false);
+    }
+
+    /// <summary>A player bullet flew from..to: enemies it passed close to duck and feel pinned.</summary>
+    public static void BulletPassed(Vector3 from, Vector3 to, GameObject shooter)
+    {
+        if (shooter != null && shooter.GetComponentInParent<EnemyBrain>() != null) return;
+        Vector3 d = to - from;
+        float length = d.magnitude;
+        if (length < 0.1f) return;
+        d /= length;
+        foreach (EnemyBrain e in All)
+        {
+            if (e.State == EnemyState.Dead || e.dormant || e.D.passive) continue;
+            Vector3 chest = e.transform.position + Vector3.up * 1.2f;
+            float along = Mathf.Clamp(Vector3.Dot(chest - from, d), 0f, length);
+            float miss = Vector3.Distance(chest, from + d * along);
+            if (miss > 1.8f) continue;
+            e.Suppression = Mathf.Min(1f, e.Suppression + (0.15f + 0.3f * (1f - miss / 1.8f)) * e.D.suppressible);
+            if (e.State == EnemyState.Combat && e.Suppression > 0.5f) e.nextThink = Mathf.Min(e.nextThink, Time.time + 0.1f);
+            else if (e.State != EnemyState.Combat) e.Engage(from);
+        }
+    }
+
+    // ---- Squad ----
+
+    /// <summary>What the squad coordinator needs to know about this enemy.</summary>
+    public SquadMember SquadFeatures() => new SquadMember
+    {
+        Attack = D.attack,
+        CanFlank = D.canFlank && D.useCover && !D.stationary,
+        CanSuppress = D.canSuppress && D.attack == EnemyAttack.Hitscan && !D.stationary && D.aimTime <= 0f,
+        PrefersSuppress = D.prefersSuppress,
+        GrenadeReady = grenadesLeft > 0 && Time.time >= nextGrenade && !D.stationary && !AllyNear(lastSeen, D.grenadeRadius + 0.5f),
+        Sniper = D.aimTime > 0f,
+        Advancer = D.advances,
+        SeesPlayer = canSee,
+        Distance = Flat(lastSeen - transform.position).magnitude,
+    };
+
+    public void OnRoleChanged(SquadRole before, SquadRole after)
+    {
+        if (after == SquadRole.Flank) wantFlank = true;
+        if (after == SquadRole.Suppress && !canSee) Shout(D.barkSuppress, false);
+        nextThink = Mathf.Min(nextThink, Time.time + 0.05f);
+    }
+
+    public void OnAllyDown(Vector3 where, bool shout)
+    {
+        if (dormant || D.passive) return;
+        if (State == EnemyState.Combat)
+        {
+            Suppression = Mathf.Max(Suppression, 0.55f * D.suppressible);
+            if (shout) Shout(D.barkManDown, false);
+            nextThink = Mathf.Min(nextThink, Time.time + 0.2f);
+        }
+        else Engage(where);
     }
 
     // ---- States ----
@@ -266,13 +400,11 @@ public sealed class EnemyBrain : MonoBehaviour
     private void AlertTick()
     {
         Face(lastSeen, 720f);
-        if (Time.time >= reactUntil)
-        {
-            State = EnemyState.Combat;
-            nextAttack = Time.time + 0.15f;
-            IsFlanker = D.canFlank && CountAllies() % 2 == 1;
-            if (IsFlanker) Bark(D.barkFlank, 0f);
-        }
+        if (Time.time < reactUntil) return;
+        State = EnemyState.Combat;
+        nextAttack = Time.time + 0.15f;
+        nextThink = 0f;
+        Tactic = Tactic.Engage;
     }
 
     private void Combat()
@@ -285,11 +417,13 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         float distance = Vector3.Distance(transform.position, target.transform.position);
         if (canSee) Face(target.transform.position, 540f);
-        bool lostTooLong = Time.time - lastSeenTime > 1.2f;
+        else if (Tactic == Tactic.Suppress || Tactic == Tactic.Engage || Tactic == Tactic.BlindFire) Face(lastSeen, 360f);
+        float lost = Time.time - lastSeenTime;
 
         switch (D.attack)
         {
             case EnemyAttack.Melee:
+                Tactic = Tactic.Charge;
                 SetSpeed(D.runSpeed);
                 if (distance > D.meleeRange * 0.8f) MoveTo(canSee ? target.transform.position : lastSeen, 0.15f);
                 else Stop();
@@ -302,60 +436,227 @@ public sealed class EnemyBrain : MonoBehaviour
                         target.EyePosition, (target.transform.position - transform.position).normalized, 4f));
                     CameraShake.Add(0.35f);
                 }
-                break;
+                if (!canSee && lost > 3f && Arrived()) GoSearch();
+                return;
             case EnemyAttack.Explode:
+                Tactic = Tactic.Charge;
                 SetSpeed(D.runSpeed);
                 MoveTo(canSee ? target.transform.position : lastSeen, 0.15f);
                 if (distance <= 2f) Health.Kill(gameObject);
+                if (!canSee && lost > 3f && Arrived()) GoSearch();
+                return;
+        }
+
+        if (D.stationary)
+        {
+            AutoReload();
+            TryAttack(target, distance, 1f);
+            if (!canSee && lost > D.searchSeconds) GoSearch();
+            return;
+        }
+        if (Time.time >= nextThink && !throwing)
+        {
+            nextThink = Time.time + Random.Range(0.3f, 0.5f);
+            Think(target, distance);
+        }
+        Execute(target, distance, lost);
+        if (!canSee && lost > D.searchSeconds + 2f) GoSearch();
+    }
+
+    // ---- Tactics ----
+
+    private void Think(PlayerMotor target, float distance)
+    {
+        bool hasCover = D.useCover && Time.time >= noCoverUntil && CoverNearby();
+        float lost = Time.time - lastSeenTime;
+        var c = new TacticContext
+        {
+            Role = Role,
+            Current = Tactic,
+            CanSee = canSee,
+            UsesCover = D.useCover,
+            HasCover = hasCover,
+            InCover = InCover,
+            CoverExposed = cover != null && canSee && Exposed(cover, target.EyePosition),
+            Flanked = cover != null && InCover && !cover.Faces(lastSeen),
+            MagazineEmpty = D.magazine > 0 && magazine <= 0,
+            GrenadeThreat = FindGrenadeThreat(out threat),
+            GrenadeReady = grenadesLeft > 0 && Time.time >= nextGrenade && EnemySquad.GrenadeAllowed && !AllyNear(lastSeen, D.grenadeRadius + 0.5f),
+            WantsFlank = wantFlank,
+            Retreated = retreated,
+            Advancer = D.advances,
+            BlindFire = D.blindFire && D.attack == EnemyAttack.Hitscan,
+            Health01 = Health.Current / Mathf.Max(1f, Health.maximum),
+            RetreatHealth = D.retreatHealth,
+            Suppression01 = Suppression,
+            SecondsInCover = InCover ? Time.time - coverSince : 0f,
+            SecondsSinceSeen = lost,
+            Distance = distance,
+            PreferredRange = D.preferredRange,
+            ShotsSinceMove = shotsSinceMove,
+            RelocateAfterShots = D.relocateAfterShots,
+        };
+        if (lost > 5f && c.Role == SquadRole.Suppress) c.Role = SquadRole.Hold; // nothing left to pin down
+        Tactic next = EnemyTactics.Choose(c);
+        if (next != Tactic || (next == Tactic.EvadeGrenade && threat != null)) Begin(next, target);
+    }
+
+    private void Begin(Tactic next, PlayerMotor target)
+    {
+        Tactic = next;
+        switch (next)
+        {
+            case Tactic.TakeCover:
+                if (MoveToCover(target, CoverMode.Normal)) Shout(D.barkCover, false);
+                else Fallback();
                 break;
-            default:
-                if (!D.stationary) Position(target, distance, canSee);
-                if (canSee && distance <= D.attackRange && Time.time >= nextAttack && burstRoutine == null
-                    && AttackTokens.Request(this, D.attackInterval + D.burst * D.burstInterval))
+            case Tactic.Relocate:
+                shotsSinceMove = 0;
+                if (MoveToCover(target, CoverMode.Normal, cover)) Shout(D.barkRelocate, false);
+                else Fallback();
+                break;
+            case Tactic.Flank:
+                wantFlank = false;
+                if (!MoveToCover(target, CoverMode.Flank)) MoveTo(FlankPoint(), 0.25f, true);
+                SetSpeed(D.runSpeed);
+                Shout(D.barkFlank, false);
+                break;
+            case Tactic.Advance:
+                if (!D.useCover || !MoveToCover(target, CoverMode.Advance))
                 {
-                    nextAttack = Time.time + D.attackInterval + D.burst * D.burstInterval;
-                    burstRoutine = StartCoroutine(Burst());
+                    ReleaseCover();
+                    MoveTo(lastSeen + (transform.position - lastSeen).normalized * D.preferredRange, 0.25f, true);
+                }
+                SetSpeed(D.runSpeed);
+                Shout(D.barkAdvance, false);
+                break;
+            case Tactic.Retreat:
+                retreated = true;
+                if (MoveToCover(target, CoverMode.Retreat)) Shout(D.barkRetreat, true);
+                else Fallback();
+                break;
+            case Tactic.Reload:
+                if (burstRoutine != null) { StopCoroutine(burstRoutine); burstRoutine = null; }
+                reloadUntil = Time.time + D.reloadSeconds;
+                AudioService.Play(D.reloadSound, transform.position);
+                Shout(D.barkReload, false);
+                break;
+            case Tactic.EvadeGrenade:
+                if (threat != null)
+                {
+                    Vector3 away = Flat(transform.position - threat.transform.position);
+                    if (away.sqrMagnitude < 0.01f) away = -transform.forward;
+                    ReleaseCover();
+                    SetSpeed(D.runSpeed);
+                    MoveTo(transform.position + away.normalized * (threat.explosionRadius + 3f), 0.1f, true);
+                    Shout(D.barkGrenadeWarn, true);
                 }
                 break;
-        }
-        if (lostTooLong && !canSee)
-        {
-            if (D.stationary) { if (Time.time - lastSeenTime > D.searchSeconds) GoSearch(); }
-            else if (Arrived() || D.attack != EnemyAttack.Hitscan) { MoveTo(lastSeen); if (Arrived() && Time.time - lastSeenTime > 3f) GoSearch(); }
+            case Tactic.ThrowGrenade:
+                StartCoroutine(ThrowGrenade());
+                break;
+            case Tactic.Suppress:
+                Shout(D.barkSuppress, false);
+                break;
         }
     }
 
-    /// <summary>Hitscan positioning: cover first (with flank bias), otherwise keep the preferred range.</summary>
-    private void Position(PlayerMotor target, float distance, bool seen)
+    /// <summary>No usable cover: fight from where it stands for a while.</summary>
+    private void Fallback()
     {
-        if (D.useCover)
+        noCoverUntil = Time.time + 2.5f;
+        Tactic = Tactic.Engage;
+    }
+
+    private void Execute(PlayerMotor target, float distance, float lost)
+    {
+        switch (Tactic)
         {
-            bool exposed = cover != null && seen && Exposed(cover, target);
-            if (cover == null || LDEnemyBrain.ShouldRelocate(exposed, Time.time - coverSince))
-            {
-                LDCoverPoint next = ChooseCover(target);
-                if (next != null && next != cover)
+            case Tactic.TakeCover:
+            case Tactic.Relocate:
+            case Tactic.Flank:
+            case Tactic.Advance:
+            case Tactic.Retreat:
+                SetSpeed(D.runSpeed);
+                KeepCoverDestination();
+                if ((cover != null && InCover) || (cover == null && Arrived()))
                 {
-                    ReleaseCover();
-                    cover = next;
-                    TakenCover.Add(cover);
-                    coverSince = Time.time;
-                    SetSpeed(D.runSpeed);
-                    MoveTo(cover.transform.position, 0.25f, true);
-                    if (Time.time > nextBark) Bark(exposed ? "Görüldüm, yer değiştiriyorum!" : D.barkCover, 0f);
-                    return;
+                    nextThink = 0f;
+                    if (Tactic != Tactic.Retreat) Tactic = Tactic.Engage;
                 }
-            }
-            if (cover != null)
-            {
-                // Re-issue the cover destination if something else (a throttled call) replaced it.
-                if (agent != null && agent.enabled && agent.isOnNavMesh && (Flat(agent.destination - cover.transform.position)).sqrMagnitude > 0.36f)
-                    MoveTo(cover.transform.position);
-                return;
-            }
+                if (Tactic != Tactic.Retreat) TryAttack(target, distance, 1.6f); // shoots on the move, less accurately
+                break;
+            case Tactic.Engage:
+                if (!canSee && lost > EnemyTactics.HuntAfter && D.aimTime <= 0f)
+                {
+                    // Lost for a while: leave cover and hunt the last known spot.
+                    ReleaseCover();
+                    SetSpeed(D.walkSpeed);
+                    MoveTo(lastSeen);
+                }
+                else if (cover != null) KeepCoverDestination();
+                else KeepRange(target, distance);
+                Peek();
+                TryAttack(target, distance, 1f);
+                break;
+            case Tactic.Suppress:
+                if (cover != null) KeepCoverDestination();
+                if (canSee) TryAttack(target, distance, 1f);
+                else TryFire(FireMode.Suppressive, 0.8f);
+                break;
+            case Tactic.BlindFire:
+                if (cover != null) KeepCoverDestination();
+                TryFire(FireMode.Blind, 1.1f);
+                break;
+            case Tactic.Reload:
+                if (cover != null) KeepCoverDestination();
+                if (Time.time >= reloadUntil)
+                {
+                    magazine = D.magazine;
+                    reloadUntil = 0f;
+                    nextThink = 0f;
+                    Tactic = Tactic.Engage;
+                }
+                break;
+            case Tactic.EvadeGrenade:
+                SetSpeed(D.runSpeed);
+                if (threat == null || !threat.isActiveAndEnabled || Arrived()) nextThink = 0f;
+                break;
+            case Tactic.ThrowGrenade:
+                Stop();
+                break;
         }
+    }
+
+    /// <summary>Turrets and other enemies without tactics reload on their own.</summary>
+    private void AutoReload()
+    {
+        if (D.magazine <= 0 || magazine > 0) return;
+        if (reloadUntil <= 0f)
+        {
+            reloadUntil = Time.time + D.reloadSeconds;
+            AudioService.Play(D.reloadSound, transform.position);
+        }
+        else if (Time.time >= reloadUntil)
+        {
+            magazine = D.magazine;
+            reloadUntil = 0f;
+        }
+    }
+
+    /// <summary>Behind low cover: duck, then rise every second or two to look and shoot.</summary>
+    private void Peek()
+    {
+        if (!InCover || cover.height != LDCoverHeight.Alcak || burstRoutine != null) return;
+        if (Time.time < nextPeek || Time.time < peekUntil) return;
+        peekUntil = Time.time + 1.3f;
+        nextPeek = peekUntil + Random.Range(0.7f, 1.8f) + Suppression * 2f;
+    }
+
+    private void KeepRange(PlayerMotor target, float distance)
+    {
         SetSpeed(D.walkSpeed);
-        if (!seen) { MoveTo(lastSeen); return; }
+        if (!canSee) { MoveTo(lastSeen); return; }
         if (distance > D.preferredRange + 1.5f) MoveTo(target.transform.position, 0.3f);
         else if (distance < D.minRange)
         {
@@ -369,72 +670,336 @@ public sealed class EnemyBrain : MonoBehaviour
         }
     }
 
-    private LDCoverPoint ChooseCover(PlayerMotor target)
+    private void KeepCoverDestination()
     {
-        var candidates = new List<LDCoverCandidate>();
-        var points = new List<LDCoverPoint>();
-        Vector3 player = target.transform.position;
-        foreach (LDCoverPoint p in FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None))
-        {
-            if (Vector3.Distance(p.transform.position, transform.position) > D.coverSearchRadius) continue;
-            bool occupied = TakenCover.Contains(p) && p != cover;
-            candidates.Add(new LDCoverCandidate(p.transform.position, p.transform.forward, Exposed(p, target), occupied));
-            points.Add(p);
-        }
-        Vector3? ally = null;
-        if (IsFlanker)
-            foreach (EnemyBrain other in All)
-                if (other != this && other.State == EnemyState.Combat) { ally = other.transform.position; break; }
-        int index = LDEnemyBrain.ChooseCover(candidates, transform.position, player, ally);
-        return index >= 0 ? points[index] : null;
+        // Re-issue the cover destination if something else (a throttled call) replaced it.
+        if (cover != null && agent != null && agent.enabled && agent.isOnNavMesh && Flat(agent.destination - cover.transform.position).sqrMagnitude > 0.36f)
+            MoveTo(cover.transform.position);
     }
 
-    private bool Exposed(LDCoverPoint point, PlayerMotor target)
+    private Vector3 FlankPoint()
+    {
+        Vector3 from = Flat(transform.position - lastSeen);
+        if (from.sqrMagnitude < 0.01f) from = -transform.forward;
+        float side = Random.value < 0.5f ? -1f : 1f;
+        Vector3 dir = Quaternion.Euler(0f, 70f * side, 0f) * from.normalized;
+        Vector3 point = lastSeen + dir * Mathf.Max(D.minRange + 1f, D.preferredRange * 0.8f);
+        return NavMesh.SamplePosition(point, out NavMeshHit hit, 3f, NavMesh.AllAreas) ? hit.position : transform.position;
+    }
+
+    private bool FindGrenadeThreat(out Projectile found)
+    {
+        found = null;
+        foreach (Projectile p in Projectile.Live)
+        {
+            if (p == null || !p.Explosive || p.fuse <= 0f) continue;
+            if (Vector3.Distance(p.transform.position, transform.position) > p.explosionRadius + 1.5f) continue;
+            found = p;
+            return true;
+        }
+        return false;
+    }
+
+    // ---- Cover ----
+
+    private static List<LDCoverPoint> CoverPoints()
+    {
+        if (Time.time - coverCacheTime > 2f || coverCache.Exists(p => p == null))
+        {
+            coverCache.Clear();
+            coverCache.AddRange(FindObjectsByType<LDCoverPoint>(FindObjectsSortMode.None));
+            coverCacheTime = Time.time;
+        }
+        return coverCache;
+    }
+
+    private bool CoverNearby()
+    {
+        float r2 = D.coverSearchRadius * D.coverSearchRadius;
+        foreach (LDCoverPoint p in CoverPoints())
+            if (p != null && (p.transform.position - transform.position).sqrMagnitude < r2) return true;
+        return false;
+    }
+
+    private bool MoveToCover(PlayerMotor target, CoverMode mode, LDCoverPoint leave = null)
+    {
+        LDCoverPoint next = ChooseCover(target, mode, leave);
+        if (next == null) return false;
+        ReleaseCover();
+        cover = next;
+        TakenCover.Add(cover);
+        coverSince = Time.time;
+        SetSpeed(D.runSpeed);
+        MoveTo(cover.transform.position, 0.25f, true);
+        return true;
+    }
+
+    private LDCoverPoint ChooseCover(PlayerMotor target, CoverMode mode, LDCoverPoint leave)
+    {
+        options.Clear();
+        optionPoints.Clear();
+        Vector3 playerEye = lastSeen + Vector3.up * 1.5f;
+        float radius = D.coverSearchRadius * (mode == CoverMode.Normal ? 1f : 1.4f);
+        foreach (LDCoverPoint p in CoverPoints())
+        {
+            if (p == null || Vector3.Distance(p.transform.position, transform.position) > radius) continue;
+            if (!Reachable(p.transform.position)) continue;
+            options.Add(new CoverOption
+            {
+                Position = p.transform.position,
+                Facing = p.transform.forward,
+                Exposed = Exposed(p, playerEye),
+                Occupied = p == leave || (TakenCover.Contains(p) && p != cover),
+                FacesPlayer = p.Faces(lastSeen),
+            });
+            optionPoints.Add(p);
+        }
+        Vector3? anchor = null;
+        mates.Clear();
+        foreach (EnemyBrain other in All)
+        {
+            if (other == this || other.State != EnemyState.Combat) continue;
+            mates.Add(other.cover != null ? other.cover.transform.position : other.transform.position);
+            if (other.Role == SquadRole.Suppress || anchor == null) anchor = other.transform.position;
+        }
+        int index = EnemyTactics.ChooseCover(options, transform.position, lastSeen, D.preferredRange, D.minRange, mode, anchor, mates);
+        return index >= 0 ? optionPoints[index] : null;
+    }
+
+    private static NavMeshPath pathStore;
+
+    /// <summary>Cover on a ledge or behind a wall it cannot walk to is no cover.</summary>
+    private bool Reachable(Vector3 point)
+    {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return true;
+        if (pathStore == null) pathStore = new NavMeshPath();
+        return NavMesh.CalculatePath(agent.nextPosition, point, NavMesh.AllAreas, pathStore) && pathStore.status == NavMeshPathStatus.PathComplete;
+    }
+
+    private static bool Exposed(LDCoverPoint point, Vector3 playerEye)
     {
         float head = point.height == LDCoverHeight.Alcak ? 0.8f : 1.5f;
         Vector3 at = point.transform.position + Vector3.up * head;
-        return !Physics.Linecast(target.EyePosition, at, GameLayers.SightMask, QueryTriggerInteraction.Ignore);
+        return !Physics.Linecast(playerEye, at, GameLayers.SightMask, QueryTriggerInteraction.Ignore);
     }
 
-    private IEnumerator Burst()
+    // ---- Shooting ----
+
+    private bool Reloading => Tactic == Tactic.Reload || (D.magazine > 0 && magazine <= 0);
+
+    private void TryAttack(PlayerMotor target, float distance, float spreadScale)
     {
-        // Behind low cover the body first rises to shoot over it.
-        for (float waited = 0f; body != null && body.CrouchBlend > 0.3f && waited < 0.6f; waited += Time.deltaTime)
-            yield return null;
+        if (!canSee || distance > D.attackRange || Time.time < nextAttack || burstRoutine != null || Reloading || throwing) return;
+        float lease = D.attackInterval + D.burst * D.burstInterval + D.aimTime;
+        // The sniper's laser is warning enough, and an assault already in the player's face is a threat
+        // they can see: neither waits in the attack queue.
+        if (AllyInLine(muzzle.position, aimPoint))
+        {
+            nextAttack = Time.time + 0.3f; // a squadmate is in the line of fire: wait for a clear shot
+            return;
+        }
+        bool queued = D.aimTime <= 0f && !(D.advances && distance <= D.preferredRange + 1.5f);
+        if (queued && !AttackTokens.Request(this, lease)) return;
+        nextAttack = Time.time + lease;
+        burstRoutine = StartCoroutine(Burst(FireMode.Aimed, spreadScale));
+    }
+
+    /// <summary>Fire at where the player was, without seeing them: keeps their head down, chips their cover.</summary>
+    private void TryFire(FireMode mode, float intervalScale)
+    {
+        if (Time.time < nextAttack || burstRoutine != null || Reloading || throwing) return;
+        if (Time.time - lastSeenTime > 6f) return;
+        nextAttack = Time.time + (D.attackInterval + D.burst * D.burstInterval) * intervalScale;
+        burstRoutine = StartCoroutine(Burst(mode, mode == FireMode.Blind ? 3f : 1.5f));
+    }
+
+    private IEnumerator Burst(FireMode mode, float spreadScale)
+    {
+        // Behind low cover the body first rises to shoot over it (blind fire stays down).
+        if (mode != FireMode.Blind)
+            for (float waited = 0f; body != null && body.CrouchBlend > 0.3f && waited < 0.6f; waited += Time.deltaTime)
+                yield return null;
+        if (D.aimTime > 0f && mode == FireMode.Aimed)
+        {
+            bool locked = false;
+            yield return AimLaser(ok => locked = ok);
+            if (!locked)
+            {
+                burstRoutine = null;
+                nextAttack = Time.time + 0.8f;
+                yield break;
+            }
+            spreadScale *= 0.2f;
+        }
         for (int i = 0; i < D.burst; i++)
         {
             PlayerMotor target = Target;
-            if (target == null || State != EnemyState.Combat || !canSee || (body != null && body.Staggered)) break;
-            FireAt(target);
+            if (target == null || State != EnemyState.Combat || (body != null && body.Staggered)) break;
+            if (mode == FireMode.Aimed && !canSee) break;
+            if (D.magazine > 0 && magazine <= 0) break;
+            Fire(target, mode, spreadScale);
             yield return new WaitForSeconds(D.burstInterval);
         }
         burstRoutine = null;
+        shotsSinceMove++;
     }
 
-    private void FireAt(PlayerMotor target)
+    /// <summary>The sniper's tell: a laser that drifts onto the player and locks before the shot.</summary>
+    private IEnumerator AimLaser(System.Action<bool> done)
     {
-        Vector3 from = muzzle.position;
-        Vector3 aim = target.EyePosition - Vector3.up * 0.45f;
-        Vector3 direction = PlayerWeapons.SpreadDirection((aim - from).normalized, Vector3.up,
-            Vector3.Cross(Vector3.up, aim - from).normalized, D.spread, Random.value, Random.value);
+        Vector3 drift = Random.onUnitSphere * 1.4f;
+        float t = 0f;
+        laser.enabled = true;
+        while (t < D.aimTime)
+        {
+            PlayerMotor target = Target;
+            if (target == null || !canSee || State != EnemyState.Combat || (body != null && body.Staggered))
+            {
+                laser.enabled = false;
+                done(false);
+                yield break;
+            }
+            VisiblePart(muzzle.position, target, out Vector3 part);
+            Vector3 point = part + drift * (1f - Ease.OutCubic(t / D.aimTime));
+            Vector3 from = muzzle.position, dir = (point - from).normalized;
+            Vector3 end = from + dir * D.attackRange * 1.5f;
+            int count = Physics.RaycastNonAlloc(from, dir, hits, D.attackRange * 1.5f, GameLayers.ShotMask | GameLayers.Bit(GameLayers.Player), QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            for (int i = 0; i < count; i++)
+                if (!hits[i].transform.IsChildOf(transform) && hits[i].distance < nearest) { nearest = hits[i].distance; end = hits[i].point; }
+            laser.SetPosition(0, from);
+            laser.SetPosition(1, end);
+            laser.widthMultiplier = Mathf.Lerp(0.02f, 0.045f, t / D.aimTime);
+            t += Time.deltaTime;
+            yield return null;
+        }
+        laser.enabled = false;
+        done(true);
+    }
+
+    private void Fire(PlayerMotor target, FireMode mode, float spreadScale)
+    {
+        Vector3 toward = Flat(lastSeen - transform.position).normalized;
+        Vector3 from = mode == FireMode.Blind ? transform.position + Vector3.up * 1.25f + toward * 0.45f : muzzle.position;
+        Vector3 aim;
+        if (mode == FireMode.Aimed) VisiblePart(from, target, out aim);
+        else aim = lastSeen + Vector3.up * Random.Range(0.6f, 1.6f) + Random.insideUnitSphere * 0.4f;
+        if (D.magazine > 0) magazine--;
         AudioService.Play(D.attackSound, from);
         if (body != null) body.OnFire();
-        Vector3 end = from + direction * D.attackRange * 1.5f;
-        int count = Physics.RaycastNonAlloc(from, direction, hits, D.attackRange * 1.5f, GameLayers.ShotMask | GameLayers.Bit(GameLayers.Player), QueryTriggerInteraction.Ignore);
-        float nearest = float.MaxValue;
-        RaycastHit best = default;
-        for (int i = 0; i < count; i++)
-            if (!hits[i].transform.IsChildOf(transform) && hits[i].distance < nearest) { nearest = hits[i].distance; best = hits[i]; }
-        if (nearest < float.MaxValue)
+        float spread = D.spread * spreadScale * (1f + Suppression * 0.8f);
+        Vector3 forward = (aim - from).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+        Vector3 up = Vector3.Cross(forward, right);
+        Vector3 end = from + forward * D.attackRange;
+        for (int p = 0; p < Mathf.Max(1, D.pellets); p++)
         {
+            Vector3 direction = PlayerWeapons.SpreadDirection(forward, up, right, spread, Random.value, Random.value);
+            end = from + direction * D.attackRange * 1.5f;
+            int count = Physics.RaycastNonAlloc(from, direction, hits, D.attackRange * 1.5f, GameLayers.ShotMask | GameLayers.Bit(GameLayers.Player), QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            RaycastHit best = default;
+            for (int i = 0; i < count; i++)
+                if (!hits[i].transform.IsChildOf(transform) && !IsAlly(hits[i].collider) && hits[i].distance < nearest) { nearest = hits[i].distance; best = hits[i]; }
+            if (nearest == float.MaxValue) continue;
             end = best.point;
-            float applied = Damage.Apply(best.collider, new DamageInfo(D.damage, DamageType.Bullet, gameObject, best.point, direction, 1f));
-            if (applied <= 0f) ImpactEffects.Hit(best, false);
+            Damage.Apply(best.collider, new DamageInfo(D.damage, DamageType.Bullet, gameObject, best.point, direction, 1f));
+            if (Damage.Find(best.collider) == null) ImpactEffects.Hit(best, false); // marks only on the world, never on a body
         }
         tracer.SetPosition(0, from);
         tracer.SetPosition(1, end);
         tracer.enabled = true;
         tracerUntil = Time.time + 0.05f;
+    }
+
+    // ---- Grenades ----
+
+    private IEnumerator ThrowGrenade()
+    {
+        throwing = true;
+        Stop();
+        grenadesLeft--;
+        nextGrenade = Time.time + D.grenadeCooldown;
+        EnemySquad.GrenadeThrown();
+        Shout(D.barkGrenade, true);
+        if (body != null) body.PlayAttack();
+        for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+        {
+            Face(lastSeen, 720f);
+            yield return null;
+        }
+        if (State == EnemyState.Combat && (!AllyNear(lastSeen, D.grenadeRadius + 1f) || (body != null && body.Staggered)))
+        {
+            Vector3 start = transform.position + Vector3.up * 1.7f + transform.forward * 0.4f;
+            // Staggered mid-throw: the grenade slips and lands at its own feet.
+            Vector3 goal = body != null && body.Staggered
+                ? transform.position + transform.forward * 0.8f
+                : lastSeen + new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f));
+            Launch(start, goal);
+        }
+        yield return new WaitForSeconds(0.3f);
+        throwing = false;
+        Resume();
+        nextThink = 0f;
+        Tactic = Tactic.Engage;
+    }
+
+    /// <summary>Squad bullets pass through squadmates: no friendly fire from guns.</summary>
+    private bool IsAlly(Collider c)
+    {
+        EnemyBrain other = c.GetComponentInParent<EnemyBrain>();
+        return other != null && other != this;
+    }
+
+    private bool AllyInLine(Vector3 from, Vector3 to)
+    {
+        Vector3 d = to - from;
+        float length = d.magnitude;
+        if (length < 0.1f) return false;
+        d /= length;
+        foreach (EnemyBrain e in All)
+        {
+            if (e == this || e.State == EnemyState.Dead || e.dormant) continue;
+            Vector3 chest = e.transform.position + Vector3.up * 1.1f;
+            float along = Vector3.Dot(chest - from, d);
+            if (along < 0.5f || along > length - 0.5f) continue;
+            if (Vector3.Distance(chest, from + d * along) < 0.6f) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Is a squadmate standing where a grenade would land?</summary>
+    private bool AllyNear(Vector3 point, float radius)
+    {
+        foreach (EnemyBrain e in All)
+            if (e != this && e.State != EnemyState.Dead && !e.dormant && Flat(e.transform.position - point).sqrMagnitude < radius * radius) return true;
+        return false;
+    }
+
+    private void Launch(Vector3 start, Vector3 goal)
+    {
+        if (grenadeTemplate == null)
+        {
+            Palette palette = Palette.Active;
+            grenadeTemplate = Projectile.Template("DusmanBomba", palette != null && palette.Has("Tehlike") ? palette.Get("Tehlike") : Color.red, 0.18f);
+        }
+        const float gravity = -15f;
+        Vector3 delta = goal - start;
+        float time = Mathf.Clamp(Flat(delta).magnitude / 11f, 0.55f, 1.5f);
+        Vector3 velocity = (delta - 0.5f * gravity * time * time * Vector3.up) / time;
+        var g = Pool.Spawn(grenadeTemplate, start, Quaternion.identity).GetComponent<Projectile>();
+        g.speed = velocity.magnitude;
+        g.gravity = gravity;
+        g.explosionRadius = D.grenadeRadius;
+        g.damage = D.grenadeDamage;
+        g.force = 10f;
+        g.radius = 0.09f;
+        g.fuse = D.grenadeFuse;
+        g.bounce = true;
+        g.selfDamage = 1f;
+        g.impactSound = D.grenadeSound;
+        g.bounceSound = D.grenadeBounceSound;
+        g.Launch(start, velocity.normalized, gameObject);
     }
 
     private void Search()
@@ -448,7 +1013,9 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         if (Arrived() && !D.stationary)
         {
-            Vector3 random = lastSeen + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f));
+            // Searchers fan out: each takes its own sector around the last known spot.
+            float angle = searchSlot * 137.5f + Random.Range(-40f, 40f);
+            Vector3 random = lastSeen + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * Random.Range(3f, 7f);
             if (NavMesh.SamplePosition(random, out NavMeshHit hit, 2f, NavMesh.AllAreas)) MoveTo(hit.position);
         }
         if (D.stationary) visual.Rotate(0f, 40f * Time.deltaTime, 0f);
@@ -456,11 +1023,15 @@ public sealed class EnemyBrain : MonoBehaviour
 
     private void GoSearch()
     {
+        searchSlot = 0;
+        foreach (EnemyBrain e in All) if (e != this && e.State == EnemyState.Search) searchSlot++;
         State = EnemyState.Search;
         searchUntil = Time.time + D.searchSeconds;
         ReleaseCover();
         AttackTokens.Release(this);
-        Bark(D.barkLost, 0f);
+        EnemySquad.Forget(this);
+        if (laser != null) laser.enabled = false;
+        Shout(searchSlot == 0 ? D.barkLost : D.barkSearch, false);
         MoveTo(lastSeen);
     }
 
@@ -472,7 +1043,10 @@ public sealed class EnemyBrain : MonoBehaviour
         All.Remove(this);
         ReleaseCover();
         AttackTokens.Release(this);
-        if (burstRoutine != null) StopCoroutine(burstRoutine);
+        EnemySquad.MemberDied(this);
+        StopAllCoroutines();
+        burstRoutine = null;
+        if (laser != null) laser.enabled = false;
         if (agent != null && agent.enabled) agent.enabled = false;
         if (body == null)
             foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -521,17 +1095,25 @@ public sealed class EnemyBrain : MonoBehaviour
 
     // ---- Helpers ----
 
-    /// <summary>Tells the body where to look and whether to stay down behind low cover.</summary>
+    /// <summary>Tells the body where to look and when to stay down behind low cover.</summary>
     private void UpdateBody()
     {
         if (body == null) return;
         PlayerMotor target = Target;
         bool fighting = State == EnemyState.Combat || State == EnemyState.Alert;
-        body.Aiming = fighting && D.attack == EnemyAttack.Hitscan;
-        if (target != null) body.AimPoint = canSee ? target.EyePosition - Vector3.up * 0.4f : lastSeen + Vector3.up * 1.2f;
-        bool atLowCover = cover != null && cover.height == LDCoverHeight.Alcak && Arrived()
-            && Flat(transform.position - cover.transform.position).sqrMagnitude < 0.5f;
-        body.Crouch = atLowCover && burstRoutine == null ? 1f : 0f;
+        body.Aiming = fighting && D.attack == EnemyAttack.Hitscan && Tactic != Tactic.EvadeGrenade && Tactic != Tactic.Retreat && !throwing;
+        if (target != null) body.AimPoint = canSee ? aimPoint : lastSeen + Vector3.up * 1.2f;
+        bool atLowCover = InCover && cover.height == LDCoverHeight.Alcak && Arrived();
+        bool down = Tactic == Tactic.Reload || Tactic == Tactic.BlindFire || Suppression > 0.6f || Time.time >= peekUntil;
+        if (atLowCover) body.Crouch = burstRoutine == null && down ? 1f : 0f;
+        else body.Crouch = fighting && Suppression > 0.75f && burstRoutine == null ? 0.35f : 0f; // flinches lower in the open
+    }
+
+    /// <summary>A squad shout: ordinary ones wait their turn so the squad does not talk over itself.</summary>
+    private void Shout(string text, bool important)
+    {
+        if (string.IsNullOrEmpty(text) || !EnemySquad.TryBark(important)) return;
+        Bark(text, important ? -10f : 0f);
     }
 
     private void Bark(string text, float minGap)
@@ -562,13 +1144,6 @@ public sealed class EnemyBrain : MonoBehaviour
         }
     }
 
-    private int CountAllies()
-    {
-        int n = 0;
-        foreach (EnemyBrain e in All) if (e != this && e.State == EnemyState.Combat) n++;
-        return n;
-    }
-
     private void Face(Vector3 point, float degreesPerSecond)
     {
         Vector3 d = Flat(point - transform.position);
@@ -588,6 +1163,11 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         if (NavMesh.SamplePosition(point, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
         agent.isStopped = false;
+    }
+
+    private void Resume()
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh && !throwing) agent.isStopped = false;
     }
 
     private void Stop()
@@ -619,5 +1199,9 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         All.Clear();
         TakenCover.Clear();
+        coverCache.Clear();
+        coverCacheTime = float.NegativeInfinity;
+        grenadeTemplate = null;
+        pathStore = null;
     }
 }
