@@ -265,6 +265,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   - **Ön ayar:** ad yaz, Kaydet. Dosya `Assets/_JamKit/Weapons/OnAyarlar/` altına gider ve oradan yüklenir.
   - **Varsayılana dön:** yalnız kit silahları için; model ve sesler değişmez.
   - **Eline ver** ve **Poligona git** Play'de çalışır.
+- **Türkçe alan adları:** Silah, Düşman, Vuruş Hissi, Taktik ve Zorluk dosyalarında alanlar Türkçe adla görünür (`[DisplayLabel("...")]`; koddaki ad İngilizce kalır). Kendi veri dosyanda da kullanabilirsin; `[Range]` / `[Min]`'den önce yaz.
 - **Taktik ağırlıkları** (Düşman türleri sekmesinin en üstü; `Assets/_JamKit/Resources/JamKitTactics.asset`): bütün düşmanların taktik puanları. Her düşman yarım saniyede bir taktikleri puanlar ve en yükseğini seçer. Siper puanlarını artırınca düşmanlar daha çok saklanır, ilerleme ve kuşatmayı artırınca daha saldırgan olurlar. "Varsayılana dön" kitin ayarına döndürür.
 - **Düşman türleri sekmesi:**
   - Türün açıklaması ve seri hasarı.
