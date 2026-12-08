@@ -12,8 +12,8 @@ using UnityEngine.AI;
 /// </summary>
 public sealed class WeaponWorkshopWindow : EditorWindow
 {
-    private enum Tab { Weapons, Enemies, HitFeel }
-    private static readonly string[] TabNames = { "Silahlar", "Düşman türleri", "Vuruş hissi" };
+    private enum Tab { Weapons, Enemies, HitFeel, Difficulty }
+    private static readonly string[] TabNames = { "Silahlar", "Düşman türleri", "Vuruş hissi", "Zorluk" };
     private static readonly string[] ZoneNames = { "Gövde", "Kafa", "Kol / bacak" };
     public const string PresetFolder = "Assets/_JamKit/Weapons/OnAyarlar";
     /// <summary>The firing line of the Vitrin's long range (VitrinRooms_Combat).</summary>
@@ -25,7 +25,7 @@ public sealed class WeaponWorkshopWindow : EditorWindow
     private readonly List<EnemyBrain> enemies = new List<EnemyBrain>();
     private WeaponData weapon;
     private EnemyBrain enemy;
-    private Editor weaponEditor, enemyEditor, feelEditor;
+    private Editor weaponEditor, enemyEditor, feelEditor, difficultyEditor;
     private float distance = 10f;
     private bool aimed = true, recoilAimed, showAll = true;
     private string presetName = "Benim";
@@ -47,6 +47,7 @@ public sealed class WeaponWorkshopWindow : EditorWindow
         DestroyImmediate(weaponEditor);
         DestroyImmediate(enemyEditor);
         DestroyImmediate(feelEditor);
+        DestroyImmediate(difficultyEditor);
     }
 
     // Live numbers while playing.
@@ -97,6 +98,7 @@ public sealed class WeaponWorkshopWindow : EditorWindow
             case Tab.Weapons: DrawWeapons(); break;
             case Tab.Enemies: DrawEnemies(); break;
             case Tab.HitFeel: DrawHitFeel(); break;
+            case Tab.Difficulty: DrawDifficulty(); break;
         }
     }
 
@@ -410,6 +412,28 @@ public sealed class WeaponWorkshopWindow : EditorWindow
         EnemyBrain e = Instantiate(prefab, at, Quaternion.LookRotation(-forward));
         e.dormant = dormant;
         if (!dormant) e.Engage(player.transform.position);
+    }
+
+    // ---- Difficulty ----
+
+    private void DrawDifficulty()
+    {
+        DifficultyProfile profile = JamKitEnemyAssets.EnsureDifficulty();
+        bodyScroll = EditorGUILayout.BeginScrollView(bodyScroll);
+        EditorGUILayout.LabelField("Oyuncu zorluğu Ayarlar menüsünden seçer (Kolay · Normal · Zor). Her düzeyin sayıları burada; " +
+            "düşman dosyalarındaki değerlerle çarpılır.", JamStudioStyle.Wrap);
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.LabelField("Şu an seçili", GUILayout.Width(90f));
+        string[] names = System.Array.ConvertAll(profile.levels, l => l.name);
+        int chosen = EditorGUILayout.Popup(Mathf.Clamp(GameSettings.Difficulty, 0, names.Length - 1), names, GUILayout.Width(140f));
+        if (chosen != GameSettings.Difficulty) GameSettings.SetDifficulty(chosen);
+        if (GUILayout.Button("Dosyayı seç", GUILayout.Width(90f))) { Selection.activeObject = profile; EditorGUIUtility.PingObject(profile); }
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.LabelField("Can ve tepki yeni doğan düşmanlarda, hasar ve isabet hemen değişir.", EditorStyles.miniLabel);
+        EditorGUILayout.Space(4f);
+        Editor.CreateCachedEditor(profile, null, ref difficultyEditor);
+        difficultyEditor.OnInspectorGUI();
+        EditorGUILayout.EndScrollView();
     }
 
     // ---- Hit feel ----

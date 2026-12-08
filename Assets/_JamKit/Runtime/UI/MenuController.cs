@@ -25,6 +25,7 @@ public sealed class MenuController : MonoBehaviour
     public Selectable titleFirst, pauseFirst, settingsFirst, endFirst;
     public Slider sensitivity, fieldOfView, masterVolume, musicVolume, sfxVolume;
     public Toggle invertY, cameraShake, fullscreen;
+    [Tooltip("Zorluk: 0 Kolay, 1 Normal, 2 Zor.")] public Slider difficulty;
     public SoundCue clickSound;
     public Color winColor = new Color(0.84f, 0.7f, 0.35f);
     public Color loseColor = new Color(0.85f, 0.3f, 0.25f);
@@ -170,6 +171,20 @@ public sealed class MenuController : MonoBehaviour
         Bind(invertY, GameSettings.InvertY, GameSettings.SetInvertY);
         Bind(cameraShake, GameSettings.CameraShakeOn, GameSettings.SetCameraShake);
         Bind(fullscreen, GameSettings.Fullscreen, GameSettings.SetFullscreen);
+        Bind(difficulty, GameSettings.Difficulty, v =>
+        {
+            GameSettings.SetDifficulty(Mathf.RoundToInt(v));
+            NameDifficulty();
+        });
+        NameDifficulty();
+    }
+
+    /// <summary>The difficulty row says the level by name: "Zorluk: Normal".</summary>
+    private void NameDifficulty()
+    {
+        if (difficulty == null) return;
+        var label = difficulty.transform.parent.GetComponentInChildren<TMPro.TMP_Text>();
+        if (label != null) label.text = "Zorluk: " + DifficultyProfile.Current.name;
     }
 
     private static void Bind(Slider slider, float value, System.Action<float> set)

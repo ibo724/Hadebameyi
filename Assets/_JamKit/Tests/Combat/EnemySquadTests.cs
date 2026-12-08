@@ -247,4 +247,19 @@ public sealed class EnemySquadTests
         Assert.Greater(JamKitEnemyAssets.Prefab("Enemy_Bombaci").data.grenades, 0);
         Assert.Greater(JamKitEnemyAssets.Prefab("Enemy_Hucumcu").data.pellets, 1);
     }
+
+    [Test]
+    public void Difficulty_LevelsGetHarderInOrder()
+    {
+        DifficultyProfile profile = JamKitEnemyAssets.EnsureDifficulty();
+        Assert.AreSame(profile, Resources.Load<DifficultyProfile>(DifficultyProfile.ResourcePath));
+        Assert.AreEqual(3, profile.levels.Length, "Kolay, Normal, Zor");
+        DifficultyProfile.Level easy = profile.levels[0], normal = profile.levels[1], hard = profile.levels[2];
+        Assert.Less(easy.enemyDamage, normal.enemyDamage);
+        Assert.Less(normal.enemyDamage, hard.enemyDamage);
+        Assert.Greater(easy.enemySpread, hard.enemySpread, "easy enemies miss more");
+        Assert.Greater(easy.enemyReaction, hard.enemyReaction, "easy enemies react slower");
+        Assert.Less(easy.maxAttackers, hard.maxAttackers);
+        Assert.AreEqual(1f, normal.enemyDamage, 1e-4f, "Normal is the data as tuned");
+    }
 }

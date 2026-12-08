@@ -14,6 +14,19 @@ public static class JamKitEnemyAssets
 
     public static EnemyBrain Prefab(string name) => AssetDatabase.LoadAssetAtPath<EnemyBrain>($"{PrefabFolder}/{name}.prefab");
 
+    public const string DifficultyPath = "Assets/_JamKit/Resources/JamKitDifficulty.asset";
+
+    /// <summary>The difficulty levels file in Resources (created once; tuned values stay).</summary>
+    public static DifficultyProfile EnsureDifficulty()
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<DifficultyProfile>(DifficultyPath);
+        if (profile != null) return profile;
+        JamKitEditorUtil.EnsureFolder("Assets/_JamKit/Resources");
+        profile = ScriptableObject.CreateInstance<DifficultyProfile>();
+        AssetDatabase.CreateAsset(profile, DifficultyPath);
+        return profile;
+    }
+
     /// <summary>Bumped when a kit update adds data defaults; older files get them once, tuned values stay.</summary>
     public const int KitVersion = 4;
 
@@ -43,6 +56,7 @@ public static class JamKitEnemyAssets
     {
         JamKitEditorUtil.EnsureFolder(DataFolder);
         JamKitEditorUtil.EnsureFolder(PrefabFolder);
+        EnsureDifficulty();
         EnemyData soldier = Data("ENM_Asker", d =>
         {
             d.displayName = "Asker";

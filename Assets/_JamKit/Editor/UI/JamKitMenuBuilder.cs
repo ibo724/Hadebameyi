@@ -91,6 +91,8 @@ public static class JamKitMenuBuilder
         menu.masterVolume = Slider(rows, "Ana ses", 0f, 1f);
         menu.musicVolume = Slider(rows, "Müzik", 0f, 1f);
         menu.sfxVolume = Slider(rows, "Efektler", 0f, 1f);
+        menu.difficulty = Slider(rows, "Zorluk", 0f, 2f);
+        menu.difficulty.wholeNumbers = true;
         menu.invertY = Toggle(rows, "Fareyi ters çevir (Y)");
         menu.cameraShake = Toggle(rows, "Kamera sarsıntısı");
         menu.fullscreen = Toggle(rows, "Tam ekran");

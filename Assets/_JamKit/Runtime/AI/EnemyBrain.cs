@@ -86,7 +86,7 @@ public sealed class EnemyBrain : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         body = GetComponent<EnemyBody>();
         if (data == null) data = ScriptableObject.CreateInstance<EnemyData>();
-        Health.maximum = D.maxHealth;
+        Health.maximum = D.maxHealth * DifficultyProfile.Current.enemyHealth;
         Health.Restore();
         magazine = D.magazine;
         grenadesLeft = D.grenades;
@@ -319,7 +319,7 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         if (State == EnemyState.Alert || State == EnemyState.Combat) return;
         State = EnemyState.Alert;
-        reactUntil = Time.time + (sawTarget ? D.reaction : D.reaction * 0.5f);
+        reactUntil = Time.time + (sawTarget ? D.reaction : D.reaction * 0.5f) * DifficultyProfile.Current.enemyReaction;
         AudioService.Play(D.alertSound, transform.position);
         if (Bark(sawTarget ? D.barkSpotted : D.barkHurt, 0f) && sawTarget) AudioService.Play(D.barkSound, eye.position);
         Stop();
@@ -460,7 +460,7 @@ public sealed class EnemyBrain : MonoBehaviour
                     nextAttack = Time.time + D.attackInterval;
                     if (body != null) body.PlayAttack();
                     AudioService.Play(D.attackSound, transform.position);
-                    Damage.Apply(target.GetComponent<CharacterController>(), new DamageInfo(D.damage, DamageType.Melee, gameObject,
+                    Damage.Apply(target.GetComponent<CharacterController>(), new DamageInfo(D.damage * DifficultyProfile.Current.enemyDamage, DamageType.Melee, gameObject,
                         target.EyePosition, (target.transform.position - transform.position).normalized, 4f));
                     CameraShake.Add(0.35f);
                 }
@@ -878,7 +878,8 @@ public sealed class EnemyBrain : MonoBehaviour
         Vector3 drift = Random.onUnitSphere * 1.4f;
         float t = 0f;
         laser.enabled = true;
-        while (t < D.aimTime)
+        float aimTime = D.aimTime * DifficultyProfile.Current.sniperAim;
+        while (t < aimTime)
         {
             PlayerMotor target = Target;
             if (target == null || !canSee || State != EnemyState.Combat || (body != null && body.Staggered))
@@ -888,7 +889,7 @@ public sealed class EnemyBrain : MonoBehaviour
                 yield break;
             }
             VisiblePart(muzzle.position, target, out Vector3 part);
-            Vector3 point = part + drift * (1f - Ease.OutCubic(t / D.aimTime));
+            Vector3 point = part + drift * (1f - Ease.OutCubic(t / aimTime));
             Vector3 from = muzzle.position, dir = (point - from).normalized;
             Vector3 end = from + dir * D.attackRange * 1.5f;
             int count = Physics.RaycastNonAlloc(from, dir, hits, D.attackRange * 1.5f, GameLayers.ShotMask | GameLayers.Bit(GameLayers.Player), QueryTriggerInteraction.Ignore);
@@ -897,7 +898,7 @@ public sealed class EnemyBrain : MonoBehaviour
                 if (!hits[i].transform.IsChildOf(transform) && hits[i].distance < nearest) { nearest = hits[i].distance; end = hits[i].point; }
             laser.SetPosition(0, from);
             laser.SetPosition(1, end);
-            laser.widthMultiplier = Mathf.Lerp(0.02f, 0.045f, t / D.aimTime);
+            laser.widthMultiplier = Mathf.Lerp(0.02f, 0.045f, t / aimTime);
             t += Time.deltaTime;
             yield return null;
         }
@@ -921,7 +922,7 @@ public sealed class EnemyBrain : MonoBehaviour
             flash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
             flashUntil = Time.time + 0.05f;
         }
-        float spread = D.spread * spreadScale * (1f + Suppression * 0.8f);
+        float spread = D.spread * spreadScale * (1f + Suppression * 0.8f) * DifficultyProfile.Current.enemySpread;
         Vector3 forward = (aim - from).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
         Vector3 up = Vector3.Cross(forward, right);
@@ -942,7 +943,7 @@ public sealed class EnemyBrain : MonoBehaviour
             }
             if (!best.transform.IsChildOf(target.transform)) NearMiss(target, from, direction, best.distance);
             end = best.point;
-            Damage.Apply(best.collider, new DamageInfo(D.damage, DamageType.Bullet, gameObject, best.point, direction, 1f));
+            Damage.Apply(best.collider, new DamageInfo(D.damage * DifficultyProfile.Current.enemyDamage, DamageType.Bullet, gameObject, best.point, direction, 1f));
             if (Damage.Find(best.collider) == null) ImpactEffects.Hit(best, false); // marks only on the world, never on a body
         }
         tracer.SetPosition(0, from);
@@ -973,7 +974,7 @@ public sealed class EnemyBrain : MonoBehaviour
         throwing = true;
         Stop();
         grenadesLeft--;
-        nextGrenade = Time.time + D.grenadeCooldown;
+        nextGrenade = Time.time + D.grenadeCooldown * DifficultyProfile.Current.grenadeCooldown;
         EnemySquad.GrenadeThrown();
         Shout(D.barkGrenade, true);
         if (body != null) body.PlayAttack();
@@ -1045,7 +1046,7 @@ public sealed class EnemyBrain : MonoBehaviour
         g.speed = velocity.magnitude;
         g.gravity = gravity;
         g.explosionRadius = D.grenadeRadius;
-        g.damage = D.grenadeDamage;
+        g.damage = D.grenadeDamage * DifficultyProfile.Current.enemyDamage;
         g.force = 10f;
         g.radius = 0.09f;
         g.fuse = D.grenadeFuse;
@@ -1108,7 +1109,7 @@ public sealed class EnemyBrain : MonoBehaviour
         if (barkLabel != null) barkLabel.gameObject.SetActive(false);
         if (D.attack == EnemyAttack.Explode)
         {
-            Damage.Radial(transform.position + Vector3.up, D.explodeRadius, D.damage, DamageType.Explosion, gameObject, 10f);
+            Damage.Radial(transform.position + Vector3.up, D.explodeRadius, D.damage * DifficultyProfile.Current.enemyDamage, DamageType.Explosion, gameObject, 10f);
             Vfx.Play(VfxKind.Explosion, transform.position + Vector3.up * 0.6f, Vector3.up, 1.2f);
             Decals.Spawn(DecalKind.Scorch, transform.position + Vector3.up * 0.1f, Vector3.up, 3f, 30f);
             CameraShake.Add(0.6f);

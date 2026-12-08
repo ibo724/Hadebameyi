@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b012e8e78e49024098037bf38992b98, type: 3}
+  m_Name: JamKitDifficulty
+  m_EditorClassIdentifier: JamKit::DifficultyProfile
+  levels:
+  - name: Kolay
+    enemyDamage: 0.6
+    enemySpread: 1.4
+    enemyReaction: 1.35
+    sniperAim: 1.4
+    enemyHealth: 0.85
+    maxAttackers: 1
+    grenadeCooldown: 1.6
+  - name: Normal
+    enemyDamage: 1
+    enemySpread: 1
+    enemyReaction: 1
+    sniperAim: 1
+    enemyHealth: 1
+    maxAttackers: 2
+    grenadeCooldown: 1
+  - name: Zor
+    enemyDamage: 1.35
+    enemySpread: 0.75
+    enemyReaction: 0.75
+    sniperAim: 0.75
+    enemyHealth: 1.15
+    maxAttackers: 3
+    grenadeCooldown: 0.7

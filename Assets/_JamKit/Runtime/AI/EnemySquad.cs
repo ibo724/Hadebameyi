@@ -46,7 +46,7 @@ public static class EnemySquad
     private static readonly List<SquadMember> features = new List<SquadMember>();
     private static SquadRole[] assigned = new SquadRole[16];
     private static Vector3 pinAnchor;
-    private static int lastFrame = -1;
+    private static int lastFrame = -1, appliedDifficulty = -1;
     private static float nextAssign, nextBark, grenadeLockUntil;
 
     /// <summary>An enemy saw the player here.</summary>
@@ -75,6 +75,12 @@ public static class EnemySquad
     {
         if (Time.frameCount == lastFrame) return;
         lastFrame = Time.frameCount;
+        // How many may shoot at once follows the difficulty (only when it changes, so a level can still set its own).
+        if (appliedDifficulty != GameSettings.Difficulty)
+        {
+            appliedDifficulty = GameSettings.Difficulty;
+            AttackTokens.Max = DifficultyProfile.Current.maxAttackers;
+        }
         float dt = Time.deltaTime;
 
         members.Clear();
@@ -198,6 +204,7 @@ public static class EnemySquad
         PinnedSeconds = 0f;
         pinAnchor = Vector3.zero;
         lastFrame = -1;
+        appliedDifficulty = -1;
         nextAssign = nextBark = grenadeLockUntil = 0f;
         GrenadePinSeconds = 3f;
     }

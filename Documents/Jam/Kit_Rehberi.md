@@ -268,6 +268,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   - Her silahla öldürme süresi.
   - **Önüme doğur** (saldırır) ve **Saldırmadan doğur** (zırhı ya da kalkanı denemek için).
   - Bütün ayarlar.
+- **Zorluk sekmesi:** Kolay, Normal ve Zor düzeylerinin sayıları (`Assets/_JamKit/Resources/JamKitDifficulty.asset`): düşman hasarı, isabeti (sapma), tepki süresi, keskin nişancının kilitlenme süresi, düşman canı, aynı anda ateş eden en çok düşman, bomba sıklığı. Bu sayılar düşman dosyalarındaki değerlerle çarpılır; Normal düzey, dosyalardaki değerlerin kendisidir. Oyuncu düzeyi **Ayarlar → Zorluk**'tan seçer, seçim kalıcıdır.
 - **Vuruş hissi sekmesi:** Vuruş Hissi Profili. **Hafif** (az kan, parçalanma yok), **Varsayılan** ve **Vahşi** (bol kan, kolay parçalanma) ön ayarları var; sesler korunur.
 - **Uzun Atış Poligonu (Vitrin):**
   - Odanın sağındaki 56 m'lik şeritte 10, 25 ve 50 m'de mankenler var; ölünce 2,5 sn sonra yeniden gelirler.

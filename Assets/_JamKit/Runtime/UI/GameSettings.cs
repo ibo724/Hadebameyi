@@ -14,6 +14,8 @@ public static class GameSettings
     public static float SfxVolume { get; private set; } = 0.9f;
     public static bool CameraShakeOn { get; private set; } = true;
     public static bool Fullscreen { get; private set; } = true;
+    /// <summary>0 Kolay, 1 Normal, 2 Zor (DifficultyProfile).</summary>
+    public static int Difficulty { get; private set; } = 1;
 
     public static event Action Changed;
     private static bool loaded;
@@ -29,6 +31,7 @@ public static class GameSettings
         SfxVolume = Clamp(PlayerPrefs.GetFloat(Prefix + "Sfx", 0.9f), 0f, 1f, 0.9f);
         CameraShakeOn = PlayerPrefs.GetInt(Prefix + "Shake", 1) == 1;
         Fullscreen = PlayerPrefs.GetInt(Prefix + "Fullscreen", 1) == 1;
+        Difficulty = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Difficulty", 1), 0, 2);
         loaded = true;
         Apply();
     }
@@ -41,10 +44,11 @@ public static class GameSettings
     public static void SetSfxVolume(float v) { SfxVolume = Clamp(v, 0f, 1f, 0.9f); Save(); }
     public static void SetCameraShake(bool v) { CameraShakeOn = v; Save(); }
     public static void SetFullscreen(bool v) { Fullscreen = v; Save(); }
+    public static void SetDifficulty(int v) { Difficulty = Mathf.Clamp(v, 0, 2); Save(); }
 
     public static void ResetToDefaults()
     {
-        foreach (string key in new[] { "Sensitivity", "InvertY", "Fov", "Master", "Music", "Sfx", "Shake", "Fullscreen" })
+        foreach (string key in new[] { "Sensitivity", "InvertY", "Fov", "Master", "Music", "Sfx", "Shake", "Fullscreen", "Difficulty" })
             PlayerPrefs.DeleteKey(Prefix + key);
         Load();
     }
@@ -75,6 +79,7 @@ public static class GameSettings
         PlayerPrefs.SetFloat(Prefix + "Sfx", SfxVolume);
         PlayerPrefs.SetInt(Prefix + "Shake", CameraShakeOn ? 1 : 0);
         PlayerPrefs.SetInt(Prefix + "Fullscreen", Fullscreen ? 1 : 0);
+        PlayerPrefs.SetInt(Prefix + "Difficulty", Difficulty);
         PlayerPrefs.Save();
         Apply();
     }
