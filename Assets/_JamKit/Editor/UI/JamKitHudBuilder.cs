@@ -69,6 +69,12 @@ public static class JamKitHudBuilder
             UiBuild.Image(UiBuild.Rect(hud.crosshair, "Cizgi", c, c, c, d * 13f, size), white, text);
         }
 
+        // The weapon's own glyph in the middle (set per weapon; hidden until one is equipped).
+        hud.crosshairGlyph = UiBuild.Image(UiBuild.Rect(hud.crosshair, "Simge", c, c, c, Vector2.zero, new Vector2(30f, 30f)), null, UiBuild.WithAlpha(text, 0.85f));
+        hud.crosshairGlyph.raycastTarget = false;
+        hud.crosshairGlyph.preserveAspect = true;
+        hud.crosshairGlyph.enabled = false;
+
         // Scope overlay: the lens sprite in the middle and black bars to the screen edges.
         RectTransform scope = UiBuild.Stretch(t, "Durbun");
         hud.scopeRoot = scope.gameObject.AddComponent<CanvasGroup>();

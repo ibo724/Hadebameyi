@@ -15,6 +15,7 @@ public sealed class HudController : MonoBehaviour
 {
     public CanvasGroup group;
     public RectTransform crosshair;
+    [Tooltip("Silaha özel nişangâh simgesi (ortada).")] public Image crosshairGlyph;
     public GameObject promptRoot;
     public TextMeshProUGUI promptText;
     public Image holdFill;
@@ -331,11 +332,29 @@ public sealed class HudController : MonoBehaviour
         if (h == null || h.ticks.Length == 0) return;
         float px = Mathf.Tan(degrees * Mathf.Deg2Rad) / Mathf.Tan(Mathf.Max(1f, verticalFov) * 0.5f * Mathf.Deg2Rad) * 540f;
         h.spreadShown = Mathf.Lerp(h.spreadShown, px, 1f - Mathf.Exp(-25f * Time.unscaledDeltaTime));
+        if (h.crosshairGlyph != null && h.glyphFollowsSpread)
+        {
+            float size = Mathf.Max(26f, h.spreadShown * 2f + 14f);
+            h.crosshairGlyph.rectTransform.sizeDelta = new Vector2(size, size);
+        }
         for (int i = 0; i < h.ticks.Length; i++)
         {
             Vector2 b = h.tickBase[i];
             h.ticks[i].anchoredPosition = b + b.normalized * h.spreadShown;
         }
+    }
+
+    private bool glyphFollowsSpread;
+
+    /// <summary>The weapon's crosshair glyph in the middle (null hides it); a spread glyph grows with the spread.</summary>
+    public static void SetCrosshairGlyph(Sprite sprite, bool followsSpread)
+    {
+        HudController h = Current;
+        if (h == null || h.crosshairGlyph == null) return;
+        h.crosshairGlyph.sprite = sprite;
+        h.crosshairGlyph.enabled = sprite != null;
+        h.glyphFollowsSpread = followsSpread;
+        if (!followsSpread) h.crosshairGlyph.rectTransform.sizeDelta = new Vector2(30f, 30f);
     }
 
     /// <summary>Shows the scope overlay and hides the crosshair (sniper).</summary>

@@ -106,6 +106,8 @@ public sealed class WeaponData : ScriptableObject
     [DisplayLabel("Gövde rengi")] public Color bodyColor = new Color(0.17f, 0.2f, 0.23f);
     [DisplayLabel("Vurgu rengi")] public Color accentColor = new Color(0.84f, 0.6f, 0.3f);
     [DisplayLabel("İz rengi")] public Color tracerColor = new Color(1f, 0.82f, 0.5f);
+    [DisplayLabel("Nişangâh simgesi")] [Tooltip("Nişangâhın ortasındaki simge (AssetPack UI_Nisangah_*). Boşsa yalnız yayılma çizgileri.")] public Sprite crosshairGlyph;
+    [DisplayLabel("Simge yayılmayla büyür")] [Tooltip("Pompalı halkası gibi: simge saçmanın yayıldığı alanı gösterir.")] public bool glyphFollowsSpread;
 
     [Header("Efekt")]
     [DisplayLabel("Sarsıntı")] [Range(0f, 0.6f), Tooltip("Atış başına kamera sarsıntısı.")] public float shake = 0.06f;

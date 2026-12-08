@@ -732,8 +732,10 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (slot == null)
         {
             HudController.HideAmmo();
+            HudController.SetCrosshairGlyph(null, false);
             return;
         }
+        HudController.SetCrosshairGlyph(slot.data.crosshairGlyph, slot.data.glyphFollowsSpread);
         string label = slot.data.displayName.ToUpperInvariant() + (grenades > 0 ? $"   BOMBA {grenades}" : "");
         HudController.SetAmmo(slot.magazine, slot.data.infiniteAmmo ? 0 : slot.reserve, label);
         var sb = new System.Text.StringBuilder();

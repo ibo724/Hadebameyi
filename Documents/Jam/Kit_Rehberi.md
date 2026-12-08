@@ -197,6 +197,8 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 - **Bıçak (V):** dokun: hızlı kesme (sağ, sol diye sırayla, 55 hasar); 0,35 sn basılı tutup bırak: saplama (130). Seni fark etmemiş düşmana arkadan saplama ×10 (sessiz öldürme). Vururken ileri atılırsın.
 - Silah modelleri `AssetPack/Prefabs/04_DisMekan_Silah/AP_WPN_*`; yenisini eklersen Silah dosyasındaki "Model" alanına sürükle, konumları Play'de ayarla.
 
+- **Nişangâh simgesi:** silah dosyasında "Nişangâh simgesi" (AssetPack `UI_Nisangah_*`) ve "Simge yayılmayla büyür" var. Tabanca ve magnumda nokta, pompalıda saçmanın alanını gösteren ve yayılmayla büyüyen halka, roketatarda roket simgesi, keskin nişancıda belden atış simgesi kullanılıyor. Yayılma çizgileri her silahta kalıyor.
+
 ### Düşman bedeni, kan ve vuruş hissi (savaş çekirdeği A3)
 - Asker, koşucu ve manken **eklemli beden** (`Düşman Bedeni` bileşeni): kalça, gövde, kafa, ikişer parçalı kollar ve bacaklar. Her parça ayrı vuruş bölgesi ve çarpıştırıcı; kod ile yürür, nişan alır (gövde ve kafa oyuncuya döner), alçak siperde çömelir ve ateş etmeden önce doğrulur.
 - **Vurulunca:** vurulan parça mermi yönünde savrulup yay gibi geri döner, gövde sarsılır. Silahların "sendeletme" gücü birikince düşman sendeler: saldırısı ve yürüyüşü kesilir (bacak ve kafa vuruşu daha çok sendeletir). Ağır vuruş geri iter.

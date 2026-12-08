@@ -93,6 +93,13 @@ public static class JamKitWeaponAssets
         w.reloadSound = JamKitAudioSetup.Cue("Sarjor_Cikar") ?? JamKitAudioSetup.Cue("Silah_Doldur");
         w.reloadInsertSound = JamKitAudioSetup.Cue("Sarjor_Tak");
         w.readySound = JamKitAudioSetup.Cue("Silah_Hazir");
+        // Crosshair glyphs from the AssetPack UI set: a dot for handguns, a spread ring for the shotgun.
+        w.crosshairGlyph = null;
+        w.glyphFollowsSpread = false;
+        string glyph = name == "WPN_Tabanca" || name == "WPN_Magnum" ? "Nokta" : name == "WPN_Pompali" ? "Pompali"
+            : name == "WPN_Roketatar" ? "Roket" : name == "WPN_Sniper" ? "Keskin" : null;
+        if (glyph != null) w.crosshairGlyph = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_JamKit/AssetPack/UI/UI_Nisangah_{glyph}.png");
+        w.glyphFollowsSpread = name == "WPN_Pompali";
         switch (name)
         {
             case "WPN_Tabanca":
