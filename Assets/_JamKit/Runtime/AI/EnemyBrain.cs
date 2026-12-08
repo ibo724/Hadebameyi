@@ -1220,7 +1220,8 @@ public sealed class EnemyBrain : MonoBehaviour
         if (body == null) return;
         PlayerMotor target = Target;
         bool fighting = State == EnemyState.Combat || State == EnemyState.Alert;
-        body.Aiming = fighting && D.attack == EnemyAttack.Hitscan && Tactic != Tactic.EvadeGrenade && Tactic != Tactic.Retreat && !throwing;
+        body.Aiming = fighting && D.attack == EnemyAttack.Hitscan && Tactic != Tactic.EvadeGrenade && Tactic != Tactic.Retreat && !throwing && Tactic != Tactic.Reload;
+        body.Reloading = fighting && (Tactic == Tactic.Reload || (D.stationary == false && reloadUntil > Time.time));
         if (target != null) body.AimPoint = canSee ? aimPoint : lastSeen + Vector3.up * 1.2f;
         bool atLowCover = InCover && cover.height == LDCoverHeight.Alcak && Arrived();
         bool down = Tactic == Tactic.Reload || Tactic == Tactic.BlindFire || Suppression > 0.6f || Time.time >= peekUntil;

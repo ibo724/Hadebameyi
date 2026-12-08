@@ -38,6 +38,8 @@ public sealed class EnemyBody : MonoBehaviour
     public float CrouchBlend => crouch;
     /// <summary>Raises the gun and turns torso and head toward AimPoint.</summary>
     public bool Aiming { get; set; }
+    /// <summary>Set by the AI while changing magazines: gun tilts down, the left hand works the magazine.</summary>
+    public bool Reloading { get; set; }
     public Vector3 AimPoint { get; set; }
     public bool Staggered => Time.time < staggerUntil;
     public bool Dead { get; private set; }
@@ -59,7 +61,7 @@ public sealed class EnemyBody : MonoBehaviour
     private Bone bHips, bSpine, bHead, bUpperL, bLowerL, bUpperR, bLowerR, bThighL, bShinL, bThighR, bShinR;
     private NavMeshAgent agent;
     private Health health;
-    private float shieldOpen;
+    private float shieldOpen, reload;
     private int lastStep;
     private readonly RaycastHit[] groundHits = new RaycastHit[4];
     private float phase, crouch, aim, staggerUntil, staggerMeter, attackT = 1f, fireKick, deathTime;
@@ -151,6 +153,7 @@ public sealed class EnemyBody : MonoBehaviour
         }
         crouch = Mathf.MoveTowards(crouch, Staggered ? 0.3f : Mathf.Clamp01(Crouch), dt * 4f);
         aim = Mathf.MoveTowards(aim, Aiming ? 1f : 0f, dt * 5f);
+        reload = Mathf.MoveTowards(reload, Reloading ? 1f : 0f, dt * 6f);
         attackT = Mathf.Min(1f, attackT + dt / 0.35f);
         fireKick = Mathf.MoveTowards(fireKick, 0f, dt * 10f);
         float stagger = Staggered ? Mathf.Sin(Mathf.Clamp01((staggerUntil - Time.time) / Mathf.Max(0.05f, P.staggerSeconds)) * Mathf.PI) : 0f;
@@ -192,7 +195,14 @@ public sealed class EnemyBody : MonoBehaviour
         Pose(bLowerL, armed ? -45f - 20f * aim : -15f * move, 0f, 0f);
         Pose(bUpperR, Mathf.Lerp(-s * armSwing, raise, armed ? 0.6f + aim * 0.4f : 0f) - 100f * attack - 40f * stagger, armed ? -15f * aim : -10f * attack, 8f + 25f * stagger);
         Pose(bLowerR, (armed ? -35f - 10f * aim : -15f * move) - 40f * attack + 60f * attack * attack, 0f, 0f);
-        if (gun != null) gun.localRotation = Quaternion.Euler(pitch * 0.4f - fireKick * 6f, 0f, 0f);
+        if (gun != null) gun.localRotation = Quaternion.Euler(pitch * 0.4f - fireKick * 6f + 35f * reload, 0f, -20f * reload);
+        if (reload > 0.01f)
+        {
+            // The left hand pulls the magazine out and pushes a new one in.
+            float work = Mathf.Sin(Time.time * 7f) * 0.5f + 0.5f;
+            if (bUpperL != null) bUpperL.t.localRotation = Quaternion.Slerp(bUpperL.t.localRotation, bUpperL.rest * Quaternion.Euler(-35f - 15f * work, 25f, -10f), reload);
+            if (bLowerL != null) bLowerL.t.localRotation = Quaternion.Slerp(bLowerL.t.localRotation, bLowerL.rest * Quaternion.Euler(-70f + 25f * work, 0f, 0f), reload);
+        }
         if (shield != null)
         {
             // A stagger swings the shield aside: the moment to shoot.
