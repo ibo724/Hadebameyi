@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class PlayerAudio : MonoBehaviour
 {
     public SoundCue footstep, jump, land, hurt;
+    [Tooltip("Kapalıyken yürürken adım sesi çalmaz (zıplama ve iniş sesleri kalır).")] public bool footsteps;
     [Min(0f), Tooltip("Bu düşme hızının altındaki inişler sessiz (m/sn).")] public float landSoundSpeed = 4f;
 
     private PlayerMotor motor;
@@ -33,7 +34,11 @@ public sealed class PlayerAudio : MonoBehaviour
         if (health != null) health.Damaged -= OnHurt;
     }
 
-    private void OnFootstep() => AudioService.Play2D(Either(SurfaceAudio.Footstep(motor.GroundCollider), footstep));
+    private void OnFootstep()
+    {
+        if (footsteps) AudioService.Play2D(Either(SurfaceAudio.Footstep(motor.GroundCollider), footstep));
+    }
+
     private void OnJump() => AudioService.Play2D(jump);
     private void OnHurt(DamageInfo info) => AudioService.Play2D(hurt);
 
