@@ -9,6 +9,24 @@ Planın tamamı: `docs/superpowers/specs/2026-12-05-jam-hazirlik-design.md`.
 1. **Tools → Hadebameyi → Vitrin → Vitrin sahnesini aç.** Her modülün bir odası var. Play'e bas, koridor boyunca yürü.
 2. Kendi sahnende bir boş nesneye **Oyun Döngüsü** (`Hadebameyi/Akış/Oyun Döngüsü`), bir başkasına **Oyuncu Doğma Noktası** (`Hadebameyi/Oyuncu/Oyuncu Doğma Noktası`) ekle. Play'e basınca oyuncu doğar.
 3. Sahnede LD kitinin `ScaleRef` kapsülü varsa kit onu doğma noktası olarak kullanır; ikinci bir oyuncu doğmaz.
+4. **Kendi iş dalının örnek sahnesi:** **Tools → Hadebameyi → Örnek Sahneler** (aşağıda).
+
+## Örnek sahneler (her iş dalına bir tane)
+
+Menü: **Tools → Hadebameyi → Örnek Sahneler**. Sahne yoksa ilk açılışta kurulur, **Hepsini yeniden kur** baştan üretir. Sahneler `Assets/_JamKit/Ornekler/` altında ve kodla üretilir: elle düzenleme yerine `Assets/_Game/Scenes/Sandbox/`'a kopyalayıp orada dene. Her sahnede, nasıl kurulduğunu ve hangi aracın kullanıldığını anlatan panolar var.
+
+| Sahne | Kimin için | Ne gösterir |
+|---|---|---|
+| **Oynanış** (`Ornek_Oynanis`) | Game dev | Kodsuz görev döngüsü: kartı al (Toplanabilir + Eşya), kartlı kapı, arenaya girince çatışma dalgaları, temizlenince çıkış kapısı ve sinyal, çıkışta oyunu kazanma. Yanında 3 düğme -> Sayaç -> dolap. |
+| **Level tasarımı** (`Ornek_LevelTasarim`) | Level designer | Güvenli başlangıç, ölçü avlusu (00_Gelistirici ölçü parçaları ve oyuncu verisinden hesaplanan sınırlar), AssetPack siper örnekleri, darboğaz koridor, alçak / yüksek siper zinciri, yan yol, rampalı keskin nişancı platformu, görünmeyen düşman girişleri. |
+| **Ses ve müzik** (`Ornek_SesMuzik`) | Ses | Altı zemin şeridi, rüzgârlı bahçe ve su deposu ortam bölgeleri, 12 düğmeli ses tezgâhı (her önemli sesi dünyada çal), 18 m uzaklık testi, gerilim bölgesi ve çatışmayla yükselen müzik. |
+| **Görsel ve sanat** (`Ornek_Sanat`) | Sanat | AssetPack klasörlerinden otomatik dizilen prop galerisi, hazır modüller, aynı ölçüde greybox oda ile sanatlı ikizi, karanlık oda (Işık Bölgesi, arızalı lamba, alarm, leke örnekleri). |
+| **Arayüz** (`Ornek_Arayuz`) | UI | Etkileşim istemi (bas, basılı tut, kilitli), görev ve işaret (toplama sayacı "1 / 3"), telsiz altyazısı ve bildirim (HUD Mesajı), can ve hasar geri bildirimi, silah arayüzü ve isabet işaretleri, menüler. |
+| **Oyun testi** (`Ornek_OyunTesti`) | Çaylak / QA | Test parkuru: koşu, zıplama boşlukları (çukur ve kontrol noktası), tırmanma blokları, çömelme tünelleri, rampa, merdiven ve kule (düşme hasarı), kapı ve silah. Her istasyonda "Ne yap / Beklenen"; beklenen sayılar oyuncu verisinden hesaplanır. Hata bulunca F8. |
+
+**HUD Mesajı** (`Hadebameyi/Arayüz/HUD Mesajı`): kod yazmadan bildirim, altyazı ya da hedef yazısı gösterir. `Show()`'u herhangi bir olaya bağla (tetik, düğme, kapı, sinyal); birden çok satır sırayla akar, istersen ses çalar.
+
+Görev Zinciri'nde toplama adımının yazısına `{0}` koyarsan eldeki sayı görünür ("Belgeleri topla ({0} / 3)"); işaretli eşya alınınca işaret en yakın kalan eşyaya geçer.
 
 ## Kontroller
 

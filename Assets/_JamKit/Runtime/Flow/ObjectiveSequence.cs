@@ -23,7 +23,7 @@ public sealed class ObjectiveSequence : MonoBehaviour
     [Serializable]
     public sealed class Step
     {
-        [Tooltip("HUD'da görünen hedef. Süreli adımda {0} kalan saniyeyi gösterir.")] public string text = "Hedefe ulaş";
+        [Tooltip("HUD'da görünen hedef. Süreli adımda {0} kalan saniyeyi, toplama adımında eldeki sayıyı gösterir.")] public string text = "Hedefe ulaş";
         public ObjectiveKind kind = ObjectiveKind.ReachArea;
         public GameSignal signal;
         public Interactable interactable;
@@ -45,8 +45,10 @@ public sealed class ObjectiveSequence : MonoBehaviour
     public int CurrentIndex { get; private set; } = -1;
     public Step Current => CurrentIndex >= 0 && CurrentIndex < steps.Length ? steps[CurrentIndex] : null;
 
-    private float timer;
+    private float timer, nextRetarget;
     private bool started;
+    private int shownCount = -1;
+    private Transform liveMarker;
 
     private void OnEnable() => GameLoop.StateChanged += OnState;
     private void OnDisable() { GameLoop.StateChanged -= OnState; Unhook(Current); }
@@ -75,7 +77,25 @@ public sealed class ObjectiveSequence : MonoBehaviour
         switch (step.kind)
         {
             case ObjectiveKind.Collect:
-                if (PlayerInventory.Current != null && PlayerInventory.Current.Has(step.item, step.count)) CompleteCurrent();
+                if (PlayerInventory.Current != null && PlayerInventory.Current.Has(step.item, step.count))
+                {
+                    CompleteCurrent();
+                    break;
+                }
+                // "{0} / 3" in the text shows how many are in hand.
+                int have = PlayerInventory.Current != null ? PlayerInventory.Current.Count(step.item) : 0;
+                if (have != shownCount && step.text.Contains("{0}"))
+                {
+                    shownCount = have;
+                    HudController.SetObjective(string.Format(step.text, have));
+                }
+                // The marked item was taken: point at the nearest one still lying around.
+                if (step.marker != null && Time.time >= nextRetarget && (liveMarker == null || !liveMarker.gameObject.activeInHierarchy))
+                {
+                    nextRetarget = Time.time + 0.4f;
+                    liveMarker = NearestPickup(step.item);
+                    HudController.SetObjectiveMarker(liveMarker);
+                }
                 break;
             case ObjectiveKind.Destroy:
                 if (AllDown(step.targets)) CompleteCurrent();
@@ -112,7 +132,9 @@ public sealed class ObjectiveSequence : MonoBehaviour
             return;
         }
         timer = step.seconds;
-        HudController.SetObjective(step.kind == ObjectiveKind.Survive ? string.Format(step.text, Mathf.CeilToInt(timer)) : step.text);
+        shownCount = -1;
+        liveMarker = step.marker;
+        HudController.SetObjective(step.kind == ObjectiveKind.Survive || step.kind == ObjectiveKind.Collect ? string.Format(step.text, step.kind == ObjectiveKind.Survive ? Mathf.CeilToInt(timer) : 0) : step.text);
         HudController.SetObjectiveMarker(step.marker != null ? step.marker
             : step.area != null ? step.area.transform
             : step.interactable != null ? step.interactable.transform : null);
@@ -152,4 +174,18 @@ public sealed class ObjectiveSequence : MonoBehaviour
     }
 
     private static string StripFormat(string text) => text.Replace("{0}", "").Trim();
+
+    private Transform NearestPickup(ItemDefinition item)
+    {
+        Transform best = null;
+        float bestDistance = float.MaxValue;
+        Vector3 from = PlayerMotor.Current != null ? PlayerMotor.Current.transform.position : transform.position;
+        foreach (Pickup p in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+        {
+            if (p.kind != PickupKind.Item || p.item != item) continue;
+            float d = (p.transform.position - from).sqrMagnitude;
+            if (d < bestDistance) { bestDistance = d; best = p.transform; }
+        }
+        return best;
+    }
 }

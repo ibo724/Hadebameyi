@@ -68,6 +68,10 @@ git push -u origin isim/konu   # sonra GitHub'da Pull Request aç
 
 İsimleri doldurun; görev değişirse tabloyu güncelleyin.
 
+### Her iş dalının örnek sahnesi
+
+Unity'de **Tools → Hadebameyi → Örnek Sahneler**: Oynanış, Level tasarımı, Ses ve müzik, Görsel ve sanat, Arayüz, Oyun testi. Her biri oynanabilir küçük bir alan; panolar nasıl kurulduğunu anlatır. Ayrıntı: `Documents/Jam/Kit_Rehberi.md`.
+
 ### Çaylak için başlangıç görevleri
 
 Kolaydan zora, her biri tek başına yapılabilir:

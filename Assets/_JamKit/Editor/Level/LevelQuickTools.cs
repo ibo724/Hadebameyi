@@ -12,6 +12,8 @@ using UnityEngine;
 public static class LevelQuickTools
 {
     private const string LibraryFolder = "Assets/_LevelProject/PrefabKutuphanesi/Prefablar/";
+    /// <summary>AssetPack pieces get roles too, so enemies find cover behind the dressed props.</summary>
+    private const string AssetPackFolder = "Assets/_JamKit/AssetPack/Prefabs/";
     private const string PlayHereKey = "JamKit.PlayHere";
 
     static LevelQuickTools()
@@ -44,7 +46,7 @@ public static class LevelQuickTools
         {
             if (!PrefabUtility.IsOutermostPrefabInstanceRoot(go) || go.GetComponent<LDRole>() != null) continue;
             string path = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(go);
-            if (!path.StartsWith(LibraryFolder)) continue;
+            if (!path.StartsWith(LibraryFolder) && !path.StartsWith(AssetPackFolder)) continue;
             LDRoleType? role = RoleFor(System.IO.Path.GetFileNameWithoutExtension(path), HeightOf(go));
             if (role == null)
             {
@@ -63,6 +65,15 @@ public static class LevelQuickTools
     public static LDRoleType? RoleFor(string prefabName, float height)
     {
         string n = prefabName;
+        if (n.StartsWith("Pref_AP_")) return null; // ready-made interactive props (doors, carryable crates) are not cover
+        if (n.StartsWith("AP_"))
+        {
+            n = n.Substring(3);
+            // AssetPack props that stop bullets: cover by height.
+            if (n.StartsWith("SPR_Taktik") || n.StartsWith("KNT_") || n.StartsWith("PLT_Palet") || n.StartsWith("TNK_") || n.StartsWith("ARC_")
+                || n.StartsWith("FRK_") || n.StartsWith("MKN_") || n.StartsWith("BLG_Siper") || n.StartsWith("RAF_") || n.StartsWith("OFIS_DosyaDolabi"))
+                return height >= 1.8f ? LDRoleType.YuksekSiper : LDRoleType.AlcakSiper;
+        }
         if (n.StartsWith("SPR_Alcak") || n.StartsWith("DVR_Yarim") || n.StartsWith("SPR_KumTorbasi")) return LDRoleType.AlcakSiper;
         if (n.StartsWith("SPR_Yuksek") || n.StartsWith("DVR_Bolme") || n.StartsWith("SPR_L") || n.StartsWith("SPR_U")
             || n.StartsWith("SPR_BetonBariyer")) return height >= 1.8f ? LDRoleType.YuksekSiper : LDRoleType.AlcakSiper;

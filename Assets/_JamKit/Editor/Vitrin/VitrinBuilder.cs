@@ -115,7 +115,7 @@ public static class VitrinBuilder
             .ToList();
     }
 
-    private static void SetupLighting()
+    public static void SetupLighting()
     {
         var sun = new GameObject("Gunes").AddComponent<Light>();
         sun.type = LightType.Directional;

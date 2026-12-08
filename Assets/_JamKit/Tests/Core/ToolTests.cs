@@ -41,4 +41,18 @@ public sealed class ToolTests
         Assert.AreEqual(LDRoleType.Zemin, LevelQuickTools.RoleFor("ZMN_8x8", 0.2f));
         Assert.IsNull(LevelQuickTools.RoleFor("MSA_Calisma", 0.8f));
     }
+
+    [Test]
+    public void LevelRoles_AssetPackCoverIsCover()
+    {
+        Assert.AreEqual(LDRoleType.AlcakSiper, LevelQuickTools.RoleFor("AP_SPR_TaktikSiper_2m", 1.1f));
+        Assert.AreEqual(LDRoleType.AlcakSiper, LevelQuickTools.RoleFor("AP_SPR_Alcak_L_2x2", 1f));
+        Assert.AreEqual(LDRoleType.YuksekSiper, LevelQuickTools.RoleFor("AP_SPR_YuksekBariyer_2m", 2f));
+        Assert.AreEqual(LDRoleType.YuksekSiper, LevelQuickTools.RoleFor("AP_KNT_Konteyner_6m", 2.6f));
+        Assert.AreEqual(LDRoleType.AlcakSiper, LevelQuickTools.RoleFor("AP_KSA_Kasa_1m", 1f));
+        Assert.AreEqual(LDRoleType.AlcakSiper, LevelQuickTools.RoleFor("AP_PLT_Palet_Yuklu", 1.2f), "a loaded pallet, not a platform");
+        Assert.AreEqual(LDRoleType.Duvar, LevelQuickTools.RoleFor("AP_DVR_Ic_Duz_4m", 3.5f));
+        Assert.IsNull(LevelQuickTools.RoleFor("Pref_AP_Kasa_Tasinabilir", 0.8f), "carryable crates move, they are not cover");
+        Assert.IsNull(LevelQuickTools.RoleFor("AP_OFIS_Sandalye", 0.9f));
+    }
 }
