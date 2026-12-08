@@ -17,12 +17,14 @@ Menü: **Tools → Hadebameyi → Örnek Sahneler**. Sahne yoksa ilk açılışt
 
 | Sahne | Kimin için | Ne gösterir |
 |---|---|---|
-| **Oynanış** (`Ornek_Oynanis`) | Game dev | Kodsuz görev döngüsü: kartı al (Toplanabilir + Eşya), kartlı kapı, arenaya girince çatışma dalgaları, temizlenince çıkış kapısı ve sinyal, çıkışta oyunu kazanma. Yanında 3 düğme -> Sayaç -> dolap. |
+| **Oynanış** (`Ornek_Oynanis`) | Game dev | Hareketli prop kanadı (bariyer, lazer kapı, sandık, asansör), kodsuz görev döngüsü: kartı al (Toplanabilir + Eşya), kartlı kapı, arenaya girince çatışma dalgaları, temizlenince çıkış kapısı ve sinyal, çıkışta oyunu kazanma. Yanında 3 düğme -> Sayaç -> dolap. |
 | **Level tasarımı** (`Ornek_LevelTasarim`) | Level designer | Güvenli başlangıç, devriyeli karanlık oda (gizlenme ve fener), ölçü avlusu (00_Gelistirici ölçü parçaları ve oyuncu verisinden hesaplanan sınırlar), AssetPack siper örnekleri, darboğaz koridor, alçak / yüksek siper zinciri, yan yol, rampalı keskin nişancı platformu, görünmeyen düşman girişleri. |
 | **Ses ve müzik** (`Ornek_SesMuzik`) | Ses | Altı zemin şeridi, rüzgârlı bahçe ve su deposu ortam bölgeleri, 12 düğmeli ses tezgâhı (her önemli sesi dünyada çal), 18 m uzaklık testi, gerilim bölgesi ve çatışmayla yükselen müzik. |
 | **Görsel ve sanat** (`Ornek_Sanat`) | Sanat | AssetPack klasörlerinden otomatik dizilen prop galerisi, hazır modüller, aynı ölçüde greybox oda ile sanatlı ikizi, karanlık oda (Işık Bölgesi, arızalı lamba, alarm, leke örnekleri). |
 | **Arayüz** (`Ornek_Arayuz`) | UI | Etkileşim istemi (bas, basılı tut, kilitli), görev ve işaret (toplama sayacı "1 / 3"), telsiz altyazısı ve bildirim (HUD Mesajı), can ve hasar geri bildirimi, silah arayüzü ve isabet işaretleri, menüler. |
 | **Oyun testi** (`Ornek_OyunTesti`) | Çaylak / QA | Test parkuru: koşu, zıplama boşlukları (çukur ve kontrol noktası), tırmanma blokları, çömelme tünelleri, rampa, merdiven ve kule (düşme hasarı), kapı ve silah. Her istasyonda "Ne yap / Beklenen"; beklenen sayılar oyuncu verisinden hesaplanır. Hata bulunca F8. |
+
+**Animatör Parametresi** (`Hadebameyi/Dünya/Animatör Parametresi`): bir Animator parametresini kodsuz sürer. `SetTrue`, `SetFalse`, `Toggle` ve `Fire`'ı düğme, tetik ya da sinyal olayına bağla. AssetPack'in hareketli prop'ları (`09_Hareketli_Hazir`: lazer kapı, bariyer ve sandıkta `Acik`; asansörde `Yukari`; tarette `Ates`) bununla çalışır. "Yanlışken engelle" listesindeki çarpıştırıcılar değer doğruyken kapanır: lazer ışınları kapanınca geçilir. Örnek: Oynanış sahnesinin doğu kanadı.
 
 **HUD Mesajı** (`Hadebameyi/Arayüz/HUD Mesajı`): kod yazmadan bildirim, altyazı ya da hedef yazısı gösterir. `Show()`'u herhangi bir olaya bağla (tetik, düğme, kapı, sinyal); birden çok satır sırayla akar, istersen ses çalar.
 

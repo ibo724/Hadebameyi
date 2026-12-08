@@ -236,7 +236,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         if (fovPunch > 0.01f) motor.SetFovOffset(punchOwner, fovPunch);
         else motor.ClearFovOffset(punchOwner);
         roundPush = Mathf.MoveTowards(roundPush, 0f, dt * 5f);
-        view.Animate(ViewState(slot), dt);
+        if (view != null) view.Animate(ViewState(slot), dt); // null only after a script reload during Play
     }
 
     private ViewmodelState ViewState(Slot slot)

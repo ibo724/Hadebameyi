@@ -8,13 +8,86 @@ using O = OrnekSahneler;
 /// </summary>
 public static class OrnekSahne_Oynanis
 {
+    private const string Moving = "Assets/_JamKit/AssetPack/Prefabs/09_Hareketli_Hazir/";
+
+    /// <summary>
+    /// East wing: AssetPack moving props driven by Animatör Parametresi from buttons and triggers:
+    /// a barrier, a laser door guarding grenades, a chest that opens when you come close, a lift to a ledge.
+    /// </summary>
+    private static void MovingProps(VitrinContext ctx)
+    {
+        O.Floor(ctx, "Zemin_Kanat", new Vector3(13f, 0f, 0f), new Vector2(12f, 14f));
+        O.Wall(ctx, "Kanat_Arka", new Vector3(7f, 0f, -7f), new Vector3(19f, 0f, -7f));
+        O.Wall(ctx, "Kanat_On", new Vector3(11f, 0f, 7f), new Vector3(19f, 0f, 7f));
+        O.Wall(ctx, "Kanat_Dis", new Vector3(19f, 0f, -7f), new Vector3(19f, 0f, 7f));
+
+        // Barrier arm on a button.
+        AnimatorParameter barrier = Animated(ctx, "ANM_AP_Bariyer_Kollu", new Vector3(8f, 0f, -5.5f), 0f, "Acik");
+        Interactable barrierButton = O.Button(ctx, "Dugme_Bariyer", new Vector3(8.2f, 0f, -2.5f), "Bariyeri aç / kapa");
+        UnityEventTools.AddPersistentListener(barrierButton.onInteract, barrier.Toggle);
+
+        // Laser door in a niche: grenades behind the beams.
+        O.Wall(ctx, "Nis_Sol", new Vector3(14.6f, 0f, -7f), new Vector3(14.6f, 0f, -4.6f));
+        O.Wall(ctx, "Nis_Sag", new Vector3(17.4f, 0f, -7f), new Vector3(17.4f, 0f, -4.6f));
+        AnimatorParameter laser = Animated(ctx, "ANM_AP_LazerKapi", new Vector3(16f, 0f, -4.6f), 0f, "Acik");
+        var beams = new System.Collections.Generic.List<Collider>();
+        foreach (Collider c in laser.GetComponentsInChildren<Collider>()) if (c.name == "Beams") beams.Add(c);
+        laser.blockWhileFalse = beams.ToArray();
+        laser.onSound = JamKitAudioSetup.Cue("Elektrik");
+        Interactable laserButton = O.Button(ctx, "Dugme_Lazer", new Vector3(13f, 0f, -3f), "Lazeri kapat / aç");
+        UnityEventTools.AddPersistentListener(laserButton.onInteract, laser.Toggle);
+        Pickup grenades = O.Item(ctx, "Bomba_Lazer", new Vector3(16f, 0.5f, -6f), PickupKind.Grenade, "M_LVL_Tehlike", new Vector3(0.25f, 0.25f, 0.25f));
+        grenades.amount = 2;
+
+        // A chest that opens when the player comes close, with a health pack that appears then.
+        AnimatorParameter chest = Animated(ctx, "ANM_AP_HazineSandigi", new Vector3(17.5f, 0f, 0.5f), -90f, "Acik");
+        TriggerVolume near = O.Volume<TriggerVolume>(ctx, "Sandik_Yakini", new Vector3(16.8f, 1f, 0.5f), new Vector3(3f, 2f, 3f));
+        near.once = false;
+        UnityEventTools.AddPersistentListener(near.onEnter, chest.SetTrue);
+        UnityEventTools.AddPersistentListener(near.onExit, chest.SetFalse);
+        Pickup health = O.Item(ctx, "Can_Sandik", new Vector3(16.3f, 0.5f, 0.5f), PickupKind.Health, "M_LVL_Bitki", new Vector3(0.4f, 0.3f, 0.4f));
+        health.healAmount = 50f;
+        health.gameObject.SetActive(false);
+        UnityEventTools.AddBoolPersistentListener(near.onEnter, health.gameObject.SetActive, true);
+
+        // A lift: stand on it a second and it rises 4 m to the ledge; the button up there sends it down.
+        AnimatorParameter lift = Animated(ctx, "ANM_AP_Asansor_Platform", new Vector3(10.5f, 0f, 4f), 0f, "Yukari");
+        TriggerVolume ride = O.Volume<TriggerVolume>(ctx, "Asansor_Bin", new Vector3(10.5f, 1f, 4f), new Vector3(3.4f, 2f, 3.4f));
+        ride.once = false;
+        ride.staySeconds = 1f;
+        UnityEventTools.AddPersistentListener(ride.onStay, lift.SetTrue);
+        ctx.Box("Cikinti", new Vector3(15.75f, 2f, 4.5f), new Vector3(6.5f, 4f, 5f), "M_LVL_SiperYuksek");
+        Interactable down = O.Button(ctx, "Dugme_Asansor_Asagi", new Vector3(14f, 4f, 3f), "Asansörü indir");
+        UnityEventTools.AddPersistentListener(down.onInteract, lift.SetFalse);
+        Interactable call = O.Button(ctx, "Dugme_Asansor", new Vector3(8f, 0f, 1.2f), "Asansör");
+        UnityEventTools.AddPersistentListener(call.onInteract, lift.Toggle);
+        Pickup ammo = O.Item(ctx, "Cephane_Cikinti", new Vector3(17.5f, 4.6f, 5.5f), PickupKind.Ammo, "M_LVL_Tirmanma", new Vector3(0.3f, 0.2f, 0.2f));
+        ammo.ammo = 60;
+
+        O.Board(ctx, new Vector3(13f, 0f, -1.2f), 0f, "HAREKETLİ PROP'LAR (AssetPack 09)",
+            "Her birinde bir Animator ve tek parametre var: lazer kapı, bariyer, sandık 'Acik'; asansör 'Yukari'.",
+            "Animatör Parametresi bileşeni olaylardan sürer: SetTrue, SetFalse, Toggle, Fire.",
+            "Düğme -> Toggle; yakınlık tetiği -> SetTrue / SetFalse; platformda 1 sn dur -> SetTrue.",
+            "Lazer kapıda 'Yanlışken engelle': ışınlar açıkken geçilmez, kapanınca geçilir.",
+            "Hepsi: Assets/_JamKit/AssetPack/Prefabs/09_Hareketli_Hazir.");
+    }
+
+    private static AnimatorParameter Animated(VitrinContext ctx, string prefab, Vector3 position, float yaw, string parameter)
+    {
+        GameObject go = ctx.Prefab(Moving + prefab + ".prefab", position, yaw);
+        var driver = go.AddComponent<AnimatorParameter>();
+        driver.parameter = parameter;
+        return driver;
+    }
+
     public static void Build(VitrinContext ctx)
     {
         // ---- A: start room ----
         O.Floor(ctx, "Zemin_Baslangic", Vector3.zero, new Vector2(14f, 14f));
         O.Wall(ctx, "Duvar_Arka", new Vector3(-7f, 0f, -7f), new Vector3(7f, 0f, -7f));
         O.Wall(ctx, "Duvar_Sol", new Vector3(-7f, 0f, -7f), new Vector3(-7f, 0f, 7f));
-        O.Wall(ctx, "Duvar_Sag", new Vector3(7f, 0f, -7f), new Vector3(7f, 0f, 7f));
+        O.WallWithDoorway(ctx, "Duvar_Sag", new Vector3(7f, 0f, -7f), new Vector3(7f, 0f, 7f), 0.35f, 2.4f);
+        MovingProps(ctx);
         O.WallWithDoorway(ctx, "Duvar_Arena_Giris", new Vector3(-11f, 0f, 7f), new Vector3(11f, 0f, 7f), 0.5f, 2.2f);
         ctx.Label(ctx.Title, new Vector3(0f, 3.1f, 6.7f), 0f, 0.08f);
 
