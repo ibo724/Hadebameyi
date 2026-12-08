@@ -38,11 +38,11 @@ Hepsi kontrol edildi: GUID'ler sağlam, derleme temiz, 145 test geçiyor, deneti
 | `UI_Ikon_Magnum/Pompali/Sniper/Roketatar/Bicak` (+ Tabanca, Tüfek) | Cephane panelinde elindeki silahın ikonu (`WeaponData.hudIcon`) |
 | `UI_Ikon_BombaUyari` | Yakına düşen bomba uyarısı |
 | `UI_Nisangah_Isabet / KafaIsabet / Oldurme` | İsabet işareti: gövde, kafa (vurgu rengi), öldürme (tehlike rengi, büyük) |
+| `ANM_AP_LazerTuzak`, `ANM_AP_CokenKopru`, `ANM_AP_KepenkKapi` | Oynanış örneğinde başlangıç odasının arkasındaki tuzak koridoru: dönen lazer hasar verir, köprü üstünde 0,5 sn durunca çöker (onar düğmesi), kepenk iki düğmeyle açılır |
 | `AP_WPN_Magnum / Sniper / Bicak` yeniden dışa aktarım | Silah görünüşleri ve toplanabilir çarpıştırıcıları yeni modele göre yeniden kuruldu |
 
 Henüz bağlanmayanlar:
 
-- `ANM_AP_LazerTuzak`, `ANM_AP_CokenKopru`, `ANM_AP_KepenkKapi`: Oynanış örneğine ayrı adımda ekleniyor.
 - `AP_FPS_Kollar`: silah görünüşü yaylı kodla çalışıyor; kollar tutuşa hizalanınca bağlanacak.
 - `AP_PRP_BilgiPanosu_*_Duvar`: şimdilik bütün panolar ayaklı. Duvara asılacak pano çıkarsa kullanılacak.
 

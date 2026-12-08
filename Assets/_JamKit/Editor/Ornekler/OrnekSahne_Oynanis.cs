@@ -72,6 +72,88 @@ public static class OrnekSahne_Oynanis
             "Hepsi: Assets/_JamKit/AssetPack/Prefabs/09_Hareketli_Hazir.");
     }
 
+    /// <summary>
+    /// South corridor behind the spawn: the second set of AssetPack moving props. A spinning laser trap
+    /// (Acik, starts on, hurts on touch), a bridge over a trench that gives way when you stand on it
+    /// (trigger Coktu; a button repairs it with Animator.Rebind) and a shutter gate (Acik) to the reward.
+    /// </summary>
+    private static void TrapCorridor(VitrinContext ctx)
+    {
+        const float half = 3f, start = -7f, end = -25f, pitNear = -12.7f, pitFar = -16.3f, pitDepth = 0.9f;
+        float pitMid = (pitNear + pitFar) * 0.5f;
+        O.Floor(ctx, "Zemin_Tuzak_1", new Vector3(0f, 0f, (start + pitNear) * 0.5f), new Vector2(half * 2f, start - pitNear));
+        O.Floor(ctx, "Zemin_Hendek", new Vector3(0f, -pitDepth, pitMid), new Vector2(half * 2f, pitNear - pitFar));
+        O.Floor(ctx, "Zemin_Tuzak_2", new Vector3(0f, 0f, (pitFar + end) * 0.5f), new Vector2(half * 2f, pitFar - end));
+        ctx.Box("Hendek_On", new Vector3(0f, -pitDepth * 0.5f, pitNear + 0.1f), new Vector3(half * 2f, pitDepth, 0.2f), "M_LVL_Duvar");
+        ctx.Box("Hendek_Arka", new Vector3(0f, -pitDepth * 0.5f, pitFar - 0.1f), new Vector3(half * 2f, pitDepth, 0.2f), "M_LVL_Duvar");
+        ctx.Box("Hendek_Sol", new Vector3(-half, -pitDepth * 0.5f, pitMid), new Vector3(0.25f, pitDepth, pitNear - pitFar), "M_LVL_Duvar");
+        ctx.Box("Hendek_Sag", new Vector3(half, -pitDepth * 0.5f, pitMid), new Vector3(0.25f, pitDepth, pitNear - pitFar), "M_LVL_Duvar");
+        O.Wall(ctx, "Tuzak_Sol", new Vector3(-half, 0f, start), new Vector3(-half, 0f, end));
+        O.Wall(ctx, "Tuzak_Sag", new Vector3(half, 0f, start), new Vector3(half, 0f, end));
+        O.Wall(ctx, "Tuzak_Son", new Vector3(-half, 0f, end), new Vector3(half, 0f, end));
+        ctx.Label("TUZAK KORİDORU\nlazer · çöken köprü · kepenk", new Vector3(0f, 2.95f, start + 0.15f), 180f, 0.04f);
+
+        // Spinning laser: the beam sweeps at 1.1 m, so time the gap; touching it hurts (Hasar Hacmi on the beam).
+        AnimatorParameter laser = Animated(ctx, "ANM_AP_LazerTuzak", new Vector3(0f, 0f, -9.8f), 0f, "Acik");
+        laser.startValue = true;
+        laser.onSound = JamKitAudioSetup.Cue("Elektrik");
+        foreach (BoxCollider beam in laser.GetComponentsInChildren<BoxCollider>())
+        {
+            if (beam.name != "Beams") continue;
+            // The beam hurts instead of blocking. The hurt box is a child (a trigger lives on the Trigger layer,
+            // which the camera does not draw), thicker than the drawn beam so a fast sweep still touches.
+            beam.enabled = false;
+            var hurt = new GameObject("Isin_Hasar");
+            hurt.transform.SetParent(beam.transform, false);
+            var box = hurt.AddComponent<BoxCollider>();
+            box.center = beam.center;
+            box.size = new Vector3(beam.size.x, 0.4f, 0.3f);
+            hurt.AddComponent<Rigidbody>().isKinematic = true; // a moving trigger
+            var burn = hurt.AddComponent<DamageZone>();
+            burn.filter = TriggerFilter.Player;
+            burn.type = DamageType.Environment;
+            burn.damagePerSecond = 60f; // about 15–30 per pass
+            burn.tick = 0.25f;
+        }
+        Interactable laserButton = O.Button(ctx, "Dugme_Lazer_Tuzak", new Vector3(-2.3f, 0f, -7.7f), "Lazer tuzağını kapat / aç");
+        UnityEventTools.AddPersistentListener(laserButton.onInteract, laser.Toggle);
+
+        // Bridge over the trench: stand on it half a second and it gives way (0.9 m drop, jump out at the far end).
+        AnimatorParameter bridge = Animated(ctx, "ANM_AP_CokenKopru", new Vector3(0f, 0f, pitMid), 90f, "Coktu");
+        bridge.onSound = JamKitAudioSetup.Cue("Isabet_Metal");
+        TriggerVolume onBridge = O.Volume<TriggerVolume>(ctx, "Kopru_Ustu", new Vector3(0f, 1f, pitMid), new Vector3(2f, 2f, 3f));
+        onBridge.once = false;
+        onBridge.staySeconds = 0.5f;
+        UnityEventTools.AddPersistentListener(onBridge.onStay, bridge.Fire);
+        Interactable repair = O.Button(ctx, "Dugme_Kopru_Onar", new Vector3(2.3f, 0f, pitNear + 0.9f), "Köprüyü onar");
+        Animator bridgeAnimator = bridge.GetComponentInChildren<Animator>();
+        if (bridgeAnimator != null) UnityEventTools.AddPersistentListener(repair.onInteract, bridgeAnimator.Rebind);
+
+        // Shutter gate to the reward: a button on each side.
+        const float gate = -19f;
+        AnimatorParameter shutter = Animated(ctx, "ANM_AP_KepenkKapi", new Vector3(0f, 0f, gate), 0f, "Acik");
+        shutter.onSound = shutter.offSound = JamKitAudioSetup.Cue("Kapi");
+        O.Wall(ctx, "Kepenk_Sol", new Vector3(-half, 0f, gate), new Vector3(-1.64f, 0f, gate));
+        O.Wall(ctx, "Kepenk_Sag", new Vector3(1.64f, 0f, gate), new Vector3(half, 0f, gate));
+        ctx.Box("Kepenk_Lento", new Vector3(0f, 3.35f, gate), new Vector3(3.28f, 0.3f, 0.25f));
+        Interactable open = O.Button(ctx, "Dugme_Kepenk", new Vector3(2.3f, 0f, gate + 1.2f), "Kepengi aç / kapa");
+        UnityEventTools.AddPersistentListener(open.onInteract, shutter.Toggle);
+        Interactable back = O.Button(ctx, "Dugme_Kepenk_Ic", new Vector3(-2.3f, 0f, gate - 1.2f), "Kepengi aç / kapa");
+        UnityEventTools.AddPersistentListener(back.onInteract, shutter.Toggle);
+
+        Pickup health = O.Item(ctx, "Can_Tuzak", new Vector3(-1f, 0.5f, -23.5f), PickupKind.Health, "M_LVL_Bitki", new Vector3(0.4f, 0.3f, 0.4f));
+        health.healAmount = 50f;
+        Pickup ammo = O.Item(ctx, "Cephane_Tuzak", new Vector3(1f, 0.6f, -23.5f), PickupKind.Ammo, "M_LVL_Tirmanma", new Vector3(0.3f, 0.2f, 0.2f));
+        ammo.ammo = 60;
+
+        O.Board(ctx, new Vector3(0f, 0f, -21.6f), 180f, "TUZAKLAR (AssetPack 09, ikinci set)",
+            "Lazer tuzağı: 'Acik' başta doğru, ışın döner. Işında Hasar Hacmi ve kinematik Rigidbody var.",
+            "Çöken köprü: üstünde 0,5 sn dur -> Tetik Hacmi onStay -> Animatör Parametresi Fire ('Coktu').",
+            "Onar düğmesi -> Animator.Rebind: Animator baştaki durumuna döner, köprü yeniden sağlam.",
+            "Kepenk: iki düğme de Toggle ('Acik'); kepenk çarpıştırıcısı animasyonla birlikte kalkar.",
+            "Hendek 0,9 m: düşersen zıplayıp çıkarsın (zıplama 1,1 m + basamak 0,3 m).");
+    }
+
     private static AnimatorParameter Animated(VitrinContext ctx, string prefab, Vector3 position, float yaw, string parameter)
     {
         GameObject go = ctx.Prefab(Moving + prefab + ".prefab", position, yaw);
@@ -84,7 +166,8 @@ public static class OrnekSahne_Oynanis
     {
         // ---- A: start room ----
         O.Floor(ctx, "Zemin_Baslangic", Vector3.zero, new Vector2(14f, 14f));
-        O.Wall(ctx, "Duvar_Arka", new Vector3(-7f, 0f, -7f), new Vector3(7f, 0f, -7f));
+        O.WallWithDoorway(ctx, "Duvar_Arka", new Vector3(-7f, 0f, -7f), new Vector3(7f, 0f, -7f), 0.5f, 2.4f);
+        TrapCorridor(ctx);
         O.Wall(ctx, "Duvar_Sol", new Vector3(-7f, 0f, -7f), new Vector3(-7f, 0f, 7f));
         O.WallWithDoorway(ctx, "Duvar_Sag", new Vector3(7f, 0f, -7f), new Vector3(7f, 0f, 7f), 0.35f, 2.4f);
         MovingProps(ctx);
