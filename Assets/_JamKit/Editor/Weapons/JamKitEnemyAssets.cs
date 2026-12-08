@@ -291,22 +291,22 @@ public static class JamKitEnemyAssets
             EditorUtility.SetDirty(d);
         }
 
-        SavePrefab("Enemy_Asker", BuildHumanoid(soldier, "Karakter", "Karakter_Ikincil", "Tufek", 1f));
-        SavePrefab("Enemy_Kosucu", BuildHumanoid(rusher, "Tehlike", "Koyu", null, 0.9f));
+        SavePrefab("Enemy_Asker", Dressed(BuildHumanoid(soldier, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
+        SavePrefab("Enemy_Kosucu", Dressed(BuildHumanoid(rusher, "Tehlike", "Koyu", null, 0.9f), "CHR_AP_KorkuGolge", 0.9f));
         SavePrefab("Enemy_Taret", BuildTurret(turret));
         SavePrefab("Enemy_Patlayan", BuildExploder(exploder));
-        SavePrefab("Enemy_Manken", BuildHumanoid(dummy, "Karakter", "Karakter_Ikincil", "Tufek", 1f));
-        SavePrefab("Enemy_Hucumcu", BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f));
-        GameObject marksman = BuildHumanoid(sniper, "Karakter_Ikincil", "Vurgu", "Sniper", 0.97f);
+        SavePrefab("Enemy_Manken", Dressed(BuildHumanoid(dummy, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
+        SavePrefab("Enemy_Hucumcu", Dressed(BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f), "CHR_AP_GuvenlikBotu", 1f));
+        GameObject marksman = Dressed(BuildHumanoid(sniper, "Karakter_Ikincil", "Vurgu", "Sniper", 0.97f), "CHR_AP_KeskinNisanci", 0.95f);
         SavePrefab("Enemy_KeskinNisanci", marksman);
-        GameObject bomber = BuildHumanoid(grenadier, "Karakter", "Tehlike", "Tabanca", 1f);
+        GameObject bomber = Dressed(BuildHumanoid(grenadier, "Karakter", "Tehlike", "Tabanca", 1f), "CHR_AP_PatlayiciMinyon", 1f);
         GrenadeBelt(bomber.GetComponent<EnemyBody>(), 1f);
         SavePrefab("Enemy_Bombaci", bomber);
-        GameObject shielded = BuildHumanoid(shield, "Karakter_Ikincil", "Koyu", "Tabanca", 1f, new Vector3(0.3f, 0.34f, 0.3f));
+        GameObject shielded = Dressed(BuildHumanoid(shield, "Karakter_Ikincil", "Koyu", "Tabanca", 1f, new Vector3(0.3f, 0.34f, 0.3f)), "CHR_AP_AgirZirhli", 1f);
         Shield(shielded.GetComponent<EnemyBody>(), 1f);
         SavePrefab("Enemy_Kalkanli", shielded);
         const float big = 1.18f;
-        GameObject tank = BuildHumanoid(heavy, "Koyu", "Metal", "Tufek", big, null, 1.3f);
+        GameObject tank = Dressed(BuildHumanoid(heavy, "Koyu", "Metal", "Tufek", big, null, 1.3f), "CHR_AP_AgirZirhli", big);
         Armour(tank.GetComponent<EnemyBody>(), big);
         SavePrefab("Enemy_Agir", tank);
         AssetDatabase.SaveAssets();
@@ -372,6 +372,32 @@ public static class JamKitEnemyAssets
     /// sphere collider, a kinematic rigidbody, a character joint for the ragdoll and a hitbox
     /// (head ×2 weak point, torso ×1, limbs ×0.75).
     /// </summary>
+    private const string CharacterFolder = "Assets/_JamKit/AssetPack/Prefabs/08_Karakterler";
+    private static readonly string[] PuppetBodyParts = { "Kemer", "Gogus", "Yelek", "Yuz", "Kask", "Vizor", "Pazu", "Onkol", "El", "Uyluk", "Baldir", "Bot" };
+
+    /// <summary>
+    /// Dresses a puppet in an AssetPack rigged character (CHR_AP_*): the character follows the puppet's
+    /// bones (EnemyRigVisual), its collider is removed so hits land on the puppet's hitboxes.
+    /// </summary>
+    private static void Dress(GameObject root, string character, float s)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{CharacterFolder}/{character}.prefab");
+        if (prefab == null) return; // no AssetPack characters: the plain puppet stays
+        EnemyBody puppet = root.GetComponent<EnemyBody>();
+        var parts = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            if (System.Array.IndexOf(PuppetBodyParts, r.name) >= 0) parts.Add(r);
+        var rig = (GameObject)Object.Instantiate(prefab, root.GetComponent<EnemyBrain>().visual, false);
+        rig.name = "Karakter";
+        rig.transform.localScale = Vector3.one * s;
+        foreach (Collider c in rig.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+        foreach (Renderer r in rig.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        var visual = root.AddComponent<EnemyRigVisual>();
+        visual.rig = rig.transform;
+        visual.puppetParts = parts.ToArray();
+        foreach (Renderer r in parts) r.enabled = false;
+    }
+
     private static GameObject BuildHumanoid(EnemyData data, string bodyRole, string accentRole, string weaponModel, float s,
         Vector3? gunAt = null, float gunScale = 1f)
     {
@@ -573,6 +599,12 @@ public static class JamKitEnemyAssets
             .transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
         for (int i = 0; i < 4; i++)
             Part(puppet.spine, PrimitiveType.Sphere, "Bomba_" + i, new Vector3(-0.15f + i * 0.1f, 0.2f + i * 0.07f, 0.17f) * s, Vector3.one * 0.08f * s, red, false);
+    }
+
+    private static GameObject Dressed(GameObject root, string character, float s)
+    {
+        Dress(root, character, s);
+        return root;
     }
 
     private static GameObject BuildTurret(EnemyData data)

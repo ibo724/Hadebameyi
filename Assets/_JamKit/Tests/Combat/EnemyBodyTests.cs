@@ -115,4 +115,20 @@ public sealed class EnemyBodyTests
         Assert.IsNotNull(vfx.bloodSpray);
         Assert.IsNotNull(vfx.bloodPool);
     }
+
+    [Test]
+    public void Puppets_WearAssetPackCharacters_WithoutExtraColliders()
+    {
+        foreach (string name in new[] { "Enemy_Asker", "Enemy_Hucumcu", "Enemy_KeskinNisanci", "Enemy_Bombaci", "Enemy_Kalkanli", "Enemy_Agir", "Enemy_Kosucu" })
+        {
+            EnemyBrain prefab = JamKitEnemyAssets.Prefab(name);
+            var dress = prefab.GetComponent<EnemyRigVisual>();
+            Assert.IsNotNull(dress, name);
+            Assert.IsNotNull(dress.rig, name);
+            Assert.AreEqual(0, dress.rig.GetComponentsInChildren<Collider>(true).Length, name + ": hits must land on the puppet's hitboxes");
+            Assert.Greater(dress.puppetParts.Length, 10, name);
+            foreach (Renderer r in dress.puppetParts) Assert.IsFalse(r.enabled, name + ": puppet boxes hidden under the character");
+            Assert.IsTrue(dress.rig.Find("Hips") != null, name + ": the character has the shared skeleton");
+        }
+    }
 }

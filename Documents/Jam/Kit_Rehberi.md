@@ -232,6 +232,18 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 - **Karanlık ve fener:** oyuncu karanlık bir Işık Bölgesi'ndeyken ve feneri kapalıyken düşman onu ancak 7 m'den görür (düşman dosyası > Algı > "Karanlıkta görme"). Fener açıksa 30 m'den görür. Fener devriyedeki ya da arayan bir düşmanın yüzüne tutulursa düşman "Işık! Kim var orada?" diye ışığın geldiği yere gider. Örnek: Level tasarımı sahnesindeki karanlık oda.
 - **Düşman ateşini hissetmek:** düşman ateş edince namlusunda kısa alev ve ışık çakar. Iskalanan mermi oyuncunun 1,5 m yakınından geçerse yönlü bir vızıltı (`Cue_Vizilti`) ve hafif kamera sarsıntısı olur. Haykırışlardan önce telsiz cızırtısı (`Cue_Telsiz`) duyulur. Sesleri düşman dosyasındaki "Ses ve haykırışlar" bölümünden değiştir; SFX Lab ön ayarları: Düşman / Mermi vızıltısı, Telsiz cızırtısı.
 - **Haykırışlar** planı duyurur: "Baskı ateşi!", "Yandan dolanıyorum!", "El bombası!", "Bomba! Dağılın!", "Geri çekiliyorum!", "Şarjör!", "İlerliyorum!", "Görüldüm, yer değiştiriyorum!". Takım sırayla konuşur; bomba uyarısı sırayı beklemez. Hepsi düşman dosyasındaki "Ses ve haykırışlar" bölümünde.
+- **Karakter görünümü:** insan biçimli düşmanlar AssetPack'in rig'li karakterlerini giyer:
+
+  | Düşman | Karakter |
+  |---|---|
+  | Asker, Manken | TaktikAsker |
+  | Hücumcu | GuvenlikBotu |
+  | Keskin Nişancı | KeskinNisanci |
+  | Bombacı | PatlayiciMinyon |
+  | Kalkanlı, Ağır | AgirZirhli |
+  | Koşucu | KorkuGolge |
+
+  Karakter Görünümü bileşeni, karakterin kemiklerini her karede kuklanın duruşuna kopyalar: yürüme, nişan, çömelme, vurulma, sendeleme ve ölümde ragdoll. Vuruş bölgeleri, fizik ve parçalanma kuklada kalır; kafa ya da uzuv kopunca karakterin o parçası gizlenir. Kutu kuklayı görmek için prefab'da "Karakter görünümü"nü kapat. Karakter değiştirmek için `JamKitEnemyAssets` içindeki `Dressed(..., "CHR_AP_...")` satırını değiştir ve prefab'ları yeniden kur.
 - **Türler** (`Assets/_JamKit/Enemies/ENM_*`, prefab'lar `Prefabs/Enemies`):
 
   | Tür | Nasıl savaşır | Nasıl yenilir |

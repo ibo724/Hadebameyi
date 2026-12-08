@@ -30,6 +30,9 @@ public sealed class EnemyBody : MonoBehaviour
 
     public static readonly List<EnemyBody> Corpses = new List<EnemyBody>();
 
+    /// <summary>A bone came off (head burst, limb severed): the character dressing hides its part.</summary>
+    public event System.Action<Transform> PartLost;
+
     /// <summary>0..1, set by the AI: how far down behind cover.</summary>
     public float Crouch { get; set; }
     public float CrouchBlend => crouch;
@@ -373,6 +376,7 @@ public sealed class EnemyBody : MonoBehaviour
         AudioService.Play(P.gibSound, at);
         Destroy(head.GetComponent<Joint>());
         head.gameObject.SetActive(false);
+        PartLost?.Invoke(head);
         bHead.severed = true;
         Stump(spine, head.position, Vector3.up);
         Gore.Spurt(spine, spine.InverseTransformDirection(spine.up + direction * 0.3f), 3.5f);
@@ -384,6 +388,7 @@ public sealed class EnemyBody : MonoBehaviour
         b.severed = true;
         foreach (Bone child in bones) if (child.parent == b) child.severed = true;
         Destroy(b.t.GetComponent<Joint>());
+        PartLost?.Invoke(b.t);
         Vector3 joint = b.t.position;
         b.t.SetParent(null, true);
         loose.Add(b.t.gameObject);

@@ -1146,6 +1146,14 @@ public sealed class EnemyBrain : MonoBehaviour
         EnemySquad.MemberDied(this);
         StopAllCoroutines();
         burstRoutine = null;
+        // A hit flash cut short by the death would leave the corpse glowing white.
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null || r is LineRenderer) continue;
+            r.GetPropertyBlock(block);
+            block.SetFloat("_FlashAmount", 0f);
+            r.SetPropertyBlock(block);
+        }
         if (laser != null) laser.enabled = false;
         if (agent != null && agent.enabled) agent.enabled = false;
         if (body == null)
