@@ -90,6 +90,8 @@ public sealed class EnemyData : ScriptableObject
     public string barkAdvance = "İlerliyorum!";
     public string barkManDown = "Adam vuruldu!";
     public string barkRelocate = "Görüldüm, yer değiştiriyorum!";
+    public string barkPlayerReloading = "Şarjör değiştiriyor! Üstüne!";
+    public string barkPlayerWounded = "Yaralandı! Bitirin onu!";
 
     /// <summary>Kit builder bookkeeping: which kit version last filled in this file's defaults.</summary>
     [HideInInspector] public int kitVersion;

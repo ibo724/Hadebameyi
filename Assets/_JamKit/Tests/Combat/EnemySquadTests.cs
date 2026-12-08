@@ -262,4 +262,18 @@ public sealed class EnemySquadTests
         Assert.Less(easy.maxAttackers, hard.maxAttackers);
         Assert.AreEqual(1f, normal.enemyDamage, 1e-4f, "Normal is the data as tuned");
     }
+
+    [Test]
+    public void Tactics_PushWhenThePlayerIsVulnerable()
+    {
+        TacticContext c = Base();
+        c.Advancer = true;
+        c.CanSee = true;
+        c.Distance = 12f;
+        c.PreferredRange = 4.5f;
+        c.Suppression01 = 0.6f;
+        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c), "under fire: cover first");
+        c.PlayerVulnerable = true;
+        Assert.AreEqual(Tactic.Advance, EnemyTactics.Choose(c), "the player reloads: the assault pushes in");
+    }
 }

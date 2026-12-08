@@ -39,6 +39,17 @@ public static class EnemySquad
     /// <summary>How long the player has stayed near LastKnown while the squad fights.</summary>
     public static float PinnedSeconds { get; private set; }
     public static bool PlayerHidden => PlayerCover.Current != null && PlayerCover.Current.Hidden;
+    public static bool PlayerReloading => PlayerWeapons.Current != null && PlayerWeapons.Current.Reloading;
+    public static bool PlayerWounded
+    {
+        get
+        {
+            Health h = PlayerMotor.Current != null ? PlayerMotor.Current.GetComponent<Health>() : null;
+            return h != null && h.Alive && h.Current < h.maximum * 0.3f;
+        }
+    }
+    /// <summary>The moment to push: the player reloads or is badly hurt.</summary>
+    public static bool PlayerVulnerable => PlayerReloading || PlayerWounded;
     public static int Fighting => members.Count;
 
     private static readonly Dictionary<EnemyBrain, SquadRole> roles = new Dictionary<EnemyBrain, SquadRole>();
@@ -47,6 +58,7 @@ public static class EnemySquad
     private static SquadRole[] assigned = new SquadRole[16];
     private static Vector3 pinAnchor;
     private static int lastFrame = -1, appliedDifficulty = -1;
+    private static bool wasReloading, wasWounded;
     private static float nextAssign, nextBark, grenadeLockUntil;
 
     /// <summary>An enemy saw the player here.</summary>
@@ -99,6 +111,8 @@ public static class EnemySquad
             PinnedSeconds = 0f;
         }
         else PinnedSeconds += dt;
+
+        CallOuts();
 
         if (Time.time < nextAssign) return;
         nextAssign = Time.time + ReassignSeconds;
@@ -175,6 +189,29 @@ public static class EnemySquad
         for (int i = 0; i < n; i++) if (result[i] == SquadRole.None) result[i] = SquadRole.Hold;
     }
 
+    /// <summary>Someone who can see the player calls out a weakness the moment it starts; the squad pushes.</summary>
+    private static void CallOuts()
+    {
+        bool reloading = PlayerReloading, wounded = PlayerWounded;
+        string call = null;
+        if (reloading && !wasReloading) call = "reload";
+        else if (wounded && !wasWounded) call = "wounded";
+        wasReloading = reloading;
+        wasWounded = wounded;
+        if (call == null) return;
+        EnemyBrain caller = null;
+        float best = float.MaxValue;
+        foreach (EnemyBrain e in members)
+        {
+            if (!e.SeesPlayer) continue;
+            float d = Flat(e.transform.position - LastKnown).sqrMagnitude;
+            if (d < best) { best = d; caller = e; }
+        }
+        if (caller == null) return;
+        caller.CallOut(call == "reload" ? caller.data.barkPlayerReloading : caller.data.barkPlayerWounded);
+        foreach (EnemyBrain e in members) e.Rethink();
+    }
+
     /// <summary>A squad member died: nearby allies react (shout, flinch, rethink).</summary>
     public static void MemberDied(EnemyBrain dead)
     {
@@ -205,6 +242,7 @@ public static class EnemySquad
         pinAnchor = Vector3.zero;
         lastFrame = -1;
         appliedDifficulty = -1;
+        wasReloading = wasWounded = false;
         nextAssign = nextBark = grenadeLockUntil = 0f;
         GrenadePinSeconds = 3f;
     }

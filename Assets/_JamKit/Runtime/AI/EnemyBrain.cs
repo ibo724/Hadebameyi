@@ -55,6 +55,7 @@ public sealed class EnemyBrain : MonoBehaviour
     /// <summary>0..1: how pinned down it feels from bullets passing close.</summary>
     public float Suppression { get; private set; }
     public int Magazine => magazine;
+    public bool SeesPlayer => canSee;
     public bool InCover => cover != null && Flat(transform.position - cover.transform.position).sqrMagnitude < 0.6f;
 
     private enum FireMode { Aimed, Suppressive, Blind }
@@ -428,6 +429,12 @@ public sealed class EnemyBrain : MonoBehaviour
         nextThink = Mathf.Min(nextThink, Time.time + 0.05f);
     }
 
+    /// <summary>A squad call-out (the player reloads, is hurt): shout it.</summary>
+    public void CallOut(string text) => Shout(text, true);
+
+    /// <summary>Think again on the next frame (the situation changed for the whole squad).</summary>
+    public void Rethink() => nextThink = Mathf.Min(nextThink, Time.time + Random.Range(0.05f, 0.3f));
+
     public void OnAllyDown(Vector3 where, bool shout)
     {
         if (dormant || D.passive) return;
@@ -559,6 +566,7 @@ public sealed class EnemyBrain : MonoBehaviour
             Distance = distance,
             PreferredRange = D.preferredRange,
             ShotsSinceMove = shotsSinceMove,
+            PlayerVulnerable = EnemySquad.PlayerVulnerable,
             RelocateAfterShots = D.relocateAfterShots,
         };
         if (lost > 5f && c.Role == SquadRole.Suppress) c.Role = SquadRole.Hold; // nothing left to pin down

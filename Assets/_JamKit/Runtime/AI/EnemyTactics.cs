@@ -24,6 +24,8 @@ public struct TacticContext
     public Tactic Current;
     public bool CanSee, UsesCover, HasCover, InCover, CoverExposed, Flanked;
     public bool MagazineEmpty, GrenadeThreat, GrenadeReady, WantsFlank, Retreated, Advancer, BlindFire;
+    /// <summary>The player is reloading or badly hurt: the moment to push.</summary>
+    public bool PlayerVulnerable;
     public float Health01, RetreatHealth, Suppression01, SecondsInCover, SecondsSinceSeen, Distance, PreferredRange;
     public int ShotsSinceMove, RelocateAfterShots;
 }
@@ -67,7 +69,9 @@ public static class EnemyTactics
             case Tactic.TakeCover:
                 if (!c.UsesCover || !c.HasCover || c.InCover) return No;
                 if (c.SecondsSinceSeen > HuntAfter && c.Suppression01 < 0.3f && !c.MagazineEmpty) return No;
-                return 45f + (c.CanSee ? 15f : 0f) + c.Suppression01 * 20f + (c.MagazineEmpty ? 35f : 0f);
+                // While the player reloads or bleeds, the open is less dangerous: cover matters less.
+                float danger = c.PlayerVulnerable ? 0.3f : 1f;
+                return 45f + (c.CanSee ? 15f * danger : 0f) + c.Suppression01 * 20f * danger + (c.MagazineEmpty ? 35f : 0f);
             case Tactic.ThrowGrenade:
                 return c.Role == SquadRole.Grenadier && c.GrenadeReady ? 75f : No;
             case Tactic.Relocate:
@@ -81,10 +85,10 @@ public static class EnemyTactics
                 return s;
             }
             case Tactic.Flank:
-                return c.Role == SquadRole.Flank && c.WantsFlank ? 58f : No;
+                return c.Role == SquadRole.Flank && c.WantsFlank ? 58f + (c.PlayerVulnerable ? 10f : 0f) : No;
             case Tactic.Advance:
                 if (!c.Advancer || c.Distance <= c.PreferredRange + 1f) return No;
-                return 52f + (c.CanSee ? 0f : 12f) - c.Suppression01 * 25f;
+                return 52f + (c.CanSee ? 0f : 12f) + (c.PlayerVulnerable ? 25f : 0f) - c.Suppression01 * 25f;
             case Tactic.Suppress:
                 return c.Role == SquadRole.Suppress && !c.CanSee && c.SecondsSinceSeen < 5f ? 56f : No;
             case Tactic.BlindFire:
