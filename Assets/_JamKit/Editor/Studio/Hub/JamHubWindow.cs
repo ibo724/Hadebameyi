@@ -138,15 +138,17 @@ public sealed class JamHubWindow : EditorWindow
 
         EditorGUILayout.Space(4f);
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("AssetPack Katalog Sahnesini Aç (93 Prefab)", GUILayout.Height(24f)))
+        if (GUILayout.Button("AssetPack Katalog Sahnesi", GUILayout.Height(24f)))
         {
             if (File.Exists(Path.Combine(JamStudioStyle.ProjectRoot, JamAssetPackBuilder.CatalogScenePath)))
                 UnityEditor.SceneManagement.EditorSceneManager.OpenScene(JamAssetPackBuilder.CatalogScenePath);
             else
                 JamAssetPackBuilder.BuildCatalogScene();
         }
-        if (GUILayout.Button("Etkin Paleti AssetPack'e Uygula", GUILayout.Height(24f), GUILayout.Width(210f)))
-            JamAssetPackBuilder.ApplyActivePalette();
+        if (GUILayout.Button("Animasyon & Stil Stüdyosu (52 Klip)", GUILayout.Height(24f)))
+            JamAnimationStudioWindow.Open();
+        if (GUILayout.Button("Etkin Paleti AssetPack'e Uygula", GUILayout.Height(24f), GUILayout.Width(195f)))
+            JamAnimationPackBuilder.ApplyStylePreset(JamAnimationPackBuilder.StylePreset.MaketCizgiKlasik);
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.EndVertical();
 

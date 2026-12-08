@@ -113,6 +113,54 @@ class MeshBuilder:
 
         self._merge_temp(tmp, role)
 
+    def tapered_box(self, cx, cy, cz, sx_bot, sz_bot, sx_top, sz_top, height, role="Mat_Karakter", rot_euler_deg=(0.0, 0.0, 0.0), bevel=0.015, segments=1):
+        """
+        Heroic chamfered frustum / tapered block in Unity space (centered at cx, cy, cz).
+        Key anti-slop sculpting primitive for angular armor chests, pauldrons, gauntlets,
+        boots, hoods, and architectural monuments (zero flat boring cubes!).
+        """
+        tmp = bmesh.new()
+        hx0, hz0 = sx_bot * 0.5, sz_bot * 0.5
+        hx1, hz1 = sx_top * 0.5, sz_top * 0.5
+        hy = height * 0.5
+        verts_u = [
+            Vector((-hx0, -hy, -hz0)), Vector((hx0, -hy, -hz0)),
+            Vector((hx0, -hy, hz0)),   Vector((-hx0, -hy, hz0)),
+            Vector((-hx1, hy, -hz1)),  Vector((hx1, hy, -hz1)),
+            Vector((hx1, hy, hz1)),    Vector((-hx1, hy, hz1)),
+        ]
+        bv = [tmp.verts.new(p) for p in verts_u]
+        tmp.faces.new([bv[0], bv[1], bv[2], bv[3]])
+        tmp.faces.new([bv[7], bv[6], bv[5], bv[4]])
+        tmp.faces.new([bv[0], bv[4], bv[5], bv[1]])
+        tmp.faces.new([bv[1], bv[5], bv[6], bv[2]])
+        tmp.faces.new([bv[2], bv[6], bv[7], bv[3]])
+        tmp.faces.new([bv[3], bv[7], bv[4], bv[0]])
+        bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+
+        if bevel > 0.0:
+            min_dim = min(sx_bot, sz_bot, sx_top, sz_top, height)
+            b_amt = min(bevel, min_dim * 0.36)
+            if b_amt > 1e-4:
+                bmesh.ops.bevel(
+                    tmp,
+                    geom=list(tmp.edges),
+                    offset=b_amt,
+                    offset_type='OFFSET',
+                    segments=segments,
+                    profile=0.5,
+                    affect='EDGES',
+                    clamp_overlap=True,
+                )
+
+        rx, ry, rz = [math.radians(a) for a in rot_euler_deg]
+        rot_u = Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Rotation(rz, 4, 'Z')
+        for v in tmp.verts:
+            p = rot_u @ v.co
+            v.co = u2b(p.x + cx, p.y + cy, p.z + cz)
+
+        self._merge_temp(tmp, role)
+
     def cylinder(self, cx, cy, cz, radius, height, axis='Y', segs=16, role="Mat_Metal", bevel_caps=0.0, smooth=False, radius_top=None):
         """Cylinder centered at Unity (cx, cy, cz) aligned along Unity axis ('X', 'Y', or 'Z')."""
         tmp = bmesh.new()
@@ -208,12 +256,56 @@ class MeshBuilder:
                 pass
         tmp.free()
 
-    def build_and_export(self, fbx_path):
-        """Finalizes UVs, normals, materials and exports a Unity-ready FBX file."""
-        reset_scene()
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+    def bake_stylized_vertex_colors(self, bottom_ao=0.66, top_lift=1.06, underside_ao=0.82, world_y_offset=0.0, world_y_range=None):
+        """
+        Bakes 'Hadebameyi Maket-Cizgi' architectural maquette vertex colors into the bmesh:
+        - Ground-contact darkening near mesh min-Y (grounds every object cleanly without baked lightmaps!)
+        - Subtle sunlit crown lift near mesh max-Y
+        - Crisp downward-facing crevice shading + subtle upward bevel highlight
+        Read natively by Jam/Matte shader via _VertexColorStrength!
+        """
+        if not self.bm.verts:
+            return
+        # Note: in Blender space, Unity Y is Blender Z (v.co.z)!
+        if world_y_range is not None:
+            min_y, max_y = world_y_range
+        else:
+            min_y = min(v.co.z + world_y_offset for v in self.bm.verts)
+            max_y = max(v.co.z + world_y_offset for v in self.bm.verts)
+        span_y = max(0.25, max_y - min_y)
 
-        # World-scale box UV projection (1 UV unit = 1 meter) for crisp tiling textures!
+        # Blender 5.2 byte/float color attribute on face corners (loops) exports cleanly to Unity FBX Vertex Colors!
+        col_layer = self.bm.loops.layers.color.verify()
+
+        for f in self.bm.faces:
+            # Face normal in Blender space: f.normal.z == Unity normal.y
+            ny = f.normal.z
+            if ny < -0.25:
+                normal_factor = underside_ao
+            elif ny > 0.65:
+                normal_factor = 1.03
+            else:
+                normal_factor = 0.96 + 0.05 * max(0.0, ny)
+
+            # Slight warm-cool architectural tint variation by facing
+            for loop in f.loops:
+                vy = loop.vert.co.z + world_y_offset
+                t = max(0.0, min(1.0, (vy - min_y) / span_y))
+                # Stronger contact grounding in the lowest 25% of height, smooth lift upward
+                grad = bottom_ao + (top_lift - bottom_ao) * (t ** 0.58)
+                v = max(0.45, min(1.0, grad * normal_factor))
+                # Subtle warm top / cool base shift (architectural maquette feel!)
+                r = max(0.0, min(1.0, v * (0.98 + 0.04 * t)))
+                g = max(0.0, min(1.0, v * (0.99 + 0.02 * t)))
+                b = max(0.0, min(1.0, v * (1.03 - 0.04 * t)))
+                loop[col_layer] = (r, g, b, 1.0)
+
+    def to_blender_object(self, bake_ao=True, world_y_offset=0.0, world_y_range=None):
+        """Finalizes UVs, normals, vertex AO and creates a Blender Mesh Object in the current scene."""
+        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        if bake_ao:
+            self.bake_stylized_vertex_colors(world_y_offset=world_y_offset, world_y_range=world_y_range)
+
         uv_layer = self.bm.loops.layers.uv.verify()
         for f in self.bm.faces:
             n = f.normal
@@ -235,18 +327,25 @@ class MeshBuilder:
 
         obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.scene.collection.objects.link(obj)
+        for role in self.materials:
+            mat = bpy.data.materials.get(role)
+            if mat is None:
+                mat = bpy.data.materials.new(name=role)
+                mat.use_nodes = True
+                col = ROLE_COLORS.get(role, (0.7, 0.7, 0.7, 1.0))
+                bsdf = mat.node_tree.nodes.get("Principled BSDF")
+                if bsdf:
+                    bsdf.inputs["Base Color"].default_value = col
+                    bsdf.inputs["Roughness"].default_value = 0.85
+            obj.data.materials.append(mat)
+        return obj
+
+    def build_and_export(self, fbx_path, bake_ao=True):
+        """Finalizes UVs, normals, stylized vertex colors, materials and exports a Unity-ready FBX file."""
+        reset_scene()
+        obj = self.to_blender_object(bake_ao=bake_ao)
         bpy.context.view_layer.objects.active = obj
         obj.select_set(True)
-
-        for role in self.materials:
-            mat = bpy.data.materials.new(name=role)
-            mat.use_nodes = True
-            col = ROLE_COLORS.get(role, (0.7, 0.7, 0.7, 1.0))
-            bsdf = mat.node_tree.nodes.get("Principled BSDF")
-            if bsdf:
-                bsdf.inputs["Base Color"].default_value = col
-                bsdf.inputs["Roughness"].default_value = 0.85
-            obj.data.materials.append(mat)
 
         os.makedirs(os.path.dirname(fbx_path), exist_ok=True)
         bpy.ops.export_scene.fbx(
@@ -264,5 +363,47 @@ class MeshBuilder:
             use_tspace=False,
             add_leaf_bones=False,
             bake_anim=False,
+            colors_type='SRGB',
         )
-        print(f"EXPORTED: {fbx_path} (verts={len(mesh.vertices)}, polys={len(mesh.polygons)}, mats={self.materials})")
+        print(f"EXPORTED: {fbx_path} (verts={len(obj.data.vertices)}, polys={len(obj.data.polygons)}, mats={self.materials})")
+
+
+def export_multipart_fbx(fbx_path, parts_with_world_y, world_y_range=(0.0, 1.82)):
+    """
+    Exports a multi-part articulated rig (character or animated mechanism) as ONE FBX file
+    where every part mesh sits cleanly at its OWN joint pivot (0,0,0), with guaranteed
+    (0,0,0) rotation, (1,1,1) scale, shared whole-character Maket-Cizgi vertex color AO,
+    and clean Mat_* multi-material slots.
+    parts_with_world_y: list of (MeshBuilder, world_y_offset)
+    """
+    reset_scene()
+    objs = []
+    total_v = 0
+    total_p = 0
+    for mb, wy in parts_with_world_y:
+        obj = mb.to_blender_object(bake_ao=True, world_y_offset=wy, world_y_range=world_y_range)
+        obj.select_set(True)
+        objs.append(obj)
+        total_v += len(obj.data.vertices)
+        total_p += len(obj.data.polygons)
+    if objs:
+        bpy.context.view_layer.objects.active = objs[0]
+    os.makedirs(os.path.dirname(fbx_path), exist_ok=True)
+    bpy.ops.export_scene.fbx(
+        filepath=fbx_path,
+        use_selection=True,
+        global_scale=1.0,
+        apply_unit_scale=True,
+        apply_scale_options='FBX_SCALE_ALL',
+        axis_forward='-Z',
+        axis_up='Y',
+        bake_space_transform=True,
+        object_types={'MESH'},
+        use_mesh_modifiers=True,
+        mesh_smooth_type='FACE',
+        use_tspace=False,
+        add_leaf_bones=False,
+        bake_anim=False,
+        colors_type='SRGB',
+    )
+    print(f"EXPORTED MULTIPART: {fbx_path} (parts={len(objs)}, verts={total_v}, polys={total_p})")
