@@ -19,17 +19,17 @@ public enum CoverKind
 public sealed class PlayerCover : MonoBehaviour
 {
     [Header("Eğilme (Q / E)")]
-    [Range(0f, 25f), Tooltip("Eğilince kameranın yana yatma açısı (derece).")] public float leanAngle = 12f;
-    [Range(0f, 0.9f), Tooltip("Eğilince başın yana kayması (m).")] public float leanDistance = 0.55f;
-    [Min(1f), Tooltip("Eğilme ve doğrulma hızı.")] public float leanSpeed = 8f;
-    [Range(0.2f, 1f), Tooltip("Eğilirken yürüme hızı çarpanı.")] public float leanMoveMultiplier = 0.55f;
+    [DisplayLabel("Eğilme açısı")] [Range(0f, 25f), Tooltip("Eğilince kameranın yana yatma açısı (derece).")] public float leanAngle = 12f;
+    [DisplayLabel("Eğilme kayması")] [Range(0f, 0.9f), Tooltip("Eğilince başın yana kayması (m).")] public float leanDistance = 0.55f;
+    [DisplayLabel("Eğilme hızı")] [Min(1f), Tooltip("Eğilme ve doğrulma hızı.")] public float leanSpeed = 8f;
+    [DisplayLabel("Eğilirken hız")] [Range(0.2f, 1f), Tooltip("Eğilirken yürüme hızı çarpanı.")] public float leanMoveMultiplier = 0.55f;
 
     [Header("Siper")]
-    [Min(0.3f), Tooltip("Önündeki engel bu mesafedeyse siper sayılır (m).")] public float coverReach = 1.1f;
-    [Tooltip("Alçak siper: üst kenarı bu aralıkta (m).")] public Vector2 lowCoverHeight = new Vector2(0.7f, 1.45f);
-    [Min(1f), Tooltip("Bu yükseklikten (m) itibaren yüksek siper.")] public float highCoverHeight = 1.7f;
-    [Min(0f), Tooltip("Üstten bakarken gözün siper kenarından yüksekliği (m).")] public float peekClearance = 0.22f;
-    [Tooltip("Siperdeyken nişan alınca kendiliğinden üstten / yandan bak.")] public bool autoPeek = true;
+    [DisplayLabel("Siper mesafesi")] [Min(0.3f), Tooltip("Önündeki engel bu mesafedeyse siper sayılır (m).")] public float coverReach = 1.1f;
+    [DisplayLabel("Alçak siper yüksekliği")] [Tooltip("Alçak siper: üst kenarı bu aralıkta (m).")] public Vector2 lowCoverHeight = new Vector2(0.7f, 1.45f);
+    [DisplayLabel("Yüksek siper yüksekliği")] [Min(1f), Tooltip("Bu yükseklikten (m) itibaren yüksek siper.")] public float highCoverHeight = 1.7f;
+    [DisplayLabel("Üstten bakma payı")] [Min(0f), Tooltip("Üstten bakarken gözün siper kenarından yüksekliği (m).")] public float peekClearance = 0.22f;
+    [DisplayLabel("Nişanla kendiliğinden bak")] [Tooltip("Siperdeyken nişan alınca kendiliğinden üstten / yandan bak.")] public bool autoPeek = true;
 
     public static PlayerCover Current { get; private set; }
     /// <summary>Cover in front of the player right now.</summary>
