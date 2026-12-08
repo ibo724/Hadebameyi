@@ -28,8 +28,8 @@ Jam süresince ne zaman ne yapacağımızın listesi. Ayrıntılar: `Documents/J
 
 ## Günlük düzen
 
-- **Her sabah:** `git pull`, sonra Unity. Kendi dalında çalış (`isim/konu`).
-- **Öğlen ve akşam:** Halil dalları `main`'e birleştirir (önce `/denetle`). Ardından build alınır ve herkes 10 dakika oynar.
+- **Her sabah:** `git pull upstream main`, sonra Unity. Fork'unda kendi dalında çalış (`isim/konu`), bitince Pull Request aç (README, bölüm 3).
+- **Öğlen ve akşam:** Halil Pull Request'leri `main`'e birleştirir (önce `/denetle`). Ardından build alınır ve herkes 10 dakika oynar.
 - **Hatalar:** oyunda F8. Liste: `Documents/Jam/Hata_Listesi.md`. Sorumlu ve durum sütununu doldur.
 - **Kitte değişiklik:** jam sırasında yalnız hata düzeltmesi. Yeni oyun kodu `_Game`'e yazılır.
 - **AI ile üretilen görsel ve ses:** önce palete, Jam/Matte shader'ına ve atmosfere uydurulur. Uymuyorsa sahneye girmez.

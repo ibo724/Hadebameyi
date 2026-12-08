@@ -35,9 +35,12 @@ mesajlar ekle. Şimdi kurulumun doğru olduğunu kontrol et ve ilk denetimi yap.
 
 | Yaz | Ne olur |
 |---|---|
-| `/denetle` | main ve son denetimden beri güncellenen bütün dallar |
-| `/denetle ayse/silah-sesleri` | Yalnızca o dal (Pull Request'i birleştirmeden önce) |
-| `/denetle tumu` | Bütün dallar |
+| `/denetle` | main ve son denetimden beri güncellenen bütün Pull Request'ler ve dallar |
+| `/denetle 12` | Yalnızca 12 numaralı Pull Request (birleştirmeden önce) |
+| `/denetle halil/konu` | Yalnızca ana depodaki o dal |
+| `/denetle tumu` | Hepsi |
+
+Ekip fork ile çalıştığı için arkadaşların işi ana depoda dal olarak değil, Pull Request olarak görünür; denetleyici onları `origin/pr/<numara>` olarak indirir.
 
 Rapor bölümleri: **Acil**, **Kişilere iletilecekler** (kopyalayıp gönderebileceğin hazır mesajlarla), **Benim düzelttiklerim**, **Birleştirmeye hazır dallar**, **Bilgi**. Raporlar `C:\Projects\Hadebameyi-Denetim\Logs\Denetim\` altında da saklanır.
 

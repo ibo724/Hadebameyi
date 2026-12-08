@@ -8,24 +8,32 @@ Unity 6 ile yapılan, F.E.A.R. tarzı düşmanlara sahip bir FPS prototipinin ü
 
 1. **Unity Hub**'ı kur ve **Unity 6000.3.11f1** sürümünü yükle. Başka sürüm kullanma: proje dosyaları sürüm farkında bozulabilir.
 2. **Git**'i kur (Git for Windows, içinde Git LFS de gelir). Komut satırı istemeyenler **GitHub Desktop** kullanabilir.
-3. Takım liderinden GitHub deposuna davet iste, sonra depoyu klonla:
+3. **Fork al:** GitHub'da `https://github.com/ibo724/Hadebameyi` sayfasında sağ üstteki **Fork** düğmesine bas. Depo, kendi hesabında `kullanici-adin/Hadebameyi` olarak kopyalanır. (Takım lideri bu adımı yapmaz, ana depoda çalışır.)
+4. **Kendi fork'unu klonla** (`kullanici-adin` yerine kendi GitHub adın):
    ```
-   git clone https://github.com/ibo724/Hadebameyi.git
+   git clone https://github.com/kullanici-adin/Hadebameyi.git
    ```
    Klasör yolunda Türkçe karakter ve boşluk olmasın (örnek: `C:\Projects\Hadebameyi`).
-4. Klasörün içinde kurulum betiğini **bir kez** çalıştır. Git LFS'i açar ve Unity'nin sahne birleştiricisini tanıtır:
+5. **Ana depoyu `upstream` adıyla ekle.** Ana depodaki yenilikleri buradan alacaksın:
+   ```
+   cd Hadebameyi
+   git remote add upstream https://github.com/ibo724/Hadebameyi.git
+   ```
+   `git remote -v` yazınca iki satır görmelisin: `origin` (senin fork'un) ve `upstream` (ana depo).
+6. Klasörün içinde kurulum betiğini **bir kez** çalıştır. Git LFS'i açar, ses / görsel / model dosyalarını indirir ve Unity'nin sahne birleştiricisini tanıtır:
    ```
    powershell -ExecutionPolicy Bypass -File .\Tools\Setup-Git.ps1
    ```
-5. Unity Hub → **Add project from disk** → klasörü seç → aç. İlk açılış birkaç dakika sürer.
+   Ses ya da görseller yine de eksik (pembe, sessiz) gelirse: `git lfs pull upstream`.
+7. Unity Hub → **Add project from disk** → klasörü seç → aç. İlk açılış birkaç dakika sürer.
 
 ---
 
 ## 2. Altın kurallar
 
 1. **Bir sahneyi aynı anda yalnız bir kişi düzenler.** Her sahnenin bir sahibi var (`Assets/_Game/Scenes/README.md`). Deneme yapmak için kendi sahneni kullan: `Assets/_Game/Scenes/Sandbox/Sandbox_<Isim>.unity`.
-2. **Sahneye konan her şey önce prefab olur.** İki kişi aynı sahne yerine farklı prefab'lar üzerinde çalışınca çakışma olmaz.
-3. **Başlamadan önce güncelle, bitince gönder.** Sabah ilk iş `pull`, iş bitince `commit` + `push`. Küçük ve sık commit at.
+2. **Sahneye konan her şey önce prefab olur.** İki kişi aynı sahne yerine farklı prefab'lar üzerinde çalışınca çakışma olmaz. Aynı prefab'ı, malzemeyi ya da veri dosyasını farklı sahnelerde **kullanmak** serbesttir. Ama iki kişi aynı asset'i **düzenlerse** sahneler farklı olsa da çakışır: düzenlemeden önce sahibine sor. Asset silmek, adını değiştirmek ya da taşımak onu kullanan herkesi etkiler; önce ekibe haber ver.
+3. **Başlamadan önce güncelle, bitince gönder.** Sabah ilk iş `git pull upstream main`, iş bitince `commit` + `push` + Pull Request. Küçük ve sık commit at.
 4. **Pull ya da dal değiştirmeden önce Unity'de Ctrl+S ile kaydet.** Mümkünse Unity'yi kapat.
 5. **`.meta` dosyalarını her zaman dosyasıyla birlikte commit et.** `.meta` eksik kalırsa başkasının projesinde referanslar kopar.
 6. **Dosya ve klasör adlarında Türkçe karakter ve boşluk kullanma.** `Kapi_Acilis.wav` doğru, `Kapı Açılış.wav` yanlış.
@@ -36,22 +44,41 @@ Unity 6 ile yapılan, F.E.A.R. tarzı düşmanlara sahip bir FPS prototipinin ü
 
 ## 3. Git akışı
 
-- `main` her zaman **açılan ve oynanan** sürümdür. Doğrudan `main`'e commit atma.
-- Herkes kendi dalında çalışır: `isim/konu`. Örnek: `ayse/silah-sesleri`, `mehmet/level01-greybox`.
-- İş bitince dalını `push` et ve GitHub'da **Pull Request** aç. Takım lideri kontrol edip `main`'e birleştirir.
-- Gün içinde `main`'deki yenilikleri kendi dalına al: `git pull origin main`.
+Ekip **fork** ile çalışır. İki depo var:
+
+| Ad | Adres | Ne |
+|---|---|---|
+| `upstream` | `github.com/ibo724/Hadebameyi` | Ana depo. Herkes buradan **çeker**, kimse doğrudan buraya **göndermez**. |
+| `origin` | `github.com/kullanici-adin/Hadebameyi` | Senin fork'un. Sen buraya **gönderirsin**. |
+
+- Ana deponun `main`'i her zaman **açılan ve oynanan** sürümdür. Oraya yalnız Pull Request ile girilir.
+- Fork'unda da her iş için ayrı bir dal aç: `isim/konu`. Örnek: `ayse/silah-sesleri`, `mehmet/level01-greybox`. Aynı anda iki iş açık olabilir ve kendi `main`'in temiz kalır.
+- İş bitince dalını **kendi fork'una** `push` et ve ana depoya **Pull Request** aç. Takım lideri kontrol edip `main`'e birleştirir.
+- Gün içinde ana depodaki yenilikleri dalına al: `git pull upstream main`.
 - Commit mesajı formatı: `[Alan] ne yapıldı`. Örnekler: `[Ses] silah sesleri eklendi`, `[Level] arena greybox`, `[Kod] düşman siper alıyor`, `[UI] ana menü`.
 
-Komut satırı özeti:
+Her yeni iş için (önce Unity'de Ctrl+S, mümkünse Unity'yi kapat):
 ```
 git switch main
-git pull
+git pull upstream main         # ana depodaki son hali al
+git push origin main           # fork'unun main'ini de güncelle (isteğe bağlı)
 git switch -c isim/konu        # yeni iş için yeni dal
 # ... Unity'de çalış, kaydet ...
 git add -A
 git commit -m "[Alan] ne yapıldı"
-git push -u origin isim/konu   # sonra GitHub'da Pull Request aç
+git push -u origin isim/konu   # kendi fork'una gönder
 ```
+
+Pull Request açmak: GitHub'da kendi fork'unun sayfasında çıkan **Compare & pull request** düğmesine bas. Üstteki satır şöyle olmalı:
+
+- **base repository:** `ibo724/Hadebameyi`, **base:** `main` (içine alınacak yer)
+- **head repository:** `kullanici-adin/Hadebameyi`, **compare:** `isim/konu` (getirdiğin iş)
+
+Başlığa commit mesajı gibi `[Alan] ne yapıldı` yaz, **Create pull request**'e bas. Takım lideri düzeltme isterse aynı dalda commit atıp yine `git push` yap; Pull Request kendiliğinden güncellenir. Birleştirildikten sonra yeni iş için yukarıdaki adımlara baştan başla.
+
+GitHub'da fork sayfasındaki **Sync fork → Update branch** düğmesi de fork'unun `main`'ini ana depoya eşitler; ardından bilgisayarında `git pull` yap. İkisi aynı işi görür, `git pull upstream main` daha kısadır.
+
+Takım lideri (Halil) fork kullanmaz: ana depoda `halil/konu` dallarında çalışır, Pull Request'leri inceler ve birleştirir.
 
 ---
 
@@ -75,7 +102,7 @@ Unity'de **Tools → Hadebameyi → Örnek Sahneler**: Oynanış, Level tasarım
 ### Çaylak için başlangıç görevleri
 
 Kolaydan zora, her biri tek başına yapılabilir:
-1. Projeyi kurup açmak, kendi `Sandbox_<Isim>` sahnesini oluşturup commit + push yapmak (Git'i öğrenmek için).
+1. Projeyi kurup açmak, kendi `Sandbox_<Isim>` sahnesini oluşturup commit + push yapmak ve ilk Pull Request'i açmak (Git'i öğrenmek için).
 2. **Oyun testi:** her yeni sürümü oynayıp bulduğu hataları `Documents/Jam/Hata_Listesi.md`'ye yazmak.
 3. Sandbox sahnesinde **Tools → Level Design → Prefab Kütüphanesi** parçalarıyla küçük bir oda kurmak (level designer'a yardım).
 4. Ses sorumlusuyla ses dosyalarını adlandırma kuralına göre düzenleyip içe aktarmak.

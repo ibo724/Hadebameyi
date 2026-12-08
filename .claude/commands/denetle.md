@@ -1,6 +1,6 @@
 ---
 description: Ekip arkadaşlarının gönderdiklerini denetle, güvenli olanları düzelt, takım liderine rapor ver
-argument-hint: "[dal adı | tumu]  (boş: main ve son denetimden beri güncellenen bütün dallar)"
+argument-hint: "[PR numarası | dal adı | tumu]  (boş: main ve son denetimden beri güncellenen Pull Request'ler ile dallar)"
 ---
 
 # Denetim görevi
@@ -24,6 +24,8 @@ Denetim, takım liderinin çalıştığı klasörde değil, ayrı bir **denetim 
 
 ```bash
 git fetch origin --prune
+git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'   # fork'lardan açılan Pull Request'ler
+gh pr list --state open --json number,title,author,headRefName 2>/dev/null   # açık PR'lar (gh yoksa atla)
 mkdir -p Logs/Denetim                           # yerel kayıtlar (git'e girmez)
 cat Logs/Denetim/son_denetim.txt 2>/dev/null   # son denetlenen origin/main; yoksa bu ilk denetim
 git log --oneline <son>..origin/main            # main'e yeni girenler
@@ -31,8 +33,9 @@ git for-each-ref --sort=-committerdate --format='%(refname:short) %(committerdat
 ```
 
 - **main:** `git switch --detach origin/main` ve denetle.
-- **Dallar:** Son denetimden beri güncellenen her `origin/<isim>/<konu>` dalını da denetle. Bunlar birleştirilmeyi bekleyen işlerdir; sorunları `main`'e girmeden yakalamak asıl amaç. Her dal için: `git switch --detach origin/<dal>`, taban = `git merge-base origin/main origin/<dal>`.
-- `$ARGUMENTS` bir dal adıysa yalnız onu, `tumu` ise bütün dalları denetle.
+- **Pull Request'ler:** Ekip fork ile çalışıyor; işleri ana depoda dal olarak değil, Pull Request olarak görünür (`origin/pr/<numara>`). Açık ve son denetimden beri güncellenen her PR'ı denetle. Bunlar birleştirilmeyi bekleyen işlerdir; sorunları `main`'e girmeden yakalamak asıl amaç. Her PR için: `git switch --detach origin/pr/<numara>`, taban = `git merge-base origin/main origin/pr/<numara>`. Raporda PR numarasını ve yazarını yaz.
+- **Dallar:** Ana depodaki `origin/<isim>/<konu>` dalları (takım liderinin ya da fork kullanmayanların) aynı şekilde denetlenir.
+- `$ARGUMENTS` bir sayıysa yalnız o PR'ı, bir dal adıysa yalnız o dalı, `tumu` ise hepsini denetle.
 - LFS dosyaları eksikse `git lfs pull`.
 
 ## 2. Mekanik denetim
@@ -97,8 +100,8 @@ Durum: ✅ Temiz | ⚠️ Uyarılar var | ❌ Acil
 ## Benim düzelttiklerim (dal: denetim/..., onayını bekliyor)
 - ...
 
-## Birleştirmeye hazır dallar
-- <dal>: temiz / şu düzeltilince hazır
+## Birleştirmeye hazır Pull Request'ler ve dallar
+- #<numara> <yazar> (<dal>) ya da <dal>: temiz / şu düzeltilince hazır
 
 ## Bilgi
 - Yeni commit sayısı, kim ne yaptı (birer satır)
