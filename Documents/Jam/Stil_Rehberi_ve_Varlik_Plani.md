@@ -87,7 +87,9 @@ Sonra yapılanlar:
 - **Taret:** `ANM_AP_GuvenlikTaret` görünümünde. Kafa, beynin nişan kafasının altında; Animator kapalı.
 - **Hareketli prop'lar:** Animatör Parametresi bileşeni (`AnimatorParameter`) `Acik` / `Yukari` / `Ates` parametrelerini olaylardan sürüyor. Oynanış örnek sahnesinde bariyer, lazer kapı (ışın çarpıştırıcısı açılıp kapanıyor), sandık ve 4 m'lik asansör çalışıyor.
 - **Görsel ve Sanat örnek sahnesi:** galeride 08–12 numaralı paketler de dizili.
+- **Nişangâh:** `UI_Nisangah_*` silah verisindeki "Nişangâh simgesi" ile bağlandı: tabanca ve magnumda nokta, pompalıda yayılmayla büyüyen halka, roketatarda roket, keskin nişancıda belden atış simgesi.
+- **Düşmanlar:** şarjör değiştirirken kukla (ve karakter) doldurma duruşuna geçiyor.
 - **Bağlanmadı:**
   - `ANM_WPN_*` silah klipleri (silah görünüşü kodla yaylı tepme yapıyor)
-  - `UI_Nisangah_*` sprite'ları (nişangâh yayılmaya göre açılan çizgiler)
+  - isabet sprite'ları
   - Render Graph kontur geçişi (A8)
