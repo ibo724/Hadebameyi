@@ -27,6 +27,9 @@ public sealed class EnemyData : ScriptableObject
     [Min(0f)] public float searchSeconds = 7f;
     [Min(0f), Tooltip("Duyma çarpanı (0 = sağır).")] public float hearing = 1f;
     [Min(0f), Tooltip("Oyuncuyu görünce bu yarıçaptaki arkadaşlarına haber verir (m).")] public float alertShareRadius = 18f;
+    [Min(0f), Tooltip("Karanlıkta (Işık Bölgesi) feneri kapalı oyuncuyu ancak bu mesafeden görür (0 = karanlık fark etmez).")] public float darkSightRange = 7f;
+    [Tooltip("Oyuncunun feneri yüzüne tutulursa fark eder, ışığın geldiği yere bakmaya gider.")] public bool noticesFlashlight = true;
+    public string barkLight = "Işık! Kim var orada?";
 
     [Header("Saldırı")]
     public EnemyAttack attack = EnemyAttack.Hitscan;

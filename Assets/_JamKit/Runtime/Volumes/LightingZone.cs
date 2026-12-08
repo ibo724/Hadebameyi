@@ -17,6 +17,16 @@ public sealed class LightingZone : TriggerVolume
 
     private static readonly int DarknessId = Shader.PropertyToID("_JamDarkness");
     private static readonly List<LightingZone> occupied = new List<LightingZone>();
+
+    /// <summary>The player stands in a dark zone (enemies see them only close by, unless the flashlight is on).</summary>
+    public static bool PlayerInDark
+    {
+        get
+        {
+            foreach (LightingZone z in occupied) if (z != null && z.ambient < 0.5f) return true;
+            return false;
+        }
+    }
     private static int enabledZones;
     private static int appliedFrame = -1;
     private static float current = 1f, currentSun = 1f, lastFade = 1f;

@@ -10,6 +10,46 @@ public static class OrnekSahne_LevelTasarim
 {
     private const string AP = "Assets/_JamKit/AssetPack/Prefabs/02_Siper_Endustriyel/";
 
+    /// <summary>A dark room east of the start with a patrolling soldier: hide in the dark, the torch gives you away.</summary>
+    private static void DarkRoom(VitrinContext ctx)
+    {
+        O.Floor(ctx, "Zemin_Karanlik", new Vector3(30f, 0f, -4f), new Vector2(20f, 16f));
+        O.Wall(ctx, "Karanlik_Arka", new Vector3(20f, 0f, -12f), new Vector3(40f, 0f, -12f));
+        O.Wall(ctx, "Karanlik_On", new Vector3(20f, 0f, 4f), new Vector3(40f, 0f, 4f));
+        O.Wall(ctx, "Karanlik_Dis", new Vector3(40f, 0f, -12f), new Vector3(40f, 0f, 4f));
+        ctx.Box("Karanlik_Tavan", new Vector3(30f, 3.6f, -4f), new Vector3(20.4f, 0.2f, 16.4f));
+        var dark = O.Volume<LightingZone>(ctx, "Karanlik_Bolge", new Vector3(30f, 1.75f, -4f), new Vector3(19.6f, 3.4f, 15.6f));
+        dark.once = false;
+        dark.ambient = 0.06f;
+        ctx.Library("07_Siper/KSA_Kasa_1.5", new Vector3(25f, 0f, -2f));
+        ctx.Library("07_Siper/KSA_Yigin_2Kat", new Vector3(31f, 0f, -8f));
+        ctx.Library("07_Siper/SPR_Alcak_2m", new Vector3(34f, 0f, 0f));
+        ctx.Library("07_Siper/KSA_Kasa_1", new Vector3(37f, 0f, -5f));
+
+        var route = new GameObject("Devriye_Yolu").AddComponent<PatrolRoute>();
+        route.transform.SetParent(ctx.Root, false);
+        route.waitSeconds = 1.5f;
+        foreach (Vector3 p in new[] { new Vector3(23f, 0f, -10f), new Vector3(38f, 0f, -10f), new Vector3(38f, 0f, 2f), new Vector3(28f, 0f, 2f) })
+        {
+            var point = new GameObject("Nokta");
+            point.transform.SetParent(route.transform, false);
+            point.transform.localPosition = p;
+        }
+        GameObject guard = ctx.Prefab(JamKitEnemyAssets.PrefabFolder + "/Enemy_Asker.prefab", new Vector3(23f, 0f, -10f), 90f);
+        if (guard != null)
+        {
+            guard.name = "Devriye_Asker";
+            guard.GetComponent<EnemyBrain>().patrol = route;
+        }
+
+        O.Board(ctx, new Vector3(17.5f, 0f, -9f), 90f, "KARANLIK VE FENER",
+            "Sağdaki karanlık oda (Işık Bölgesi) devriye gezen bir askerle dolu.",
+            "Karanlıkta feneri kapalı oyuncuyu düşman ancak 7 m'den görür.",
+            "Feneri (T) açarsan uzaktan görür; yüzüne tutarsan ışığa doğru gelir.",
+            "Arkasına sessizce geç: V'yi basılı tut, arkadan saplama tek vuruş.",
+            "Ayar: düşman dosyası > Algı > Karanlıkta görme, Feneri fark eder.");
+    }
+
     public static void Build(VitrinContext ctx)
     {
         O.Floor(ctx, "Zemin", new Vector3(0f, 0f, 16f), new Vector2(40f, 60f));
@@ -18,7 +58,8 @@ public static class OrnekSahne_LevelTasarim
         O.Wall(ctx, "Bas_Arka", new Vector3(-20f, 0f, -12f), new Vector3(20f, 0f, -12f));
         O.WallWithDoorway(ctx, "Bas_Sol", new Vector3(-20f, 0f, -12f), new Vector3(-20f, 0f, 4f), 0.45f, 3f);
         ctx.Label("ÖLÇÜ AVLUSU ->", new Vector3(-19.7f, 2.9f, -4.8f), -90f, 0.04f);
-        O.Wall(ctx, "Bas_Sag", new Vector3(20f, 0f, -12f), new Vector3(20f, 0f, 4f));
+        O.WallWithDoorway(ctx, "Bas_Sag", new Vector3(20f, 0f, -12f), new Vector3(20f, 0f, 4f), 0.3f, 2.4f);
+        DarkRoom(ctx);
         // Front wall: the corridor door in the middle and a narrow flank door on the right.
         O.Wall(ctx, "On_1", new Vector3(-20f, 0f, 4f), new Vector3(-1.5f, 0f, 4f));
         O.Wall(ctx, "On_2", new Vector3(1.5f, 0f, 4f), new Vector3(15f, 0f, 4f));

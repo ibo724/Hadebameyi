@@ -229,6 +229,17 @@ public sealed class EnemyBrain : MonoBehaviour
                 ShareAlert();
             }
         }
+        else if (D.noticesFlashlight && target != null && (State == EnemyState.Patrol || State == EnemyState.Search) && LitByFlashlight(target))
+        {
+            // A torch in the face: go and look where it came from.
+            Bark(D.barkLight, 0f);
+            investigatePoint = target.transform.position;
+            State = EnemyState.Investigate;
+            searchUntil = Time.time + D.searchSeconds;
+            SetSpeed(D.walkSpeed * 1.3f);
+            MoveTo(investigatePoint);
+            Face(investigatePoint, 720f);
+        }
         else if (State == EnemyState.Combat && EnemySquad.LastSeenTime > lastSeenTime)
         {
             // Shared knowledge: a squadmate saw the player more recently.
@@ -242,10 +253,36 @@ public sealed class EnemyBrain : MonoBehaviour
         Vector3 from = eye.position;
         Vector3 to = target.EyePosition - Vector3.up * 0.3f;
         Vector3 delta = to - from;
-        if (delta.magnitude > D.sightRange) return false;
         bool engaged = State == EnemyState.Combat || State == EnemyState.Alert;
+        if (delta.magnitude > SightRange(engaged)) return false;
         if (!engaged && Vector3.Angle(Flat(transform.forward), Flat(delta)) > D.fieldOfView * 0.5f) return false;
         return VisiblePart(from, target, out aimPoint);
+    }
+
+    /// <summary>
+    /// How far it sees the player now: in a dark zone only close by, unless the flashlight gives the
+    /// player away; a fight it is already in keeps its eyes a little sharper.
+    /// </summary>
+    private float SightRange(bool engaged)
+    {
+        float range = D.sightRange;
+        if (D.darkSightRange > 0f && !D.stationary && LightingZone.PlayerInDark)
+        {
+            bool lit = Flashlight.Current != null && Flashlight.Current.On;
+            range = lit ? Mathf.Max(range, 30f) : Mathf.Min(range, D.darkSightRange * (engaged ? 1.6f : 1f));
+        }
+        return range;
+    }
+
+    /// <summary>The player's flashlight shines on this enemy's face (from up to its range, in clear view).</summary>
+    private bool LitByFlashlight(PlayerMotor target)
+    {
+        Flashlight light = Flashlight.Current;
+        if (light == null || !light.On || target.ViewCamera == null) return false;
+        Transform cam = target.ViewCamera.transform;
+        Vector3 toMe = eye.position - cam.position;
+        if (toMe.magnitude > light.range || Vector3.Angle(cam.forward, toMe) > light.angle * 0.5f) return false;
+        return Clear(eye.position, target.EyePosition, target.transform);
     }
 
     /// <summary>
