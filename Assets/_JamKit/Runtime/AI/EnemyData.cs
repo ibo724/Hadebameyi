@@ -72,6 +72,7 @@ public sealed class EnemyData : ScriptableObject
     [DisplayLabel("Sendeleme çarpanı")] [Range(0f, 2f), Tooltip("Sendeleme çarpanı: ağır düşman için düşük.")] public float staggerScale = 1f;
     [DisplayLabel("Sinme")] [Range(0f, 1f), Tooltip("Mermi yakından geçince ne kadar sinip eğilir (0 = hiç, 1 = çok).")] public float suppressible = 1f;
     [DisplayLabel("Siper arama yarıçapı")] [Min(2f)] public float coverSearchRadius = 16f;
+    [DisplayLabel("Ayak sesi")] [Range(0f, 2f), Tooltip("Adım sesinin gücü (0 = sessiz). Zemin türüne göre çalar; koşarken daha yüksek.")] public float footstepVolume = 1f;
 
     [Header("Ses ve haykırışlar")]
     [DisplayLabel("Fark etme sesi")] public SoundCue alertSound;

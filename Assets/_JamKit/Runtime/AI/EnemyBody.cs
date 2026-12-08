@@ -57,6 +57,8 @@ public sealed class EnemyBody : MonoBehaviour
     private NavMeshAgent agent;
     private Health health;
     private float shieldOpen;
+    private int lastStep;
+    private readonly RaycastHit[] groundHits = new RaycastHit[4];
     private float phase, crouch, aim, staggerUntil, staggerMeter, attackT = 1f, fireKick, deathTime;
     private Vector3 knockback;
     private EnemyBrain brain;
@@ -138,6 +140,12 @@ public sealed class EnemyBody : MonoBehaviour
         float speed = new Vector2(local.x, local.z).magnitude;
         float move = Mathf.Clamp01(speed / 2.5f);
         phase += speed / Mathf.Max(0.2f, stepLength) * Mathf.PI * dt;
+        int step = Mathf.FloorToInt(phase / Mathf.PI);
+        if (step != lastStep)
+        {
+            lastStep = step;
+            if (move > 0.15f) Footstep(move);
+        }
         crouch = Mathf.MoveTowards(crouch, Staggered ? 0.3f : Mathf.Clamp01(Crouch), dt * 4f);
         aim = Mathf.MoveTowards(aim, Aiming ? 1f : 0f, dt * 5f);
         attackT = Mathf.Min(1f, attackT + dt / 0.35f);
@@ -202,6 +210,20 @@ public sealed class EnemyBody : MonoBehaviour
             float angle = b.offset.magnitude;
             if (angle > 0.01f) b.t.localRotation *= Quaternion.AngleAxis(angle, b.offset / angle);
         }
+    }
+
+    /// <summary>One foot down: the ground's footstep sound in 3D, louder when running.</summary>
+    private void Footstep(float move)
+    {
+        float volume = brain != null && brain.data != null ? brain.data.footstepVolume : 1f;
+        if (volume <= 0f) return;
+        Vector3 from = transform.position + Vector3.up * 0.5f;
+        int count = Physics.RaycastNonAlloc(from, Vector3.down, groundHits, 1.5f, GameLayers.SightMask, QueryTriggerInteraction.Ignore);
+        Collider ground = null;
+        float nearest = float.MaxValue;
+        for (int i = 0; i < count; i++)
+            if (groundHits[i].distance < nearest && !groundHits[i].transform.IsChildOf(transform)) { nearest = groundHits[i].distance; ground = groundHits[i].collider; }
+        AudioService.PlayStep(SurfaceAudio.Footstep(ground), transform.position, volume * Mathf.Lerp(0.55f, 1f, move));
     }
 
     private static void Pose(Bone b, float x, float y, float z)

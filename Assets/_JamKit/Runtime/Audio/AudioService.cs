@@ -57,6 +57,25 @@ public sealed class AudioService : MonoBehaviour
         return s != null ? s.PlayInternal(cue, position, follow) : null;
     }
 
+    /// <summary>
+    /// A footstep (or other frequent sound) of someone else at a position: always 3D, scaled in volume,
+    /// and outside the cue's cooldown so many walkers do not swallow each other's (or the player's) steps.
+    /// </summary>
+    public static AudioSource PlayStep(SoundCue cue, Vector3 position, float volumeScale = 1f)
+    {
+        AudioService s = Instance;
+        if (s == null || cue == null) return null;
+        float last = cue.lastPlayTime;
+        AudioSource source = s.PlayInternal(cue, position, null, false, true);
+        cue.lastPlayTime = last;
+        if (source != null)
+        {
+            source.spatialBlend = 1f;
+            source.volume *= volumeScale;
+        }
+        return source;
+    }
+
     /// <summary>Plays a cue without position (UI, stingers, the player's own sounds).</summary>
     public static AudioSource Play2D(SoundCue cue)
     {
@@ -97,11 +116,11 @@ public sealed class AudioService : MonoBehaviour
 
     public static float LinearToDecibel(float linear) => linear <= 0.0001f ? -80f : Mathf.Max(-80f, 20f * Mathf.Log10(linear));
 
-    private AudioSource PlayInternal(SoundCue cue, Vector3 position, Transform follow, bool force2D = false)
+    private AudioSource PlayInternal(SoundCue cue, Vector3 position, Transform follow, bool force2D = false, bool ignoreCooldown = false)
     {
         if (cue == null || !cue.HasClips) return null;
         // The cooldown stops one-shots from stacking; loops (sirens, hums) may start together.
-        if (!cue.loop && Time.unscaledTime - cue.lastPlayTime < cue.cooldown) return null;
+        if (!ignoreCooldown && !cue.loop && Time.unscaledTime - cue.lastPlayTime < cue.cooldown) return null;
         AudioSource source = Take(cue.priority);
         if (source == null) return null;
         cue.lastPlayTime = Time.unscaledTime;

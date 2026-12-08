@@ -40,7 +40,7 @@ public static class JamKitEnemyAssets
     }
 
     /// <summary>Bumped when a kit update adds data defaults; older files get them once, tuned values stay.</summary>
-    public const int KitVersion = 4;
+    public const int KitVersion = 5;
 
     /// <summary>Every enemy prefab with its Turkish name and one line on how to beat it (Vitrin gallery, docs).</summary>
     public static readonly (string prefab, string title, string tip)[] Types =
@@ -242,7 +242,11 @@ public static class JamKitEnemyAssets
             d.staggerScale = 0.8f;
             d.suppressible = 0.15f;
             d.barkSpotted = "Kalkan önde!";
-        }, d => d.attackSound = JamKitAudioSetup.Cue("Atis_Tabanca"));
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Tabanca");
+            d.footstepVolume = 1.25f;
+        });
         EnemyData heavy = Data("ENM_Agir", d =>
         {
             d.displayName = "Ağır";
@@ -268,7 +272,11 @@ public static class JamKitEnemyAssets
             d.suppressible = 0f;
             d.barkSpotted = "Yağdırıyorum!";
             d.barkSuppress = "Başını kaldırtmıyorum!";
-        }, d => d.attackSound = JamKitAudioSetup.Cue("Atis_Taramali"));
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Taramali");
+            d.footstepVolume = 1.5f; // the heavy is heard before it is seen
+        });
 
         foreach (EnemyData d in new[] { soldier, rusher, turret, exploder, dummy, assault, sniper, grenadier, shield, heavy })
         {
