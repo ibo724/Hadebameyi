@@ -110,6 +110,13 @@ public static class JamKitHudBuilder
         RectTransform arcRect = UiBuild.Rect(t, "HasarYonu", c, c, c, Vector2.zero, new Vector2(360f, 360f));
         hud.damageArc = UiBuild.Image(arcRect, arc, UiBuild.WithAlpha(danger, 0f));
 
+        // Grenade warning: a pulsing "!" around the crosshair, pointing at a live grenade nearby.
+        RectTransform grenade = UiBuild.Rect(t, "BombaUyarisi", c, c, c, Vector2.zero, new Vector2(46f, 46f));
+        hud.grenadeIcon = UiBuild.Image(grenade, disc, danger);
+        UiBuild.Text(UiBuild.Stretch(grenade, "Yazi"), font, "!", 34f, text, TextAlignmentOptions.Center);
+        hud.grenadeWarning = grenade.gameObject.AddComponent<CanvasGroup>();
+        hud.grenadeWarning.alpha = 0f;
+
         // Interaction prompt with hold ring.
         RectTransform prompt = UiBuild.Rect(t, "Istem", c, c, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(620f, 52f));
         hud.promptRoot = prompt.gameObject;

@@ -31,6 +31,8 @@ public sealed class HudController : MonoBehaviour
     public CanvasGroup subtitleGroup;
     public TextMeshProUGUI subtitleText;
     public Image damageArc;
+    [Tooltip("Yakında canlı bomba varken nişangâhın çevresinde bombanın yönünü gösterir.")] public CanvasGroup grenadeWarning;
+    public Image grenadeIcon;
     [Tooltip("Yaralanınca kızaran ekran kenarı.")] public Image painVignette;
     public CanvasGroup hitMarker;
     [Tooltip("Siperdeyken görünen simge.")] public Image coverIcon;
@@ -111,6 +113,7 @@ public sealed class HudController : MonoBehaviour
         UpdateToast();
         if (subtitleGroup != null) subtitleGroup.alpha = Mathf.MoveTowards(subtitleGroup.alpha, Time.unscaledTime < subtitleUntil ? 1f : 0f, dt * 5f);
         UpdateDamage(player);
+        UpdateGrenadeWarning(player);
         if (hitMarker != null)
         {
             hitMarker.alpha = Mathf.MoveTowards(hitMarker.alpha, Time.unscaledTime < hitUntil ? 1f : 0f, dt * 12f);
@@ -201,6 +204,32 @@ public sealed class HudController : MonoBehaviour
         float alpha = Mathf.Clamp01((damageUntil - Time.unscaledTime) / 0.6f);
         damageArc.color = UiBuild.WithAlpha(dangerColor, alpha * 0.9f);
         if (alpha > 0f && player != null) damageArc.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -(damageAngle - player.transform.eulerAngles.y));
+    }
+
+    /// <summary>The nearest live grenade within its blast radius (+3 m) of the player: shown around the crosshair, pulsing.</summary>
+    private void UpdateGrenadeWarning(PlayerMotor player)
+    {
+        if (grenadeWarning == null) return;
+        Projectile nearest = null;
+        float best = float.MaxValue;
+        if (player != null)
+            foreach (Projectile p in Projectile.Live)
+            {
+                if (p == null || !p.Explosive || p.fuse <= 0f || p.Owner == player.gameObject) continue;
+                float d = Vector3.Distance(p.transform.position, player.transform.position);
+                if (d < p.explosionRadius + 3f && d < best) { best = d; nearest = p; }
+            }
+        if (nearest == null)
+        {
+            grenadeWarning.alpha = Mathf.MoveTowards(grenadeWarning.alpha, 0f, Time.unscaledDeltaTime * 6f);
+            return;
+        }
+        Vector3 to = nearest.transform.position - player.transform.position;
+        Vector3 forward = player.ViewCamera != null ? player.ViewCamera.transform.forward : player.transform.forward;
+        float angle = Vector3.SignedAngle(new Vector3(forward.x, 0f, forward.z), new Vector3(to.x, 0f, to.z), Vector3.up) * Mathf.Deg2Rad;
+        float radius = 150f;
+        ((RectTransform)grenadeWarning.transform).anchoredPosition = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;
+        grenadeWarning.alpha = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 14f);
     }
 
     private void UpdateMarker(PlayerMotor player)
