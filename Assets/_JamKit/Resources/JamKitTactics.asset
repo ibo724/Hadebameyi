@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 573b17157afe5124ea343b04e374c34c, type: 3}
+  m_Name: JamKitTactics
+  m_EditorClassIdentifier: JamKit::TacticsProfile
+  weights:
+    takeCover: 45
+    coverWhenSeen: 15
+    coverWhenSuppressed: 20
+    coverWhenEmpty: 35
+    vulnerableCoverFactor: 0.3
+    relocateFlanked: 70
+    relocateExposed: 62
+    relocateAfterShots: 68
+    relocateBored: 40
+    maxCoverSeconds: 9
+    engageSeen: 50
+    engageUnseen: 22
+    engageInCover: 8
+    suppress: 56
+    suppressMemory: 5
+    blindFire: 48
+    blindFirePerSuppression: 20
+    blindFireThreshold: 0.5
+    flank: 58
+    advance: 52
+    advanceUnseen: 12
+    advanceSuppressed: 25
+    advanceVulnerable: 25
+    flankVulnerable: 10
+    huntAfter: 4
+    retreat: 85
+    reloadInCover: 80
+    reloadInOpen: 55
+    throwGrenade: 75
+    evadeGrenade: 95
+    stickiness: 8

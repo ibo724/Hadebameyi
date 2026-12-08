@@ -221,7 +221,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   - bombadan kaç, bomba at
   - kimse 4 sn oyuncuyu görmezse siperi bırakıp son görülen yere git, aramada yelpaze gibi dağıl
 
-  Puanlar `EnemyTactics.Score` içinde, tek tek sayılar.
+  Puanlar **Taktik ağırlıkları** dosyasında (Silah ve Vuruş Atölyesi > Düşman türleri), kod açmadan değişir.
 - **Gerçekçi atış:** düşman oyuncunun görünen parçasına nişan alır (göğüs, kafa, kalça, diz sırasıyla); alçak siperin arkasındaysan yalnız kafan hedeftir, siper mermiyi gerçekten keser. Arkadaşı ateş hattındaysa ateş etmez; mermileri arkadaşına işlemez (bombası ise işler).
 - **Baskı:** oyuncunun mermisi yakından geçen düşman siner, alçak siperde çömelir, isabeti düşer; arkadaşı ölünce yakındakiler irkilir ve "Adam vuruldu!" diye bağırır.
 - **Zayıf anı kollamak:** oyuncu şarjör değiştirmeye başlayınca ya da canı %30'un altına inince, onu gören en yakın düşman "Şarjör değiştiriyor! Üstüne!" ya da "Yaralandı! Bitirin onu!" diye bağırır ve bütün takım yeniden düşünür. O anda siper daha az çekici olur: hücumcular ilerler, kuşatıcılar hızlanır, ötekiler açıkta ateşe devam eder. Yazılar düşman dosyasında.
@@ -265,6 +265,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   - **Ön ayar:** ad yaz, Kaydet. Dosya `Assets/_JamKit/Weapons/OnAyarlar/` altına gider ve oradan yüklenir.
   - **Varsayılana dön:** yalnız kit silahları için; model ve sesler değişmez.
   - **Eline ver** ve **Poligona git** Play'de çalışır.
+- **Taktik ağırlıkları** (Düşman türleri sekmesinin en üstü; `Assets/_JamKit/Resources/JamKitTactics.asset`): bütün düşmanların taktik puanları. Her düşman yarım saniyede bir taktikleri puanlar ve en yükseğini seçer. Siper puanlarını artırınca düşmanlar daha çok saklanır, ilerleme ve kuşatmayı artırınca daha saldırgan olurlar. "Varsayılana dön" kitin ayarına döndürür.
 - **Düşman türleri sekmesi:**
   - Türün açıklaması ve seri hasarı.
   - Oyuncunun tek başına ne kadar dayandığı.

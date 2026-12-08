@@ -14,14 +14,14 @@ public sealed class DifficultyProfile : ScriptableObject
     [Serializable]
     public sealed class Level
     {
-        public string name = "Normal";
-        [Range(0.1f, 3f), Tooltip("Düşman hasarı çarpanı.")] public float enemyDamage = 1f;
-        [Range(0.3f, 3f), Tooltip("Düşman atış sapması çarpanı (küçük = isabetli).")] public float enemySpread = 1f;
-        [Range(0.3f, 3f), Tooltip("Düşmanın oyuncuyu görünce tepki süresi çarpanı.")] public float enemyReaction = 1f;
-        [Range(0.3f, 3f), Tooltip("Keskin nişancının lazerle kilitlenme süresi çarpanı.")] public float sniperAim = 1f;
-        [Range(0.3f, 3f), Tooltip("Düşman canı çarpanı.")] public float enemyHealth = 1f;
-        [Range(1, 6), Tooltip("Aynı anda ateş edebilen en çok düşman.")] public int maxAttackers = 2;
-        [Range(0.3f, 3f), Tooltip("Düşmanın bomba bekleme süresi çarpanı (büyük = seyrek bomba).")] public float grenadeCooldown = 1f;
+        [DisplayLabel("Ad")] public string name = "Normal";
+        [DisplayLabel("Düşman hasarı")] [Range(0.1f, 3f), Tooltip("Düşman hasarı çarpanı.")] public float enemyDamage = 1f;
+        [DisplayLabel("Düşman sapması")] [Range(0.3f, 3f), Tooltip("Düşman atış sapması çarpanı (küçük = isabetli).")] public float enemySpread = 1f;
+        [DisplayLabel("Düşman tepki süresi")] [Range(0.3f, 3f), Tooltip("Düşmanın oyuncuyu görünce tepki süresi çarpanı.")] public float enemyReaction = 1f;
+        [DisplayLabel("Keskin nişancı kilitlenme")] [Range(0.3f, 3f), Tooltip("Keskin nişancının lazerle kilitlenme süresi çarpanı.")] public float sniperAim = 1f;
+        [DisplayLabel("Düşman canı")] [Range(0.3f, 3f), Tooltip("Düşman canı çarpanı.")] public float enemyHealth = 1f;
+        [DisplayLabel("Aynı anda ateş eden")] [Range(1, 6), Tooltip("Aynı anda ateş edebilen en çok düşman.")] public int maxAttackers = 2;
+        [DisplayLabel("Bomba bekleme")] [Range(0.3f, 3f), Tooltip("Düşmanın bomba bekleme süresi çarpanı (büyük = seyrek bomba).")] public float grenadeCooldown = 1f;
     }
 
     public Level[] levels =

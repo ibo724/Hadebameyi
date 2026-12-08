@@ -25,7 +25,8 @@ public sealed class WeaponWorkshopWindow : EditorWindow
     private readonly List<EnemyBrain> enemies = new List<EnemyBrain>();
     private WeaponData weapon;
     private EnemyBrain enemy;
-    private Editor weaponEditor, enemyEditor, feelEditor, difficultyEditor;
+    private Editor weaponEditor, enemyEditor, feelEditor, difficultyEditor, tacticsEditor;
+    private bool showTactics;
     private float distance = 10f;
     private bool aimed = true, recoilAimed, showAll = true;
     private string presetName = "Benim";
@@ -48,6 +49,7 @@ public sealed class WeaponWorkshopWindow : EditorWindow
         DestroyImmediate(enemyEditor);
         DestroyImmediate(feelEditor);
         DestroyImmediate(difficultyEditor);
+        DestroyImmediate(tacticsEditor);
     }
 
     // Live numbers while playing.
@@ -340,6 +342,7 @@ public sealed class WeaponWorkshopWindow : EditorWindow
 
     private void DrawEnemies()
     {
+        DrawTactics();
         EditorGUILayout.BeginHorizontal();
         listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(170f));
         foreach (EnemyBrain e in enemies)
@@ -393,7 +396,7 @@ public sealed class WeaponWorkshopWindow : EditorWindow
         if (d != null)
         {
             EditorGUILayout.Space(6f);
-            EditorGUILayout.HelpBox("Takım rolleri EnemySquad'da, taktiklerin puanları EnemyTactics.cs'te (Score). Zırh ve kalkan prefab'daki Vuruş Bölgesi'nin \"Zırh ve kalkan\" bölümünde.", MessageType.None);
+            EditorGUILayout.HelpBox("Taktik puanları üstteki 'Taktik ağırlıkları'nda (bütün düşmanlar), bu türe özel davranış aşağıda 'Taktik' bölümünde. Zırh ve kalkan prefab'daki Vuruş Bölgesi'nin \"Zırh ve kalkan\" bölümünde.", MessageType.None);
             showAll = EditorGUILayout.Foldout(showAll, "Bütün ayarlar", true);
             if (showAll)
             {
@@ -401,6 +404,31 @@ public sealed class WeaponWorkshopWindow : EditorWindow
                 enemyEditor.OnInspectorGUI();
             }
         }
+    }
+
+    /// <summary>The tactic weights every enemy shares: how much they love cover, how hard they push.</summary>
+    private void DrawTactics()
+    {
+        TacticsProfile profile = JamKitEnemyAssets.EnsureTactics();
+        EditorGUILayout.BeginHorizontal();
+        showTactics = EditorGUILayout.Foldout(showTactics, "Taktik ağırlıkları (bütün düşmanlar): siper sevgisi, saldırganlık, baskı", true);
+        if (GUILayout.Button("Varsayılana dön", GUILayout.Width(110f))
+            && EditorUtility.DisplayDialog("Taktik ağırlıkları", "Bütün taktik puanları kitin varsayılanına dönsün mü?", "Döndür", "Vazgeç"))
+        {
+            Undo.RecordObject(profile, "Taktik ağırlıkları");
+            profile.weights = new TacticWeights();
+            EditorUtility.SetDirty(profile);
+        }
+        EditorGUILayout.EndHorizontal();
+        if (!showTactics) return;
+        EditorGUILayout.HelpBox("Her düşman yarım saniyede bir bütün taktikleri puanlar, en yükseği seçer. Siper puanlarını artır: düşmanlar daha çok saklanır. " +
+            "İlerleme ve kuşatmayı artır: daha saldırgan olurlar. Play'de değiştir, hemen etkiler.", MessageType.None);
+        var so = new SerializedObject(profile);
+        SerializedProperty weights = so.FindProperty("weights");
+        weights.isExpanded = true;
+        EditorGUILayout.PropertyField(weights, new GUIContent("Puanlar"), true);
+        so.ApplyModifiedProperties();
+        EditorGUILayout.Space(6f);
     }
 
     private static void Spawn(EnemyBrain prefab, bool dormant)
@@ -431,8 +459,16 @@ public sealed class WeaponWorkshopWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.LabelField("Can ve tepki yeni doğan düşmanlarda, hasar ve isabet hemen değişir.", EditorStyles.miniLabel);
         EditorGUILayout.Space(4f);
-        Editor.CreateCachedEditor(profile, null, ref difficultyEditor);
-        difficultyEditor.OnInspectorGUI();
+        var so = new SerializedObject(profile);
+        SerializedProperty levels = so.FindProperty("levels");
+        for (int i = 0; i < levels.arraySize; i++)
+        {
+            SerializedProperty level = levels.GetArrayElementAtIndex(i);
+            level.isExpanded = true;
+            EditorGUILayout.PropertyField(level, new GUIContent(profile.levels[i].name), true);
+            EditorGUILayout.Space(4f);
+        }
+        so.ApplyModifiedProperties();
         EditorGUILayout.EndScrollView();
     }
 

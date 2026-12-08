@@ -660,7 +660,7 @@ public sealed class EnemyBrain : MonoBehaviour
                 if (Tactic != Tactic.Retreat) TryAttack(target, distance, 1.6f); // shoots on the move, less accurately
                 break;
             case Tactic.Engage:
-                if (!canSee && lost > EnemyTactics.HuntAfter && D.aimTime <= 0f)
+                if (!canSee && lost > TacticsProfile.Active.huntAfter && D.aimTime <= 0f)
                 {
                     // Lost for a while: leave cover and hunt the last known spot.
                     ReleaseCover();

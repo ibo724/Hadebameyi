@@ -66,33 +66,33 @@ public sealed class EnemySquadTests
     {
         TacticContext c = Base();
         c.CanSee = true;
-        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c), "seen in the open: get to cover");
+        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c, EnemyTactics.Defaults), "seen in the open: get to cover");
 
         c.InCover = true;
-        Assert.AreEqual(Tactic.Engage, EnemyTactics.Choose(c), "in cover: peek and shoot");
+        Assert.AreEqual(Tactic.Engage, EnemyTactics.Choose(c, EnemyTactics.Defaults), "in cover: peek and shoot");
 
         c.Flanked = true;
-        Assert.AreEqual(Tactic.Relocate, EnemyTactics.Choose(c), "the player got around the cover");
+        Assert.AreEqual(Tactic.Relocate, EnemyTactics.Choose(c, EnemyTactics.Defaults), "the player got around the cover");
         c.Flanked = false;
 
         c.Suppression01 = 0.9f;
         c.CanSee = false;
-        Assert.AreEqual(Tactic.BlindFire, EnemyTactics.Choose(c), "pinned down: fire over the top without looking");
+        Assert.AreEqual(Tactic.BlindFire, EnemyTactics.Choose(c, EnemyTactics.Defaults), "pinned down: fire over the top without looking");
         c.Suppression01 = 0f;
 
         c.MagazineEmpty = true;
-        Assert.AreEqual(Tactic.Reload, EnemyTactics.Choose(c), "reload in cover");
+        Assert.AreEqual(Tactic.Reload, EnemyTactics.Choose(c, EnemyTactics.Defaults), "reload in cover");
         c.InCover = false;
-        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c), "empty in the open: cover first, then reload");
+        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c, EnemyTactics.Defaults), "empty in the open: cover first, then reload");
         c.MagazineEmpty = false;
 
         c.Health01 = 0.2f;
-        Assert.AreEqual(Tactic.Retreat, EnemyTactics.Choose(c));
+        Assert.AreEqual(Tactic.Retreat, EnemyTactics.Choose(c, EnemyTactics.Defaults));
         c.Retreated = true;
-        Assert.AreNotEqual(Tactic.Retreat, EnemyTactics.Choose(c), "falls back only once");
+        Assert.AreNotEqual(Tactic.Retreat, EnemyTactics.Choose(c, EnemyTactics.Defaults), "falls back only once");
 
         c.GrenadeThreat = true;
-        Assert.AreEqual(Tactic.EvadeGrenade, EnemyTactics.Choose(c), "a grenade at its feet beats everything");
+        Assert.AreEqual(Tactic.EvadeGrenade, EnemyTactics.Choose(c, EnemyTactics.Defaults), "a grenade at its feet beats everything");
     }
 
     [Test]
@@ -101,32 +101,32 @@ public sealed class EnemySquadTests
         TacticContext c = Base();
         c.InCover = true;
         c.Role = SquadRole.Suppress;
-        Assert.AreEqual(Tactic.Suppress, EnemyTactics.Choose(c), "player hidden: keep their head down");
+        Assert.AreEqual(Tactic.Suppress, EnemyTactics.Choose(c, EnemyTactics.Defaults), "player hidden: keep their head down");
         c.SecondsSinceSeen = 8f;
-        Assert.AreNotEqual(Tactic.Suppress, EnemyTactics.Choose(c), "no point pinning a spot nobody has seen for long");
+        Assert.AreNotEqual(Tactic.Suppress, EnemyTactics.Choose(c, EnemyTactics.Defaults), "no point pinning a spot nobody has seen for long");
 
         c = Base();
         c.InCover = true;
         c.Role = SquadRole.Grenadier;
         c.GrenadeReady = true;
-        Assert.AreEqual(Tactic.ThrowGrenade, EnemyTactics.Choose(c));
+        Assert.AreEqual(Tactic.ThrowGrenade, EnemyTactics.Choose(c, EnemyTactics.Defaults));
 
         c = Base();
         c.InCover = true;
         c.Role = SquadRole.Flank;
         c.WantsFlank = true;
-        Assert.AreEqual(Tactic.Flank, EnemyTactics.Choose(c));
+        Assert.AreEqual(Tactic.Flank, EnemyTactics.Choose(c, EnemyTactics.Defaults));
 
         c = Base();
         c.Advancer = true;
         c.InCover = true;
         c.Distance = 15f;
         c.PreferredRange = 4.5f;
-        Assert.AreEqual(Tactic.Advance, EnemyTactics.Choose(c), "the assault closes in cover to cover");
+        Assert.AreEqual(Tactic.Advance, EnemyTactics.Choose(c, EnemyTactics.Defaults), "the assault closes in cover to cover");
 
         c = Base();
-        c.SecondsSinceSeen = EnemyTactics.HuntAfter + 2f;
-        Assert.AreNotEqual(Tactic.TakeCover, EnemyTactics.Choose(c), "lost the player: hunt instead of hiding");
+        c.SecondsSinceSeen = EnemyTactics.Defaults.huntAfter + 2f;
+        Assert.AreNotEqual(Tactic.TakeCover, EnemyTactics.Choose(c, EnemyTactics.Defaults), "lost the player: hunt instead of hiding");
     }
 
     [Test]
@@ -272,8 +272,21 @@ public sealed class EnemySquadTests
         c.Distance = 12f;
         c.PreferredRange = 4.5f;
         c.Suppression01 = 0.6f;
-        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c), "under fire: cover first");
+        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c, EnemyTactics.Defaults), "under fire: cover first");
         c.PlayerVulnerable = true;
-        Assert.AreEqual(Tactic.Advance, EnemyTactics.Choose(c), "the player reloads: the assault pushes in");
+        Assert.AreEqual(Tactic.Advance, EnemyTactics.Choose(c, EnemyTactics.Defaults), "the player reloads: the assault pushes in");
+    }
+
+    [Test]
+    public void TacticWeights_ShipInResources_AndDriveTheChoice()
+    {
+        TacticsProfile profile = JamKitEnemyAssets.EnsureTactics();
+        Assert.AreSame(profile, Resources.Load<TacticsProfile>(TacticsProfile.ResourcePath));
+        TacticContext c = Base();
+        c.CanSee = true;
+        var cowards = new TacticWeights { takeCover = 200f };
+        var bold = new TacticWeights { takeCover = 0f, coverWhenSeen = 0f };
+        Assert.AreEqual(Tactic.TakeCover, EnemyTactics.Choose(c, cowards));
+        Assert.AreEqual(Tactic.Engage, EnemyTactics.Choose(c, bold), "weights change habits without code");
     }
 }
