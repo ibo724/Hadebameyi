@@ -146,11 +146,11 @@ Transform:
   - {fileID: 453248988141462823}
   - {fileID: 6326578802866539424}
   - {fileID: 5958443112143127830}
-  - {fileID: 2283963717005027634}
+  - {fileID: 409839062504841983}
   - {fileID: 1529964083586491188}
   m_Father: {fileID: 163857861241068773}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2239352932887803531
+--- !u!1 &2084034189083178948
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -158,7 +158,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2283963717005027634}
+  - component: {fileID: 409839062504841983}
   m_Layer: 13
   m_Name: Goz
   m_TagString: Untagged
@@ -166,13 +166,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2283963717005027634
+--- !u!4 &409839062504841983
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2239352932887803531}
+  m_GameObject: {fileID: 2084034189083178948}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.05, z: 0.45}
@@ -255,7 +255,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: JamKit::EnemyBrain
   data: {fileID: 11400000, guid: 2eb3fa384e1851e47b6043bf8cd93867, type: 2}
   patrol: {fileID: 0}
-  eye: {fileID: 2283963717005027634}
+  eye: {fileID: 409839062504841983}
   muzzle: {fileID: 1529964083586491188}
   visual: {fileID: 1586742124692556823}
   barkLabel: {fileID: 2132585957576574298}

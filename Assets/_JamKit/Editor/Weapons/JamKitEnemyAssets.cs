@@ -251,6 +251,8 @@ public static class JamKitEnemyAssets
             d.reloadSound = JamKitAudioSetup.Cue("Sarjor_Tak");
             d.grenadeSound = JamKitAudioSetup.Cue("Patlama");
             d.grenadeBounceSound = JamKitAudioSetup.Cue("Bomba_Sekme");
+            d.barkSound = JamKitAudioSetup.Cue("Telsiz");
+            d.whizSound = JamKitAudioSetup.Cue("Vizilti");
             EditorUtility.SetDirty(d);
         }
 

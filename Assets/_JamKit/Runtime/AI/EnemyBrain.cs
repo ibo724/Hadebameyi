@@ -71,7 +71,8 @@ public sealed class EnemyBrain : MonoBehaviour
     private LDCoverPoint cover;
     private Projectile threat;
     private LineRenderer tracer, laser;
-    private float tracerUntil;
+    private GameObject flash;
+    private float tracerUntil, flashUntil, nextWhiz;
     private Coroutine burstRoutine;
     private readonly RaycastHit[] hits = new RaycastHit[12];
     private readonly Vector3[] parts = new Vector3[4];
@@ -101,6 +102,7 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         tracer = Line("Iz", 0.025f, new Color(1f, 0.45f, 0.3f));
         if (D.aimTime > 0f) laser = Line("Lazer", 0.03f, D.laserColor * 4f); // HDR: glows under bloom
+        if (D.attack == EnemyAttack.Hitscan) flash = MuzzleFlash();
     }
 
     private LineRenderer Line(string name, float width, Color color)
@@ -114,6 +116,31 @@ public sealed class EnemyBrain : MonoBehaviour
         line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         line.enabled = false;
         return line;
+    }
+
+    /// <summary>A short glow and light at the muzzle: the player sees who is shooting.</summary>
+    private GameObject MuzzleFlash()
+    {
+        var root = new GameObject("Namlu_Alevi");
+        root.transform.SetParent(muzzle, false);
+        GameObject glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        Destroy(glow.GetComponent<Collider>());
+        glow.transform.SetParent(root.transform, false);
+        glow.transform.localScale = new Vector3(0.14f, 0.14f, 0.3f);
+        glow.transform.localPosition = new Vector3(0f, 0f, 0.1f);
+        var material = new Material(VfxConfig.Find("Universal Render Pipeline/Unlit"));
+        material.SetColor("_BaseColor", new Color(1f, 0.7f, 0.35f) * 5f);
+        var r = glow.GetComponent<Renderer>();
+        r.sharedMaterial = material;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var light = root.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 5f;
+        light.intensity = 3f;
+        light.color = new Color(1f, 0.75f, 0.45f);
+        light.shadows = LightShadows.None;
+        root.SetActive(false);
+        return root;
     }
 
     private void OnEnable()
@@ -179,6 +206,7 @@ public sealed class EnemyBrain : MonoBehaviour
             if (cam != null) barkLabel.transform.rotation = Quaternion.LookRotation(barkLabel.transform.position - cam.transform.position);
         }
         if (tracer.enabled && Time.time > tracerUntil) tracer.enabled = false;
+        if (flash != null && flash.activeSelf && Time.time > flashUntil) flash.SetActive(false);
     }
 
     // ---- Perception ----
@@ -293,7 +321,7 @@ public sealed class EnemyBrain : MonoBehaviour
         State = EnemyState.Alert;
         reactUntil = Time.time + (sawTarget ? D.reaction : D.reaction * 0.5f);
         AudioService.Play(D.alertSound, transform.position);
-        Bark(sawTarget ? D.barkSpotted : D.barkHurt, 0f);
+        if (Bark(sawTarget ? D.barkSpotted : D.barkHurt, 0f) && sawTarget) AudioService.Play(D.barkSound, eye.position);
         Stop();
     }
 
@@ -887,6 +915,12 @@ public sealed class EnemyBrain : MonoBehaviour
         if (D.magazine > 0) magazine--;
         AudioService.Play(D.attackSound, from);
         if (body != null) body.OnFire();
+        if (flash != null && mode != FireMode.Blind)
+        {
+            flash.SetActive(true);
+            flash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+            flashUntil = Time.time + 0.05f;
+        }
         float spread = D.spread * spreadScale * (1f + Suppression * 0.8f);
         Vector3 forward = (aim - from).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
@@ -901,7 +935,12 @@ public sealed class EnemyBrain : MonoBehaviour
             RaycastHit best = default;
             for (int i = 0; i < count; i++)
                 if (!hits[i].transform.IsChildOf(transform) && !IsAlly(hits[i].collider) && hits[i].distance < nearest) { nearest = hits[i].distance; best = hits[i]; }
-            if (nearest == float.MaxValue) continue;
+            if (nearest == float.MaxValue)
+            {
+                NearMiss(target, from, direction, D.attackRange * 1.5f);
+                continue;
+            }
+            if (!best.transform.IsChildOf(target.transform)) NearMiss(target, from, direction, best.distance);
             end = best.point;
             Damage.Apply(best.collider, new DamageInfo(D.damage, DamageType.Bullet, gameObject, best.point, direction, 1f));
             if (Damage.Find(best.collider) == null) ImpactEffects.Hit(best, false); // marks only on the world, never on a body
@@ -910,6 +949,21 @@ public sealed class EnemyBrain : MonoBehaviour
         tracer.SetPosition(1, end);
         tracer.enabled = true;
         tracerUntil = Time.time + 0.05f;
+    }
+
+    /// <summary>A bullet that missed the player close by: a whiz past the ear and a flinch of the camera.</summary>
+    private void NearMiss(PlayerMotor target, Vector3 from, Vector3 direction, float length)
+    {
+        if (target == null || Time.time < nextWhiz) return;
+        Vector3 ear = target.EyePosition;
+        float along = Vector3.Dot(ear - from, direction);
+        if (along < 2f || along > length) return;
+        Vector3 closest = from + direction * along;
+        float miss = Vector3.Distance(ear, closest);
+        if (miss > 1.5f) return;
+        nextWhiz = Time.time + 0.07f;
+        AudioService.Play(D.whizSound, closest);
+        CameraShake.Add(0.06f * (1f - miss / 1.5f));
     }
 
     // ---- Grenades ----
@@ -1113,15 +1167,16 @@ public sealed class EnemyBrain : MonoBehaviour
     private void Shout(string text, bool important)
     {
         if (string.IsNullOrEmpty(text) || !EnemySquad.TryBark(important)) return;
-        Bark(text, important ? -10f : 0f);
+        if (Bark(text, important ? -10f : 0f)) AudioService.Play(D.barkSound, eye.position);
     }
 
-    private void Bark(string text, float minGap)
+    private bool Bark(string text, float minGap)
     {
-        if (barkLabel == null || string.IsNullOrEmpty(text) || Time.time < nextBark - 1f + minGap) return;
+        if (barkLabel == null || string.IsNullOrEmpty(text) || Time.time < nextBark - 1f + minGap) return false;
         barkLabel.text = text;
         barkUntil = Time.time + 1.6f;
         nextBark = Time.time + 2.5f;
+        return true;
     }
 
     private void FlashBody(float amount)

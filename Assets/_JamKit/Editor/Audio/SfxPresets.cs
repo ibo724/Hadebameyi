@@ -47,6 +47,8 @@ public static class SfxPresets
         yield return ("Nişancı/Öldürme onayı", KillConfirm);
         yield return ("Nişancı/Parçalanma", Gib);
         yield return ("Oyuncu/Kalp atışı", Heartbeat);
+        yield return ("Düşman/Mermi vızıltısı", Whiz);
+        yield return ("Düşman/Telsiz cızırtısı", Radio);
         yield return ("Nişancı/Tüfek", Rifle);
         yield return ("Nişancı/Pompalı", Shotgun);
         yield return ("Nişancı/Roket fırlatma", Rocket);
@@ -481,6 +483,28 @@ public static class SfxPresets
         p.Add(SfxSource.Sine, 58f, 0.9f, 0.004f, 0.11f).Glide(42f, 0.08f);
         p.Add(SfxSource.Noise, 0f, 0.2f, 0.004f, 0.05f).Low(150f);
         p.Add(SfxSource.Sine, 52f, 0.65f, 0.004f, 0.1f, 0.2f).Glide(38f, 0.08f);
+        return p;
+    }
+
+    /// <summary>A bullet passing the ear: a fast, falling hiss with a thin whistle.</summary>
+    private static SfxPatch Whiz()
+    {
+        var p = P("Vizilti", SfxCategory.Weapon, 0.22f, 93);
+        p.Add(SfxSource.Noise, 0f, 0.7f, 0.012f, 0.1f).Band(1800f, 7000f).Lfo(55f, 0.3f);
+        p.Add(SfxSource.Sine, 2400f, 0.18f, 0.01f, 0.09f).Glide(900f, 0.1f);
+        p.Add(SfxSource.Noise, 0f, 0.25f, 0.002f, 0.03f, 0.01f).High(4000f);
+        return p;
+    }
+
+    /// <summary>A radio key-up before an enemy shout: click, crackle, short tone.</summary>
+    private static SfxPatch Radio()
+    {
+        var p = P("Telsiz", SfxCategory.UI, 0.35f, 94);
+        p.drive = 0.55f;
+        p.Add(SfxSource.Noise, 0f, 0.5f, 0.0005f, 0.006f).High(2000f);
+        p.Add(SfxSource.Noise, 0f, 0.45f, 0.004f, 0.16f, 0.01f).Band(900f, 3200f).Lfo(38f, 0.7f);
+        p.Add(SfxSource.Square, 1250f, 0.08f, 0.002f, 0.05f, 0.02f);
+        p.Add(SfxSource.Noise, 0f, 0.35f, 0.0005f, 0.008f, 0.24f).High(2000f);
         return p;
     }
 

@@ -71,6 +71,8 @@ public sealed class EnemyData : ScriptableObject
 
     [Header("Ses ve haykırışlar")]
     public SoundCue alertSound, attackSound, hurtSound, deathSound, reloadSound;
+    [Tooltip("Haykırırken çalar (telsiz cızırtısı): planı oyuncu kulağıyla da duyar.")] public SoundCue barkSound;
+    [Tooltip("Mermisi oyuncunun yakınından geçince çalar (vızıltı).")] public SoundCue whizSound;
     public string barkSpotted = "Orada!";
     public string barkLost = "Nereye gitti?";
     public string barkFlank = "Yandan dolanıyorum!";

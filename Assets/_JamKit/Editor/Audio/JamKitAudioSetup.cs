@@ -74,6 +74,8 @@ public static class JamKitAudioSetup
         ("Nişancı/Öldürme onayı", "Oldurme", 0.7f, 1, 0f),
         ("Nişancı/Parçalanma", "Parcalanma", 0.85f, 2, 1f),
         ("Oyuncu/Kalp atışı", "Kalp_Atisi", 0.8f, 1, 0f),
+        ("Düşman/Mermi vızıltısı", "Vizilti", 0.75f, 3, 1f),
+        ("Düşman/Telsiz cızırtısı", "Telsiz", 0.4f, 3, 1f),
         ("Dünya/Fener düğmesi", "Fener_Dugme", 0.5f, 1, 0f),
         ("Dünya/Elektrik cızırtısı", "Elektrik", 0.5f, 2, 1f),
         ("Dünya/Siren döngüsü", "Siren", 0.45f, 1, 1f),

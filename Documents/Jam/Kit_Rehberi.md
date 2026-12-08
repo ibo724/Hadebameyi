@@ -224,6 +224,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   Puanlar `EnemyTactics.Score` içinde, tek tek sayılar.
 - **Gerçekçi atış:** düşman oyuncunun görünen parçasına nişan alır (göğüs, kafa, kalça, diz sırasıyla); alçak siperin arkasındaysan yalnız kafan hedeftir, siper mermiyi gerçekten keser. Arkadaşı ateş hattındaysa ateş etmez; mermileri arkadaşına işlemez (bombası ise işler).
 - **Baskı:** oyuncunun mermisi yakından geçen düşman siner, alçak siperde çömelir, isabeti düşer; arkadaşı ölünce yakındakiler irkilir ve "Adam vuruldu!" diye bağırır.
+- **Düşman ateşini hissetmek:** düşman ateş edince namlusunda kısa alev ve ışık çakar. Iskalanan mermi oyuncunun 1,5 m yakınından geçerse yönlü bir vızıltı (`Cue_Vizilti`) ve hafif kamera sarsıntısı olur. Haykırışlardan önce telsiz cızırtısı (`Cue_Telsiz`) duyulur. Sesleri düşman dosyasındaki "Ses ve haykırışlar" bölümünden değiştir; SFX Lab ön ayarları: Düşman / Mermi vızıltısı, Telsiz cızırtısı.
 - **Haykırışlar** planı duyurur: "Baskı ateşi!", "Yandan dolanıyorum!", "El bombası!", "Bomba! Dağılın!", "Geri çekiliyorum!", "Şarjör!", "İlerliyorum!", "Görüldüm, yer değiştiriyorum!". Takım sırayla konuşur; bomba uyarısı sırayı beklemez. Hepsi düşman dosyasındaki "Ses ve haykırışlar" bölümünde.
 - **Türler** (`Assets/_JamKit/Enemies/ENM_*`, prefab'lar `Prefabs/Enemies`):
 
