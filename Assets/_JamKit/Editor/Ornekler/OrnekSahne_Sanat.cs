@@ -26,12 +26,16 @@ public static class OrnekSahne_Sanat
                  {
                      ("02_Siper_Endustriyel", "Siper ve endüstriyel"), ("03_Ofis_Etkilesim", "Ofis ve etkileşim"),
                      ("04_DisMekan_Silah", "Dış mekân"), ("06_Tema_Korku_BilimKurgu", "Korku ve bilimkurgu"),
+                     ("08_Karakterler", "Karakterler (rig'li)"), ("09_Hareketli_Hazir", "Hareketli nesneler"),
+                     ("10_YerIsareti_Detay", "Yer işareti ve detay"), ("11_Tabela_Isaret", "Tabela ve işaret"),
+                     ("12_Mimari_Boss_Avlu", "Boss arenası ve avlu"),
                  })
             z = Row(ctx, folder, title, z) + 2.5f;
         O.Board(ctx, new Vector3(6f, 0f, -3f), 0f, "PROP GALERİSİ",
             "AssetPack'teki her prop, klasör klasör (Assets/_JamKit/AssetPack/Prefabs).",
             "Sahneye koymak: Hızlı Yerleştirme Paleti (Tools > Hadebameyi > Level) ya da sürükle bırak.",
-            "Siper olanlar 'Otomatik rol ata' ile düşmana da siper olur.");
+            "Siper olanlar 'Otomatik rol ata' ile düşmana da siper olur.",
+            "Karakterler ve hareketli nesneler kendi animasyonlarıyla oynar: Animasyon ve Stil Stüdyosu.");
 
         // ---- Ready-made rooms ----
         z += 4f;
