@@ -13,19 +13,20 @@ using UnityEngine;
 public sealed class JamAnimationAndStyleTests
 {
     [Test]
-    public void AllSixtyTwoStylizedAnimationClipsExistWithValidCurvesAndDurations()
+    public void AllSeventyFiveStylizedAnimationClipsExistWithValidCurvesAndDurations()
     {
         int charClips = AssertClipFolder(JamAnimationPackBuilder.CharAnimFolder, 22);
-        int wpnClips = AssertClipFolder(JamAnimationPackBuilder.WeaponAnimFolder, 12);
-        int worldClips = AssertClipFolder(JamAnimationPackBuilder.WorldAnimFolder, 20);
+        int wpnClips = AssertClipFolder(JamAnimationPackBuilder.WeaponAnimFolder, 15);
+        int worldClips = AssertClipFolder(JamAnimationPackBuilder.WorldAnimFolder, 30);
         int uiClips = AssertClipFolder(JamAnimationPackBuilder.UiAnimFolder, 8);
-        Assert.GreaterOrEqual(charClips + wpnClips + worldClips + uiClips, 62, "Toplam en az 62 stilize animasyon klibi olmalı.");
+        Assert.GreaterOrEqual(charClips + wpnClips + worldClips + uiClips, 75, "Toplam en az 75 stilize animasyon klibi olmalı.");
 
         var charCtrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(JamAnimationPackBuilder.CharControllerPath);
         Assert.IsNotNull(charCtrl, "AC_AP_Karakter.controller eksik.");
         Assert.GreaterOrEqual(charCtrl.layers[0].stateMachine.states.Length, 21, "Karakter AnimatorController tüm durumları içermeli.");
 
         Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<AnimatorController>(JamAnimationPackBuilder.WeaponControllerPath), "AC_AP_Silah.controller eksik.");
+        Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<AnimatorController>(JamAnimationPackBuilder.FpsArmsControllerPath), "AC_AP_FPS_Kollar.controller eksik.");
         Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<AnimatorController>(JamAnimationPackBuilder.UiControllerPath), "AC_AP_UI.controller eksik.");
     }
 
@@ -69,7 +70,7 @@ public sealed class JamAnimationAndStyleTests
     public void AllAnimatedHeroPropsPack9Pack10AndPack11PassIntegrityAndLdCompliance()
     {
         string[] animGuids = AssetDatabase.FindAssets("t:Prefab", new[] { JamAnimationPackBuilder.AnimPropPrefabsFolder });
-        Assert.GreaterOrEqual(animGuids.Length, 10, "En az 10 hareketli hero prop prefab'ı olmalı.");
+        Assert.GreaterOrEqual(animGuids.Length, 13, "En az 13 hareketli hero prop prefab'ı olmalı.");
         foreach (string guid in animGuids)
         {
             var pf = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
@@ -80,12 +81,14 @@ public sealed class JamAnimationAndStyleTests
             Assert.Greater(pf.GetComponentsInChildren<Collider>(true).Length, 0, $"Collider eksik: {pf.name}");
         }
 
-        // Verify Pack 10 Crosshair/Hitmarker Sprites (24 total UI sprites) & 12 Framed Wayfinding Signs!
+        // Verify ALL 31 UI Sprites (22 icons + 8 crosshairs/hitmarkers + damage arc) & 15 Framed Wayfinding/Range Signs!
         string[] uiSpriteGuids = AssetDatabase.FindAssets("t:Sprite", new[] { JamAnimationPackBuilder.UiSpritesFolder });
-        Assert.GreaterOrEqual(uiSpriteGuids.Length, 24, "UI klasöründe en az 24 Sprite (16 ikon + 8 nişangah/isabet) olmalı.");
+        Assert.GreaterOrEqual(uiSpriteGuids.Length, 31, "UI klasöründe en az 31 Sprite (silah ikonları + nişangah/öldürme + bomba uyarı) olmalı.");
 
         string[] signGuids = AssetDatabase.FindAssets("t:Prefab", new[] { JamAnimationPackBuilder.SignPrefabsFolder });
-        Assert.GreaterOrEqual(signGuids.Length, 12, "En az 12 çerçeveli yönlendirme tabelası prefab'ı olmalı.");
+        Assert.GreaterOrEqual(signGuids.Length, 15, "En az 15 çerçeveli tabela (12 yönlendirme + 3 poligon mesafe) olmalı.");
+        foreach (string dist in new[] { "AP_SGN_Mesafe_10m", "AP_SGN_Mesafe_25m", "AP_SGN_Mesafe_50m" })
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"{JamAnimationPackBuilder.SignPrefabsFolder}/{dist}.prefab"), $"Mesafe tabelası eksik: {dist}");
         foreach (string guid in signGuids)
         {
             var pf = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
@@ -94,9 +97,39 @@ public sealed class JamAnimationAndStyleTests
             Assert.GreaterOrEqual(pf.GetComponentsInChildren<MeshRenderer>(true).Length, 2, $"Tabela çerçeve+yüz eksik: {pf.name}");
         }
 
-        // Verify Pack 9 (16 prefabs) + Pack 11 (12 prefabs) integrity, Vertex Color AO & LD compliance!
+        // Verify Pack 9 (16), Pack 11 (12) & Pack 13 P0 Library Twins (11) integrity, Vertex Color AO & LD compliance!
         AssertStaticPackFolder(JamAnimationPackBuilder.LandmarkPrefabsFolder, 16);
         AssertStaticPackFolder(JamAnimationPackBuilder.Pack11PrefabsFolder, 12);
+        AssertStaticPackFolder(JamAnimationPackBuilder.Pack13PrefabsFolder, 11);
+
+        // Verify Claude's P0-P3 exact named requests!
+        var btnCol = AssetDatabase.LoadAssetAtPath<GameObject>($"{JamAnimationPackBuilder.Pack14PrefabsFolder}/AP_ETK_DugmeKolonu.prefab");
+        Assert.IsNotNull(btnCol, "AP_ETK_DugmeKolonu eksik.");
+        Assert.IsNotNull(btnCol.transform.Find("Dugme"), "AP_ETK_DugmeKolonu içinde ayrı Dugme parçası eksik.");
+        Assert.IsNotNull(btnCol.GetComponent<Animator>()?.runtimeAnimatorController, "AP_ETK_DugmeKolonu AnimatorController eksik.");
+
+        var dummy = AssetDatabase.LoadAssetAtPath<GameObject>($"{JamAnimationPackBuilder.Pack14PrefabsFolder}/AP_PRP_HedefManken.prefab");
+        Assert.IsNotNull(dummy, "AP_PRP_HedefManken eksik.");
+        Transform hinge = dummy.transform.Find("Mentese");
+        Assert.IsNotNull(hinge, "AP_PRP_HedefManken içinde Mentese kemiği eksik.");
+        Assert.IsNotNull(hinge.Find("Govde"), "HedefManken Govde parçası eksik.");
+        Assert.IsNotNull(hinge.Find("Kafa"), "HedefManken Kafa parçası eksik.");
+
+        foreach (string p2 in new[] { "AP_EQP_ZirhGogus", "AP_EQP_ZirhKask", "AP_EQP_BombaKemeri", "AP_FPS_Kollar" })
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"{JamAnimationPackBuilder.CharPrefabsFolder}/{p2}.prefab"), $"P2/FPS ekipman eksik: {p2}");
+
+        foreach (string wpn in new[] { "AP_WPN_Magnum", "AP_WPN_Sniper", "AP_WPN_Bicak" })
+        {
+            var wpf = AssetDatabase.LoadAssetAtPath<GameObject>($"{JamAssetPackBuilder.PrefabsFolder}/04_DisMekan_Silah/{wpn}.prefab");
+            Assert.IsNotNull(wpf, $"Silah prefab eksik: {wpn}");
+            var mf = wpf.GetComponentInChildren<MeshFilter>();
+            Assert.IsNotNull(mf?.sharedMesh);
+            Assert.Greater(mf.sharedMesh.colors.Length, 0, $"Maket-Çizgi Vertex AO eksik: {wpn}");
+        }
+
+        var artMap = AssetDatabase.LoadAssetAtPath<JamGreyboxArtMap>(JamAssetPackBuilder.ArtMapPath);
+        Assert.IsNotNull(artMap);
+        Assert.GreaterOrEqual(artMap.prefabRules.Length, 66, "MAP_KutuphaneToAssetPack tüm P0 ikizleriyle birlikte en az 66 eşleme içermeli.");
     }
 
     private static void AssertStaticPackFolder(string folder, int minCount)

@@ -106,8 +106,11 @@ public sealed class JamAssetPackTests
                 }
             }
 
-            Collider[] cols = prefab.GetComponentsInChildren<Collider>(true);
-            Assert.Greater(cols.Length, 0, $"Collider eksik: {path}");
+            if (!prefab.name.StartsWith("AP_FPS_", System.StringComparison.OrdinalIgnoreCase))
+            {
+                Collider[] cols = prefab.GetComponentsInChildren<Collider>(true);
+                Assert.Greater(cols.Length, 0, $"Collider eksik: {path}");
+            }
         }
     }
 

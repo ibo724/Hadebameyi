@@ -93,3 +93,38 @@ Sonra yapılanlar:
   - `ANM_WPN_*` silah klipleri (silah görünüşü kodla yaylı tepme yapıyor)
   - isabet sprite'ları
   - Render Graph kontur geçişi (A8)
+
+---
+
+## 6. Antigravity İstek Paketi Teslimi (Claude İstek Listesi P0–P3 · Dal: `halil/antigravity-istek-paketi`)
+
+`Documents/Jam/Antigravity_Istek_Listesi.md` dosyasındaki **bütün P0, P1, P2 ve hareketli prop / FPS kolları istekleri** `halil/savas-cekirdegi` (`9671c08`) tabanı üstünde sıfır çakışmayla tamamlandı:
+
+### P0 — 11 Birebir Ölçülü Kütüphane İkizi (`Prefabs/13_Istek_Kutuphane/` + `MAP_KutuphaneToAssetPack` = 66 Kural)
+- `AP_SPR_AlcakInce_2m` (`2×1×0,25`), `AP_SPR_AlcakInce_4m` (`4×1×0,25`), `AP_SPR_Alcak_1m` (`1×1×0,5`)
+- `AP_KSA_Kasa_1.5` (`1,5³`), `AP_KSA_Kasa_2` (`2³`, `YuksekSiper`), `AP_KSA_Yigin_2Kat` (`1×2×1`, üst üste iki ayrı kasa, `YuksekSiper`)
+- `AP_VRL_Grup_3` (`min=(-0,63, 0, -0,30)`, `max=(0,63, 0,90, 0,87)`, 3 şeritli varil, `AlcakSiper`)
+- `AP_MRD_Duz_G2_Y1` (`2×1×1,46`, 4 basamak, `34,4°` LD Kural 18 uyumlu), `AP_RMP_30deg_G2_Y1` (`2×1×1,732`, `30°`)
+- `AP_BLK_Ziplama_2x2_Y1` (`2×1×2`), `AP_BLK_Ziplama_2x2_Y1.25` (`2×1,25×2`, üst kenar sarı parkur şeridi)
+- **Not:** Hepsi `MAP_KutuphaneToAssetPack.asset` tablosuna eklendi (`55 → 66` kural); `KitArt.Fallbacks` artık devreye girmeksizin doğrudan birebir ikizleri kullanır (Claude isterse `Fallbacks` sözlüğünü temizleyebilir).
+
+### P1 — Oynanış Nesneleri, Düğme Kolonu, Hedef Manken, Bilgi Panoları & Poligon (`Prefabs/14_Oynanis_Poligon/` + `11_Tabela_Isaret/`)
+- `AP_EQP_ElBombasi` (`0,125 m`, pim + emniyet kaşıklı), `AP_EQP_ElBombasi_Paket` (2'li toplanabilir taşıyıcı)
+- `AP_EQP_Roket` (`0,50 m`, `+Z` yönlü, `-Z` egzoz ağzı alev efekti için boş)
+- `AP_EQP_Belge` (`0,30×0,025×0,40 m` gizli dosya klasörü), `AP_EQP_FenerToplanabilir` (`0,30 m`)
+- `AP_ETK_DugmeKolonu` (`1,10 m` kaide + ayrı `Dugme` parçası + `AC_PRP_DugmeKolonu`, **`Basildi`** `Bool` parametresi → basılınca `-3 cm` iner)
+- `AP_PRP_HedefManken` (`Taban` + taban menteşe kemiği **`Mentese`** → altında ayrı `Govde` `0,6×1,3` ve kırmızı zayıf nokta `Kafa` `0,35` — `TargetDummy.visual = Mentese` doğrudan bağlanır; ayrıca opsiyonel `ANM_PRP_Hedef_Dik/Dus` klipleri de üretildi)
+- `AP_PRP_BilgiPanosu_{2x1.2, 3x1.5, 4x2}_{Ayakli, Duvar}` (6 prefab, özel düz açık krem `M_AP_PanoYuz.mat` yazı yüzeyi — stil ön ayarları bu yüzeyi bozmaz)
+- `AP_PRP_AtisTezgahi` (`0,50×0,90×3,00 m`)
+- `AP_SGN_Mesafe_10m`, `AP_SGN_Mesafe_25m`, `AP_SGN_Mesafe_50m` (`Prefabs/11_Tabela_Isaret/`)
+
+### P2 — Kırılabilir Zırhlar, Pack 6 Silah Yükseltmesi & 7 Yeni UI Sprite'ı
+- `Prefabs/08_Karakterler/`: `AP_EQP_ZirhGogus` (`0,46×0,50×0,38`), `AP_EQP_ZirhKask` (`0,34×0,31×0,35`), `AP_EQP_BombaKemeri` (çapraz 4 bombalı kemer)
+- `SM_WPN_Magnum` (`z=0,265`), `SM_WPN_Sniper` (`z=1,110`), `SM_WPN_Bicak`: Maket-Çizgi pahları + Blender Vertex AO ile yeniden dışa aktarıldı (kabza pivotu ve namlu uçları korundu)
+- `AssetPack/UI/` (toplam **31 Sprite**): `UI_Ikon_Magnum`, `UI_Ikon_Pompali`, `UI_Ikon_Sniper`, `UI_Ikon_Roketatar`, `UI_Ikon_Bicak`, `UI_Ikon_BombaUyari`, `UI_Nisangah_Oldurme`
+
+### P3 — 3 Yeni Hareketli Mekanizma (`Prefabs/09_Hareketli_Hazir/`) + Bonus FPS Kolları
+- `ANM_AP_LazerTuzak` (`AC_PRP_LazerTuzak`, **`Acik`** `Bool` — `true` iken `Rotor/Beams` açılır ve `360°` tarar, `false` iken geri çekilir)
+- `ANM_AP_CokenKopru` (`AC_PRP_CokenKopru`, **`Coktu`** `Trigger` — titreyerek iki kanat `Kanat_Sol/Sag` aşağı açılır)
+- `ANM_AP_KepenkKapi` (`AC_PRP_KepenkKapi`, **`Acik`** `Bool` — `Kepenk` dikey `+2,48 m` üst kutuya sarılır)
+- `AP_FPS_Kollar` (`Prefabs/08_Karakterler/`, `AC_AP_FPS_Kollar`, `ANM_FPS_Tut_Tufek`, `ANM_FPS_Tut_Tabanca`, `ANM_FPS_Sarjor_Degistir` — kabza `(0,0,0)`, `+Z` yönlü)

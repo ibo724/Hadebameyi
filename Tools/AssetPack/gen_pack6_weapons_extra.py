@@ -45,15 +45,16 @@ def make_magnum():
         mb.cylinder(math.cos(a) * 0.020, 0.050 + math.sin(a) * 0.020, 0.050, 0.0065, 0.064, axis="Z", segs=8, role="Mat_Metal")
     # Hammer spur
     mb.box(0.0, 0.084, -0.038, 0.010, 0.028, 0.018, role="Mat_Koyu", rot_euler_deg=(-32.0, 0, 0), bevel=0.002)
-    # Long heavy barrel, top rib and full underlug
-    mb.cylinder(0.0, 0.055, 0.176, 0.013, 0.170, axis="Z", segs=12, role="Mat_Metal")
-    mb.box_ab(-0.008, 0.066, 0.086, 0.008, 0.078, 0.262, role="Mat_Koyu", bevel=0.002)
-    mb.box_ab(-0.011, 0.028, 0.086, 0.011, 0.047, 0.255, role="Mat_Metal", bevel=0.003)
+    # Long heavy barrel, ventilated top rib, full underlug and crisp Maket-Cizgi muzzle crown (muzzle tip z = 0.265!)
+    mb.cylinder(0.0, 0.055, 0.176, 0.0135, 0.172, axis="Z", segs=12, role="Mat_Metal", bevel_caps=0.0025)
+    mb.cylinder(0.0, 0.055, 0.261, 0.0155, 0.008, axis="Z", segs=12, role="Mat_Koyu", bevel_caps=0.002)
+    mb.box_ab(-0.0085, 0.066, 0.086, 0.0085, 0.078, 0.264, role="Mat_Koyu", bevel=0.0025)
+    mb.box_ab(-0.0115, 0.028, 0.086, 0.0115, 0.047, 0.258, role="Mat_Metal", bevel=0.0035)
     # Ejector rod housing accent
-    mb.box_ab(-0.004, 0.030, 0.086, 0.004, 0.036, 0.200, role="Mat_Vurgu")
-    # Sights
-    mb.box_ab(-0.004, 0.078, 0.240, 0.004, 0.094, 0.258, role="Mat_Vurgu")
-    mb.box_ab(-0.011, 0.074, -0.040, 0.011, 0.086, -0.024, role="Mat_Koyu")
+    mb.box_ab(-0.0045, 0.030, 0.086, 0.0045, 0.036, 0.205, role="Mat_Vurgu", bevel=0.001)
+    # Crisp beveled sights
+    mb.box_ab(-0.0045, 0.078, 0.240, 0.0045, 0.095, 0.260, role="Mat_Vurgu", bevel=0.0015)
+    mb.box_ab(-0.0115, 0.074, -0.040, 0.0115, 0.087, -0.024, role="Mat_Koyu", bevel=0.002)
     mb.build_and_export(p("SM_WPN_Magnum"))
 
 
@@ -78,23 +79,23 @@ def make_sniper():
     mb.box_ab(-0.027, 0.015, 0.205, 0.027, 0.082, 0.560, role="Mat_Siper", bevel=0.010)
     for rz in (0.27, 0.33, 0.39, 0.45, 0.51):
         mb.box_ab(-0.029, 0.040, rz - 0.010, 0.029, 0.060, rz + 0.010, role="Mat_Koyu")
-    # Long barrel and muzzle brake
-    mb.cylinder(0.0, 0.056, 0.790, 0.011, 0.520, axis="Z", segs=12, role="Mat_Metal")
-    mb.box_ab(-0.021, 0.040, 1.030, 0.021, 0.073, 1.110, role="Mat_Koyu", bevel=0.004)
-    for sx in (-0.022, 0.022):
-        mb.box_ab(sx - 0.002, 0.048, 1.045, sx + 0.002, 0.065, 1.095, role="Mat_Vurgu")
-    # Scope rings, tube, bells, turrets and a lens glint
+    # Long barrel and chamfered muzzle brake (exact muzzle tip z = 1.110!)
+    mb.cylinder(0.0, 0.056, 0.790, 0.0115, 0.520, axis="Z", segs=12, role="Mat_Metal", bevel_caps=0.002)
+    mb.box_ab(-0.022, 0.039, 1.030, 0.022, 0.074, 1.110, role="Mat_Koyu", bevel=0.005)
+    for sx in (-0.023, 0.023):
+        mb.box_ab(sx - 0.0025, 0.048, 1.045, sx + 0.0025, 0.065, 1.095, role="Mat_Vurgu", bevel=0.001)
+    # Scope rings, tube, chamfered bells, turrets and a lens glint
     for rz in (-0.025, 0.165):
-        mb.box_ab(-0.015, 0.092, rz - 0.013, 0.015, 0.128, rz + 0.013, role="Mat_Koyu")
-    mb.cylinder(0.0, 0.148, 0.070, 0.020, 0.300, axis="Z", segs=14, role="Mat_Koyu")
-    mb.cylinder(0.0, 0.148, 0.255, 0.031, 0.075, axis="Z", segs=14, role="Mat_Koyu", radius_top=0.024)
-    mb.cylinder(0.0, 0.148, -0.105, 0.027, 0.055, axis="Z", segs=14, role="Mat_Koyu", radius_top=0.021)
+        mb.box_ab(-0.0155, 0.092, rz - 0.013, 0.0155, 0.128, rz + 0.013, role="Mat_Koyu", bevel=0.003)
+    mb.cylinder(0.0, 0.148, 0.070, 0.020, 0.300, axis="Z", segs=14, role="Mat_Koyu", bevel_caps=0.003)
+    mb.cylinder(0.0, 0.148, 0.255, 0.031, 0.075, axis="Z", segs=14, role="Mat_Koyu", radius_top=0.024, bevel_caps=0.004)
+    mb.cylinder(0.0, 0.148, -0.105, 0.027, 0.055, axis="Z", segs=14, role="Mat_Koyu", radius_top=0.021, bevel_caps=0.004)
     mb.cylinder(0.0, 0.148, 0.294, 0.028, 0.006, axis="Z", segs=14, role="Mat_Vurgu")
-    mb.cylinder(0.0, 0.176, 0.070, 0.011, 0.022, axis="Y", segs=10, role="Mat_Metal")
-    mb.cylinder(0.026, 0.148, 0.070, 0.011, 0.020, axis="X", segs=10, role="Mat_Metal")
+    mb.cylinder(0.0, 0.176, 0.070, 0.0115, 0.022, axis="Y", segs=10, role="Mat_Metal", bevel_caps=0.002)
+    mb.cylinder(0.026, 0.148, 0.070, 0.0115, 0.020, axis="X", segs=10, role="Mat_Metal", bevel_caps=0.002)
     # Folded bipod under the handguard
     for sx in (-0.012, 0.012):
-        mb.box_ab(sx - 0.004, 0.004, 0.400, sx + 0.004, 0.014, 0.640, role="Mat_Koyu")
+        mb.box_ab(sx - 0.0045, 0.004, 0.400, sx + 0.0045, 0.014, 0.640, role="Mat_Koyu", bevel=0.002)
     mb.build_and_export(p("SM_WPN_Sniper"))
 
 
@@ -106,14 +107,14 @@ def make_knife():
     for rz in (-0.080, -0.055, -0.030):
         mb.box_ab(-0.0155, -0.0175, rz - 0.004, 0.0155, 0.0175, rz + 0.004, role="Mat_Siper")
     mb.box_ab(-0.016, -0.018, -0.120, 0.016, 0.018, -0.104, role="Mat_Metal", bevel=0.004)
-    # Cross guard
-    mb.box_ab(-0.018, -0.032, 0.006, 0.018, 0.026, 0.018, role="Mat_Metal", bevel=0.003)
+    # Cross guard & grip rings with crisp Maket-Cizgi chamfers
+    mb.box_ab(-0.019, -0.033, 0.006, 0.019, 0.027, 0.018, role="Mat_Metal", bevel=0.004)
     # Clip-point blade (profile in y, z) and a dark fuller
     blade = [(-0.014, 0.018), (0.013, 0.018), (0.015, 0.125), (0.007, 0.192), (-0.003, 0.212), (-0.014, 0.150)]
-    mb.extrude_profile_x(-0.0028, 0.0028, blade, role="Mat_Metal")
-    mb.box_ab(-0.0032, 0.000, 0.030, 0.0032, 0.004, 0.130, role="Mat_Koyu")
+    mb.extrude_profile_x(-0.0030, 0.0030, blade, role="Mat_Metal")
+    mb.box_ab(-0.0035, 0.000, 0.030, 0.0035, 0.0045, 0.132, role="Mat_Koyu", bevel=0.001)
     # Bright edge accent along the cutting side
-    mb.box_ab(-0.0030, -0.0145, 0.030, 0.0030, -0.0105, 0.140, role="Mat_Vurgu")
+    mb.box_ab(-0.0032, -0.0145, 0.030, 0.0032, -0.0105, 0.142, role="Mat_Vurgu")
     mb.build_and_export(p("SM_WPN_Bicak"))
 
 

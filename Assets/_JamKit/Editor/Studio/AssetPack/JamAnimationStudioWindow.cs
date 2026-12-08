@@ -15,10 +15,10 @@ using UnityEngine;
 public sealed class JamAnimationStudioWindow : EditorWindow
 {
     private enum Tab { StilSablonu, AnimasyonKutuphanesi, KarakterVeHareketli }
-    private static readonly string[] TabNames = { "Stil Şablonu (Maket-Çizgi)", "Animasyon Kütüphanesi (62)", "Karakter, Prop & Tabela" };
+    private static readonly string[] TabNames = { "Stil Şablonu (Maket-Çizgi)", "Animasyon Kütüphanesi (75)", "Karakter, Prop & Tabela" };
 
     private enum AnimCategory { Tumu, Karakter, Silah, Dunya, UI }
-    private static readonly string[] CategoryNames = { "Tümü", "Karakter (22)", "Silah (12)", "Dünya / Prop (20)", "UI / HUD (8)" };
+    private static readonly string[] CategoryNames = { "Tümü", "Karakter (22)", "Silah/FPS (15)", "Dünya / Prop (30)", "UI / HUD (8)" };
 
     private sealed class ClipRow
     {
@@ -87,7 +87,7 @@ public sealed class JamAnimationStudioWindow : EditorWindow
     {
         JamStudioStyle.DrawBanner(
             "Animasyon ve Stil Stüdyosu — Hadebameyi Maket-Çizgi",
-            "Tek elden çıkmış anti-slop görsel stil ön ayarları, 62 snappy stilize animasyon klibi, 6 rig'li karakter, 10 hareketli mekanizma, 12 yönlendirme tabelası ve 28 mimari/boss/avlu parçası.");
+            "Tek elden çıkmış anti-slop görsel stil ön ayarları, 75 stilize animasyon klibi, 6 karakter + zırh/FPS kolları, 13 hareketli mekanizma, 15 tabela ve 185+ prefab.");
 
         tab = (Tab)GUILayout.Toolbar((int)tab, TabNames, GUILayout.Height(24f));
         scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -250,6 +250,12 @@ public sealed class JamAnimationStudioWindow : EditorWindow
 
         JamStudioStyle.DrawSection("Pack 11 — Geniş Mimari, Boss Arenası ve Avlu Parçaları");
         DrawSpawnGrid(JamAnimationPackBuilder.Pack11PrefabsFolder, attachRifle: false);
+
+        JamStudioStyle.DrawSection("Pack 13 (P0) — Birebir Kütüphane İkizleri (Siper, Kasa, Merdiven, Zıplama)");
+        DrawSpawnGrid(JamAnimationPackBuilder.Pack13PrefabsFolder, attachRifle: false);
+
+        JamStudioStyle.DrawSection("Pack 14 (P1) — Oynanış, Düğme, Hedef Manken, Bilgi Panoları & Poligon");
+        DrawSpawnGrid(JamAnimationPackBuilder.Pack14PrefabsFolder, attachRifle: false);
     }
 
     private void DrawSpawnGrid(string folder, bool attachRifle)

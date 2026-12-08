@@ -39,6 +39,8 @@ public static class JamAnimationPackBuilder
     public const string AnimPropModelsFolder = JamAssetPackBuilder.ModelsFolder + "/08_Hareketli_Nesneler";
     public const string LandmarkModelsFolder = JamAssetPackBuilder.ModelsFolder + "/09_YerIsareti_Detay";
     public const string Pack11ModelsFolder = JamAssetPackBuilder.ModelsFolder + "/10_Mimari_Boss_Avlu";
+    public const string Pack13ModelsFolder = JamAssetPackBuilder.ModelsFolder + "/11_Istek_Kutuphane";
+    public const string Pack14ModelsFolder = JamAssetPackBuilder.ModelsFolder + "/12_Oynanis_Poligon";
 
     public const string SignsFolder = JamAssetPackBuilder.RootFolder + "/Signs";
     public const string SignMaterialsFolder = JamAssetPackBuilder.MaterialsFolder + "/Signs";
@@ -49,9 +51,12 @@ public static class JamAnimationPackBuilder
     public const string LandmarkPrefabsFolder = JamAssetPackBuilder.PrefabsFolder + "/10_YerIsareti_Detay";
     public const string SignPrefabsFolder = JamAssetPackBuilder.PrefabsFolder + "/11_Tabela_Isaret";
     public const string Pack11PrefabsFolder = JamAssetPackBuilder.PrefabsFolder + "/12_Mimari_Boss_Avlu";
+    public const string Pack13PrefabsFolder = JamAssetPackBuilder.PrefabsFolder + "/13_Istek_Kutuphane";
+    public const string Pack14PrefabsFolder = JamAssetPackBuilder.PrefabsFolder + "/14_Oynanis_Poligon";
 
     public const string CharControllerPath = CharAnimFolder + "/AC_AP_Karakter.controller";
     public const string WeaponControllerPath = WeaponAnimFolder + "/AC_AP_Silah.controller";
+    public const string FpsArmsControllerPath = WeaponAnimFolder + "/AC_AP_FPS_Kollar.controller";
     public const string UiControllerPath = UiAnimFolder + "/AC_AP_UI.controller";
     public const string AnimShowcaseScenePath = JamAssetPackBuilder.RootFolder + "/AssetPack_Animasyon_Vitrini.unity";
 
@@ -101,25 +106,29 @@ public static class JamAnimationPackBuilder
         ConfigurePack10SpritesAndSigns();
         Palette palette = JamAssetPackBuilder.ResolvePalette();
         Dictionary<string, Material> roleMats = ApplyStylePreset(StylePreset.MaketCizgiKlasik, palette);
+        roleMats["Mat_PanoYuz"] = EnsureBoardFaceMaterial();
 
         int charClips = BuildCharacterAnimations();
         AnimatorController charCtrl = BuildCharacterController();
         int weaponClips = BuildWeaponAnimations();
         BuildWeaponController();
+        AnimatorController fpsArmsCtrl = BuildFpsArmsController();
         int worldClips = BuildWorldAnimations();
         int uiClips = BuildUiAnimations();
         BuildUiController();
 
-        int charsBuilt = BuildCharacterPrefabs(roleMats, charCtrl);
+        int charsBuilt = BuildCharacterPrefabs(roleMats, charCtrl, fpsArmsCtrl);
         int animPropsBuilt = BuildAnimatedPropPrefabs(roleMats);
         int landmarksBuilt = BuildPack9Prefabs(roleMats);
         int signsBuilt = BuildPack10SignPrefabs(roleMats);
         int pack11Built = BuildPack11Prefabs(roleMats);
+        int pack13Built = BuildPack13Prefabs(roleMats);
+        int pack14Built = BuildPack14Prefabs(roleMats);
         int artMapRules = JamAssetPackBuilder.BuildGreyboxArtMap();
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log($"[AnimPack] Tamamlandı: {charClips + weaponClips + worldClips + uiClips} animasyon klibi, {charsBuilt} karakter/ekipman, {animPropsBuilt} hareketli prop, {landmarksBuilt} Pack 9, {signsBuilt} yönlendirme tabelası, {pack11Built} Pack 11 mimari/boss/avlu prefab'ı, {artMapRules} Greybox->Sanat kuralı (Stil: Maket-Çizgi).");
+        Debug.Log($"[AnimPack] Tamamlandı: {charClips + weaponClips + worldClips + uiClips} animasyon klibi, {charsBuilt} karakter/ekipman/zırh, {animPropsBuilt} hareketli prop, {landmarksBuilt} Pack 9, {signsBuilt} tabela, {pack11Built} Pack 11, {pack13Built} P0 kütüphane ikizi, {pack14Built} P1 oynanış/poligon, {artMapRules} Greybox->Sanat kuralı (Stil: Maket-Çizgi).");
     }
 
     [MenuItem("Tools/Hadebameyi/Stüdyolar/Asset Paketi/5 - Animasyon ve Stil Vitrini Sahnesini Kur ve Aç", priority = 14)]
@@ -161,12 +170,12 @@ public static class JamAnimationPackBuilder
         camGo.transform.position = new Vector3(0f, 3.2f, -9.5f);
         camGo.transform.LookAt(new Vector3(0f, 1.3f, 0f));
 
-        // Showcase floor slab (sized cleanly for all 5 rows: Characters, Animated Props, Pack 9, Pack 10 Signs, Pack 11 Boss/Arch/Courtyard)
+        // Showcase floor slab (sized cleanly for all rows including P0-P3 Claude wish-list packs!)
         Material floorMat = AssetDatabase.LoadAssetAtPath<Material>($"{JamAssetPackBuilder.MaterialsFolder}/M_AP_Zemin.mat");
         var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
         ground.name = "Vitrin_Zemini";
-        ground.transform.position = new Vector3(0f, -0.25f, 20f);
-        ground.transform.localScale = new Vector3(68f, 0.5f, 64f);
+        ground.transform.position = new Vector3(0f, -0.25f, 30f);
+        ground.transform.localScale = new Vector3(84f, 0.5f, 88f);
         if (floorMat != null) ground.GetComponent<Renderer>().sharedMaterial = floorMat;
 
         // Row 1 (Z=0): 6 Rigged Stylized Characters + Riot Shield facing camera (-Z) in signature action poses!
@@ -207,23 +216,24 @@ public static class JamAnimationPackBuilder
             sh.transform.rotation = Quaternion.Euler(0f, 165f, 0f);
         }
 
-        // Row 2 (Z=7.2): 10 Articulated Animated Hero Props!
+        // Row 2 (Z=7.2): 13 Articulated Animated Hero Props!
         var propRoot = new GameObject("02_Hareketli_Hero_Proplar");
         string[] propNames =
         {
             "ANM_AP_TavanFani", "ANM_AP_RadarAnteni", "ANM_AP_HazineSandigi", "ANM_AP_LazerKapi",
             "ANM_AP_PistonPres", "ANM_AP_SallananFener", "ANM_AP_GuvenlikTaret", "ANM_AP_Asansor_Platform",
-            "ANM_AP_Bariyer_Kollu", "ANM_AP_Siren_Donen"
+            "ANM_AP_Bariyer_Kollu", "ANM_AP_Siren_Donen",
+            "ANM_AP_LazerTuzak", "ANM_AP_CokenKopru", "ANM_AP_KepenkKapi"
         };
-        float px = -18.0f;
+        float px = -24.5f;
         foreach (string pn in propNames)
         {
             var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{AnimPropPrefabsFolder}/{pn}.prefab");
             if (pf == null) continue;
             var go = (GameObject)PrefabUtility.InstantiatePrefab(pf);
             go.transform.SetParent(propRoot.transform, false);
-            float y = pn.Contains("TavanFani") || pn.Contains("SallananFener") ? 3.2f : 0f;
-            float step = pn.Contains("Asansor") ? 5.2f : (pn.Contains("Bariyer") ? 4.4f : 3.5f);
+            float y = pn.Contains("TavanFani") || pn.Contains("SallananFener") ? 3.2f : (pn.Contains("CokenKopru") ? 1.2f : 0f);
+            float step = pn.Contains("Asansor") || pn.Contains("LazerTuzak") || pn.Contains("CokenKopru") ? 5.6f : (pn.Contains("Bariyer") || pn.Contains("Kepenk") ? 4.4f : 3.4f);
             go.transform.position = new Vector3(px, y, 7.2f);
             if (pn.Contains("Taret") || pn.Contains("Sandigi")) go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             px += step;
@@ -266,14 +276,15 @@ public static class JamAnimationPackBuilder
             galleryWall.name = "Tabela_Duvari";
             galleryWall.transform.SetParent(signsRoot.transform, false);
             galleryWall.transform.position = new Vector3(0f, 1.55f, 28.0f);
-            galleryWall.transform.localScale = new Vector3(16.5f, 3.1f, 0.30f);
+            galleryWall.transform.localScale = new Vector3(21.0f, 3.1f, 0.30f);
             if (wallMat != null) galleryWall.GetComponent<Renderer>().sharedMaterial = wallMat;
 
+            float startX = -0.5f * (signPrefabs.Count - 1) * 1.28f;
             for (int i = 0; i < signPrefabs.Count; i++)
             {
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(signPrefabs[i]);
                 go.transform.SetParent(signsRoot.transform, false);
-                go.transform.position = new Vector3(-7.15f + i * 1.30f, 1.65f, 27.84f);
+                go.transform.position = new Vector3(startX + i * 1.28f, 1.65f, 27.84f);
             }
         }
 
@@ -300,6 +311,62 @@ public static class JamAnimationPackBuilder
                 p11col++;
                 if (p11col == 6) { p11col = 0; p11x = -16f; p11z += 9.0f; }
             }
+        }
+
+        // Row 6 (Z=52): Pack 13 (11 P0 Exact-Size Library Twins!)
+        var pack13Root = new GameObject("06_Istek_P0_Kutuphane_Ikizleri");
+        if (AssetDatabase.IsValidFolder(Pack13PrefabsFolder))
+        {
+            var p13Prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { Pack13PrefabsFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(x => x != null)
+                .OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            float p13x = -17f;
+            foreach (GameObject pf in p13Prefabs)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(pf);
+                go.transform.SetParent(pack13Root.transform, false);
+                go.transform.position = new Vector3(p13x, 0f, 52.0f);
+                p13x += pf.name.Contains("4m") ? 4.8f : 3.2f;
+            }
+        }
+
+        // Row 7 (Z=60 & Z=67): Pack 14 (14 P1 Gameplay Props, Button, Target, Info Boards, Range Bench) + P2 Armor/Belt/FPS Arms!
+        var pack14Root = new GameObject("07_Istek_P1_P2_Oynanis_ve_Zirh");
+        if (AssetDatabase.IsValidFolder(Pack14PrefabsFolder))
+        {
+            var p14Prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { Pack14PrefabsFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(x => x != null)
+                .OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            float p14x = -18f;
+            float p14z = 60.0f;
+            int p14col = 0;
+            foreach (GameObject pf in p14Prefabs)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(pf);
+                go.transform.SetParent(pack14Root.transform, false);
+                float y = pf.name.Contains("Roket") ? 0.55f : (pf.name.Contains("Duvar") ? 0.6f : 0f);
+                go.transform.position = new Vector3(p14x, y, p14z);
+                if (pf.name.Contains("BilgiPanosu") || pf.name.Contains("HedefManken"))
+                    go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                p14x += pf.name.Contains("4x2") ? 5.2f : (pf.name.Contains("3x1.5") ? 4.2f : (pf.name.Contains("2x1.2") ? 3.2f : 2.6f));
+                p14col++;
+                if (p14col == 8) { p14col = 0; p14x = -16f; p14z += 6.5f; }
+            }
+        }
+        // Display P2 breakable armor plates, bomb belt & FPS arms next to Row 7!
+        string[] p2Eqp = { "AP_EQP_ZirhGogus", "AP_EQP_ZirhKask", "AP_EQP_BombaKemeri", "AP_FPS_Kollar" };
+        for (int i = 0; i < p2Eqp.Length; i++)
+        {
+            var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{CharPrefabsFolder}/{p2Eqp[i]}.prefab");
+            if (pf == null) continue;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(pf);
+            go.transform.SetParent(pack14Root.transform, false);
+            go.transform.position = new Vector3(8.0f + i * 2.0f, p2Eqp[i].Contains("FPS") ? 1.1f : 0.4f, 66.5f);
+            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
         }
 
         EditorSceneManager.SaveScene(scene, AnimShowcaseScenePath);
@@ -341,6 +408,7 @@ public static class JamAnimationPackBuilder
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null || m.shader == null || m.shader.name != "Jam/Matte") continue;
             if (m.name.StartsWith("M_SGN_", StringComparison.OrdinalIgnoreCase)) continue;
+            if (m.name.Equals("M_AP_PanoYuz", StringComparison.OrdinalIgnoreCase)) continue;
 
             m.SetFloat("_ShadeSoftness", shadeSoftness);
             m.SetFloat("_ShadeThreshold", shadeThreshold);
@@ -363,9 +431,44 @@ public static class JamAnimationPackBuilder
         return mats;
     }
 
+    private static Material EnsureBoardFaceMaterial()
+    {
+        JamKitEditorUtil.EnsureFolder(JamAssetPackBuilder.MaterialsFolder);
+        Shader matte = Shader.Find("Jam/Matte");
+        string matPath = $"{JamAssetPackBuilder.MaterialsFolder}/M_AP_PanoYuz.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        if (mat == null)
+        {
+            mat = new Material(matte);
+            AssetDatabase.CreateAsset(mat, matPath);
+        }
+        else if (matte != null && mat.shader != matte)
+        {
+            mat.shader = matte;
+        }
+        mat.SetColor("_BaseColor", new Color(0.95f, 0.93f, 0.88f, 1f));
+        mat.SetColor("_ShadeColor", new Color(0.84f, 0.82f, 0.78f, 1f));
+        mat.SetTexture("_BaseMap", null);
+        mat.SetFloat("_TextureStrength", 0f);
+        mat.SetFloat("_VertexColorStrength", 0.08f);
+        mat.SetFloat("_ShadeSoftness", 0.05f);
+        mat.SetFloat("_ShadeThreshold", 0.42f);
+        mat.SetFloat("_RimStrength", 0.04f);
+        mat.SetFloat("_RimPower", 3.0f);
+        mat.SetFloat("_AccentStrength", 0f);
+        mat.enableInstancing = true;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
     private static void ConfigureNewModels()
     {
-        foreach (string folder in new[] { CharModelsFolder, AnimPropModelsFolder, LandmarkModelsFolder, Pack11ModelsFolder })
+        foreach (string folder in new[]
+        {
+            CharModelsFolder, AnimPropModelsFolder, LandmarkModelsFolder,
+            Pack11ModelsFolder, Pack13ModelsFolder, Pack14ModelsFolder,
+            JamAssetPackBuilder.ModelsFolder + "/04_DisMekan_Silah"
+        })
         {
             if (!AssetDatabase.IsValidFolder(folder)) continue;
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { folder }))
@@ -935,7 +1038,64 @@ public static class JamAnimationPackBuilder
             SetRot(c, "", (0f, 8f, -4f, -15f), (0.12f, 14f, 0f, -24f), (0.20f, -4f, -8f, 8f), (0.42f, 8f, -4f, -15f));
         });
 
+        // 13-15. Bonus FPS Viewmodel Arms Clips for AP_FPS_Kollar (Rifle Hold, Pistol Hold, Tactical Reload!)
+        count += MakeClip(WeaponAnimFolder, "ANM_FPS_Tut_Tufek", true, c =>
+        {
+            SetPosY(c, "UpperArm_R", (0f, -0.24f), (1.1f, -0.246f), (2.2f, -0.24f));
+            SetPosY(c, "UpperArm_L", (0f, -0.24f), (1.1f, -0.246f), (2.2f, -0.24f));
+            SetRot(c, "UpperArm_R", (0f, -22, -24, 14), (1.1f, -21, -24, 14), (2.2f, -22, -24, 14));
+            SetRot(c, "UpperArm_R/LowerArm_R", (0f, 14, -8, -10), (2.2f, 14, -8, -10));
+            SetRot(c, "UpperArm_R/LowerArm_R/Hand_R", (0f, 6, 4, 0), (2.2f, 6, 4, 0));
+            SetRot(c, "UpperArm_L", (0f, -18, 30, -18), (1.1f, -17, 30, -18), (2.2f, -18, 30, -18));
+            SetRot(c, "UpperArm_L/LowerArm_L", (0f, 12, 16, 12), (2.2f, 12, 16, 12));
+            SetRot(c, "UpperArm_L/LowerArm_L/Hand_L", (0f, -4, 12, -16), (2.2f, -4, 12, -16));
+        });
+
+        count += MakeClip(WeaponAnimFolder, "ANM_FPS_Tut_Tabanca", true, c =>
+        {
+            SetPosY(c, "UpperArm_R", (0f, -0.24f), (1.0f, -0.245f), (2.0f, -0.24f));
+            SetPosY(c, "UpperArm_L", (0f, -0.25f), (1.0f, -0.255f), (2.0f, -0.25f));
+            SetRot(c, "UpperArm_R", (0f, -16, -28, 12), (2.0f, -16, -28, 12));
+            SetRot(c, "UpperArm_R/LowerArm_R", (0f, 10, -14, -8), (2.0f, 10, -14, -8));
+            SetRot(c, "UpperArm_L", (0f, -14, 34, -14), (2.0f, -14, 34, -14));
+            SetRot(c, "UpperArm_L/LowerArm_L", (0f, 10, 22, 10), (2.0f, 10, 22, 10));
+        });
+
+        count += MakeClip(WeaponAnimFolder, "ANM_FPS_Sarjor_Degistir", false, c =>
+        {
+            // Right arm cants rifle slightly while left arm drops to mag pouch, slaps mag up, racks bolt!
+            SetRot(c, "UpperArm_R", (0f, -22, -24, 14), (0.28f, -10, -28, 34), (0.95f, -12, -26, 32), (1.35f, -22, -24, 14));
+            SetRot(c, "UpperArm_L", (0f, -18, 30, -18), (0.24f, 12, 16, -26), (0.52f, 38, 10, -18), (0.82f, -14, 28, -14), (0.90f, -24, 32, -18), (1.14f, -28, 22, -12), (1.35f, -18, 30, -18));
+            SetRot(c, "UpperArm_L/LowerArm_L", (0f, 12, 16, 12), (0.52f, 34, 8, 6), (0.82f, 20, 18, 12), (1.14f, 4, 24, 16), (1.35f, 12, 16, 12));
+        });
+
         return count;
+    }
+
+    private static AnimatorController BuildFpsArmsController()
+    {
+        var ctrl = CreateOrResetController(FpsArmsControllerPath);
+        ctrl.AddParameter("Pistol", AnimatorControllerParameterType.Bool);
+        ctrl.AddParameter("Reload", AnimatorControllerParameterType.Trigger);
+        AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
+        var stRifle = sm.AddState("Tut_Tufek", new Vector3(240, 20, 0));
+        stRifle.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WeaponAnimFolder}/ANM_FPS_Tut_Tufek.anim");
+        var stPistol = sm.AddState("Tut_Tabanca", new Vector3(240, 120, 0));
+        stPistol.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WeaponAnimFolder}/ANM_FPS_Tut_Tabanca.anim");
+        var stReload = sm.AddState("Sarjor_Degistir", new Vector3(500, 60, 0));
+        stReload.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WeaponAnimFolder}/ANM_FPS_Sarjor_Degistir.anim");
+        sm.defaultState = stRifle;
+        AddCond(stRifle.AddTransition(stPistol), "Pistol", AnimatorConditionMode.If, 0f, 0.10f);
+        AddCond(stPistol.AddTransition(stRifle), "Pistol", AnimatorConditionMode.IfNot, 0f, 0.10f);
+        var tr = sm.AddAnyStateTransition(stReload);
+        tr.AddCondition(AnimatorConditionMode.If, 0f, "Reload");
+        tr.duration = 0.06f;
+        var back = stReload.AddTransition(stRifle);
+        back.hasExitTime = true;
+        back.exitTime = 0.94f;
+        back.duration = 0.10f;
+        EditorUtility.SetDirty(ctrl);
+        return ctrl;
     }
 
     private static void BuildWeaponController()
@@ -1094,6 +1254,52 @@ public static class JamAnimationPackBuilder
             SetRot(c, "", (0f, 2f, 0, 7f), (1.6f, -2f, 0, -7f), (3.2f, 2f, 0, 7f));
         });
 
+        // 21-30. Pack 14 & Pack 16 (Claude Istek Listesi): Button Press, Target Fall, Spinning Laser Trap, Collapsing Bridge & Rolling Shutter!
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_Dugme_Serbest", false, c =>
+        {
+            SetPosY(c, "Dugme", (0f, 1.03f), (0.14f, 1.064f), (0.22f, 1.06f));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_Dugme_Basildi", false, c =>
+        {
+            SetPosY(c, "Dugme", (0f, 1.06f), (0.06f, 1.026f), (0.14f, 1.030f));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_Hedef_Dik", false, c =>
+        {
+            SetRot(c, "Mentese", (0f, 86f, 0, 0), (0.30f, -5f, 0, 0), (0.42f, 0f, 0, 0));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_Hedef_Dus", false, c =>
+        {
+            SetRot(c, "Mentese", (0f, 0f, 0, 0), (0.20f, 90f, 0, 0), (0.28f, 82f, 0, 0), (0.38f, 86f, 0, 0));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_LazerTuzak_Kapali", false, c =>
+        {
+            SetScale(c, "Rotor/Beams", (0f, 1f, 1f, 1f), (0.16f, 0.001f, 0.1f, 0.1f));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_LazerTuzak_Acik", true, c =>
+        {
+            SetScale(c, "Rotor/Beams", (0f, 1f, 1f, 1f), (3.0f, 1f, 1f, 1f));
+            SetLinearRotY(c, "Rotor", 0f, 0f, 3.0f, 360f);
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_CokenKopru_Saglam", false, c =>
+        {
+            SetRot(c, "Kanat_Sol", (0f, 0, 0, 0), (0.2f, 0, 0, 0));
+            SetRot(c, "Kanat_Sag", (0f, 0, 0, 0), (0.2f, 0, 0, 0));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_CokenKopru_Cok", false, c =>
+        {
+            // Warning shudder (0..0.28s) -> explosive trapdoor drop (-84/+84 deg) -> heavy bounce settle!
+            SetRot(c, "Kanat_Sol", (0f, 0, 0, 0), (0.07f, 0, 0, -3.5f), (0.14f, 0, 0, 2.5f), (0.22f, 0, 0, -4.5f), (0.28f, 0, 0, 1.5f), (0.58f, 0, 0, -86f), (0.72f, 0, 0, -76f), (0.90f, 0, 0, -84f));
+            SetRot(c, "Kanat_Sag", (0f, 0, 0, 0), (0.07f, 0, 0, 3.5f), (0.14f, 0, 0, -2.5f), (0.22f, 0, 0, 4.5f), (0.28f, 0, 0, -1.5f), (0.58f, 0, 0, 86f), (0.72f, 0, 0, 76f), (0.90f, 0, 0, 84f));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_Kepenk_Kapa", false, c =>
+        {
+            SetPosY(c, "Kepenk", (0f, 2.48f), (0.54f, -0.02f), (0.64f, 0.04f), (0.74f, 0.0f));
+        });
+        count += MakeClip(WorldAnimFolder, "ANM_PRP_Kepenk_Ac", false, c =>
+        {
+            SetPosY(c, "Kepenk", (0f, 0.0f), (0.08f, -0.03f), (0.56f, 2.52f), (0.66f, 2.46f), (0.74f, 2.48f));
+        });
+
         return count;
     }
 
@@ -1185,7 +1391,7 @@ public static class JamAnimationPackBuilder
 
     // ------------------------------------------------------------------ PREFAB ASSEMBLERS (PACK 7, 8, 9)
 
-    private static int BuildCharacterPrefabs(Dictionary<string, Material> roleMats, AnimatorController charCtrl)
+    private static int BuildCharacterPrefabs(Dictionary<string, Material> roleMats, AnimatorController charCtrl, AnimatorController fpsArmsCtrl)
     {
         JamKitEditorUtil.EnsureFolder(CharPrefabsFolder);
         int count = 0;
@@ -1256,13 +1462,20 @@ public static class JamAnimationPackBuilder
             }
         }
 
-        // Also build Stylized Riot Shield prefab
-        string shieldFbx = $"{CharModelsFolder}/SM_EQP_TaktikKalkan.fbx";
-        Dictionary<string, (Mesh mesh, string[] slots)> shieldParts = LoadMultiPartMeshes(shieldFbx);
-        if (shieldParts.Count > 0)
+        // Build Character Equipment Prefabs: Riot Shield + Breakable Heavy Armor Plates + Grenadier Bomb Belt!
+        var eqpSpecs = new (string fbx, string prefab)[]
         {
-            var kv = shieldParts.First().Value;
-            var root = new GameObject("AP_EQP_TaktikKalkan");
+            ("SM_EQP_TaktikKalkan", "AP_EQP_TaktikKalkan"),
+            ("SM_EQP_ZirhGogus", "AP_EQP_ZirhGogus"),
+            ("SM_EQP_ZirhKask", "AP_EQP_ZirhKask"),
+            ("SM_EQP_BombaKemeri", "AP_EQP_BombaKemeri"),
+        };
+        foreach (var eq in eqpSpecs)
+        {
+            Dictionary<string, (Mesh mesh, string[] slots)> eqParts = LoadMultiPartMeshes($"{CharModelsFolder}/{eq.fbx}.fbx");
+            if (eqParts.Count == 0) continue;
+            var kv = eqParts.First().Value;
+            var root = new GameObject(eq.prefab);
             try
             {
                 root.AddComponent<MeshFilter>().sharedMesh = kv.mesh;
@@ -1271,7 +1484,54 @@ public static class JamAnimationPackBuilder
                 box.center = kv.mesh.bounds.center;
                 box.size = kv.mesh.bounds.size;
                 root.AddComponent<Surface>().type = SurfaceType.Metal;
-                PrefabUtility.SaveAsPrefabAsset(root, $"{CharPrefabsFolder}/AP_EQP_TaktikKalkan.prefab");
+                PrefabUtility.SaveAsPrefabAsset(root, $"{CharPrefabsFolder}/{eq.prefab}.prefab");
+                count++;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // Build Bonus Stylized First-Person Viewmodel Arms Prefab (`AP_FPS_Kollar`)
+        Dictionary<string, (Mesh mesh, string[] slots)> fpsParts = LoadMultiPartMeshes($"{CharModelsFolder}/CHR_AP_FPS_Kollar.fbx");
+        if (fpsParts.Count > 0)
+        {
+            var root = new GameObject("AP_FPS_Kollar");
+            try
+            {
+                var armsJoints = new JointDef[]
+                {
+                    new JointDef("UpperArm_L", null, new Vector3(-0.26f, -0.24f, -0.34f)),
+                    new JointDef("LowerArm_L", "UpperArm_L", new Vector3(0f, 0f, 0.24f)),
+                    new JointDef("Hand_L", "LowerArm_L", new Vector3(0f, 0f, 0.23f)),
+                    new JointDef("UpperArm_R", null, new Vector3(0.24f, -0.24f, -0.36f)),
+                    new JointDef("LowerArm_R", "UpperArm_R", new Vector3(0f, 0f, 0.24f)),
+                    new JointDef("Hand_R", "LowerArm_R", new Vector3(0f, 0f, 0.23f)),
+                };
+                var nodes = new Dictionary<string, Transform>();
+                foreach (JointDef jd in armsJoints)
+                {
+                    var node = new GameObject(jd.Name);
+                    Transform parent = jd.Parent != null && nodes.TryGetValue(jd.Parent, out Transform pt) ? pt : root.transform;
+                    node.transform.SetParent(parent, false);
+                    node.transform.localPosition = jd.LocalPos;
+                    nodes[jd.Name] = node.transform;
+                    if (fpsParts.TryGetValue(jd.Name, out var pd))
+                    {
+                        node.AddComponent<MeshFilter>().sharedMesh = pd.mesh;
+                        node.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(pd.mesh.subMeshCount, pd.slots, roleMats);
+                    }
+                }
+                var mount = new GameObject("Weapon_Mount");
+                mount.transform.SetParent(root.transform, false);
+                mount.transform.localPosition = Vector3.zero;
+                var anim = root.AddComponent<Animator>();
+                anim.runtimeAnimatorController = fpsArmsCtrl;
+                // Sample default rifle grip pose so preview thumbnails & drag-drop look crisp!
+                var defClip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WeaponAnimFolder}/ANM_FPS_Tut_Tufek.anim");
+                if (defClip != null) defClip.SampleAnimation(root, 0f);
+                PrefabUtility.SaveAsPrefabAsset(root, $"{CharPrefabsFolder}/AP_FPS_Kollar.prefab");
                 count++;
             }
             finally
@@ -1470,6 +1730,54 @@ public static class JamAnimationPackBuilder
             r.AddComponent<Animator>().runtimeAnimatorController = MakePropCtrl("AC_PRP_Siren", "ANM_PRP_Siren_Don");
         });
 
+        // 11. Spinning Dual-Beam Laser Trap (`Acik` bool: sweeps 360 continuously when true, retracts when false!)
+        count += BuildProp("SM_ANM_LazerTuzak", "ANM_AP_LazerTuzak", (r, p) =>
+        {
+            AttachPart(r.transform, "Base", p, Vector3.zero, true);
+            GameObject rotor = AttachPart(r.transform, "Rotor", p, new Vector3(0f, 0.95f, 0f), false);
+            AttachPart(rotor.transform, "Beams", p, new Vector3(0f, 0.14f, 0f), true);
+            r.AddComponent<Surface>().type = SurfaceType.Metal;
+            r.AddComponent<Animator>().runtimeAnimatorController = MakePropCtrl("AC_PRP_LazerTuzak", "ANM_PRP_LazerTuzak_Kapali", "ANM_PRP_LazerTuzak_Acik", "Acik");
+        });
+
+        // 12. Collapsing Trapdoor Bridge (`Coktu` trigger: intact walkable bridge -> shudders & splits down!)
+        count += BuildProp("SM_ANM_CokenKopru", "ANM_AP_CokenKopru", (r, p) =>
+        {
+            AttachPart(r.transform, "Base", p, Vector3.zero, false);
+            AddChildBox(r, "Kenar_Sol", new Vector3(-1.92f, -0.14f, 0f), new Vector3(0.24f, 0.28f, 2.04f));
+            AddChildBox(r, "Kenar_Sag", new Vector3(1.92f, -0.14f, 0f), new Vector3(0.24f, 0.28f, 2.04f));
+            AttachPart(r.transform, "Kanat_Sol", p, new Vector3(-1.84f, -0.06f, 0f), true);
+            AttachPart(r.transform, "Kanat_Sag", p, new Vector3(1.84f, -0.06f, 0f), true);
+            r.AddComponent<Surface>().type = SurfaceType.Metal;
+
+            var ctrl = CreateOrResetController($"{WorldAnimFolder}/AC_PRP_CokenKopru.controller");
+            ctrl.AddParameter("Coktu", AnimatorControllerParameterType.Trigger);
+            AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
+            var stIntact = sm.AddState("Saglam", new Vector3(240, 20, 0));
+            stIntact.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WorldAnimFolder}/ANM_PRP_CokenKopru_Saglam.anim");
+            var stDrop = sm.AddState("Coktu", new Vector3(240, 120, 0));
+            stDrop.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WorldAnimFolder}/ANM_PRP_CokenKopru_Cok.anim");
+            sm.defaultState = stIntact;
+            var tr = stIntact.AddTransition(stDrop);
+            tr.AddCondition(AnimatorConditionMode.If, 0f, "Coktu");
+            tr.hasExitTime = false;
+            tr.duration = 0.04f;
+            EditorUtility.SetDirty(ctrl);
+            r.AddComponent<Animator>().runtimeAnimatorController = ctrl;
+        });
+
+        // 13. Vertical Rolling Industrial Shutter Door (`Acik` bool: glides up into overhead hood!)
+        count += BuildProp("SM_ANM_KepenkKapi", "ANM_AP_KepenkKapi", (r, p) =>
+        {
+            AttachPart(r.transform, "Base", p, Vector3.zero, false);
+            AddChildBox(r, "Ray_Sol", new Vector3(-1.425f, 1.35f, 0f), new Vector3(0.35f, 2.70f, 0.34f));
+            AddChildBox(r, "Ray_Sag", new Vector3(1.425f, 1.35f, 0f), new Vector3(0.35f, 2.70f, 0.34f));
+            AddChildBox(r, "Kutu_Ust", new Vector3(0f, 2.88f, 0f), new Vector3(3.28f, 0.65f, 0.48f));
+            AttachPart(r.transform, "Kepenk", p, Vector3.zero, true);
+            r.AddComponent<Surface>().type = SurfaceType.Metal;
+            r.AddComponent<Animator>().runtimeAnimatorController = MakePropCtrl("AC_PRP_KepenkKapi", "ANM_PRP_Kepenk_Kapa", "ANM_PRP_Kepenk_Ac", "Acik");
+        });
+
         return count;
     }
 
@@ -1562,16 +1870,12 @@ public static class JamAnimationPackBuilder
 
     private static void ConfigurePack10SpritesAndSigns()
     {
-        // Configure Pack 10 FPS crosshairs, hitmarkers & damage arc sprites in UI/
+        // Configure ALL UI Icons, Crosshairs, Hitmarkers & Damage Arc Sprites in UI/ (31 sprites total!)
         if (AssetDatabase.IsValidFolder(UiSpritesFolder))
         {
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { UiSpritesFolder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                string fn = Path.GetFileNameWithoutExtension(path);
-                if (!fn.StartsWith("UI_Nisangah_", StringComparison.OrdinalIgnoreCase)
-                    && !fn.Equals("UI_Hasar_Yon", StringComparison.OrdinalIgnoreCase))
-                    continue;
                 var imp = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (imp == null) continue;
                 bool dirty = false;
@@ -1650,7 +1954,9 @@ public static class JamAnimationPackBuilder
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
 
-            string prefabName = $"SGN_AP_{suffix}";
+            string prefabName = suffix.StartsWith("Mesafe_", StringComparison.OrdinalIgnoreCase)
+                ? $"AP_SGN_{suffix}"
+                : $"SGN_AP_{suffix}";
             var root = new GameObject(prefabName);
             try
             {
@@ -1794,6 +2100,224 @@ public static class JamAnimationPackBuilder
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+        return count;
+    }
+
+    private static int BuildPack13Prefabs(Dictionary<string, Material> roleMats)
+    {
+        if (!AssetDatabase.IsValidFolder(Pack13ModelsFolder)) return 0;
+        JamKitEditorUtil.EnsureFolder(Pack13PrefabsFolder);
+
+        var specs = new (string model, string prefab, LDRoleType? role, SurfaceType surf, string colMode)[]
+        {
+            ("SM_SPR_AlcakInce_2m", "AP_SPR_AlcakInce_2m", LDRoleType.AlcakSiper, SurfaceType.Concrete, "box"),
+            ("SM_SPR_AlcakInce_4m", "AP_SPR_AlcakInce_4m", LDRoleType.AlcakSiper, SurfaceType.Concrete, "box"),
+            ("SM_SPR_Alcak_1m", "AP_SPR_Alcak_1m", LDRoleType.AlcakSiper, SurfaceType.Concrete, "box"),
+            ("SM_KSA_Kasa_1.5", "AP_KSA_Kasa_1.5", null, SurfaceType.Wood, "box"),
+            ("SM_KSA_Kasa_2", "AP_KSA_Kasa_2", LDRoleType.YuksekSiper, SurfaceType.Wood, "box"),
+            ("SM_KSA_Yigin_2Kat", "AP_KSA_Yigin_2Kat", LDRoleType.YuksekSiper, SurfaceType.Wood, "box"),
+            ("SM_VRL_Grup_3", "AP_VRL_Grup_3", LDRoleType.AlcakSiper, SurfaceType.Metal, "box"),
+            ("SM_MRD_Duz_G2_Y1", "AP_MRD_Duz_G2_Y1", LDRoleType.Merdiven, SurfaceType.Concrete, "stair1m"),
+            ("SM_RMP_30deg_G2_Y1", "AP_RMP_30deg_G2_Y1", LDRoleType.Merdiven, SurfaceType.Concrete, "ramp30_1m"),
+            ("SM_BLK_Ziplama_2x2_Y1", "AP_BLK_Ziplama_2x2_Y1", null, SurfaceType.Concrete, "box"),
+            ("SM_BLK_Ziplama_2x2_Y1.25", "AP_BLK_Ziplama_2x2_Y1.25", null, SurfaceType.Concrete, "box"),
+        };
+
+        int count = 0;
+        foreach (var sp in specs)
+        {
+            var parts = LoadMultiPartMeshes($"{Pack13ModelsFolder}/{sp.model}.fbx");
+            if (parts.Count == 0) continue;
+            var d = parts.First().Value;
+            var root = new GameObject(sp.prefab);
+            try
+            {
+                root.AddComponent<MeshFilter>().sharedMesh = d.mesh;
+                root.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(d.mesh.subMeshCount, d.slots, roleMats);
+                if (sp.role.HasValue) root.AddComponent<LDRole>().role = sp.role.Value;
+                root.AddComponent<Surface>().type = sp.surf;
+
+                if (sp.colMode == "stair1m" || sp.colMode == "ramp30_1m")
+                {
+                    float h = 1.0f;
+                    float run = sp.colMode == "stair1m" ? 1.46f : 1.732f;
+                    float len = Mathf.Sqrt(h * h + run * run);
+                    float ang = -Mathf.Atan2(h, run) * Mathf.Rad2Deg;
+                    var ramp = new GameObject("Egim_Yuzey");
+                    ramp.transform.SetParent(root.transform, false);
+                    ramp.transform.localPosition = new Vector3(0f, h * 0.5f, run * 0.5f);
+                    ramp.transform.localRotation = Quaternion.Euler(ang, 0f, 0f);
+                    var bx = ramp.AddComponent<BoxCollider>();
+                    bx.center = new Vector3(0f, -0.10f, 0f);
+                    bx.size = new Vector3(2.0f, 0.20f, len);
+                }
+                else
+                {
+                    var bx = root.AddComponent<BoxCollider>();
+                    bx.center = d.mesh.bounds.center;
+                    bx.size = d.mesh.bounds.size;
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(root, $"{Pack13PrefabsFolder}/{sp.prefab}.prefab");
+                count++;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+        return count;
+    }
+
+    private static int BuildPack14Prefabs(Dictionary<string, Material> roleMats)
+    {
+        if (!AssetDatabase.IsValidFolder(Pack14ModelsFolder)) return 0;
+        JamKitEditorUtil.EnsureFolder(Pack14PrefabsFolder);
+
+        int count = 0;
+
+        // 1. Static P1 Gameplay Pickups, 6 Info Boards & Shooting Range Bench
+        var staticSpecs = new (string model, string prefab, SurfaceType surf)[]
+        {
+            ("SM_EQP_ElBombasi", "AP_EQP_ElBombasi", SurfaceType.Metal),
+            ("SM_EQP_ElBombasi_Paket", "AP_EQP_ElBombasi_Paket", SurfaceType.Metal),
+            ("SM_EQP_Roket", "AP_EQP_Roket", SurfaceType.Metal),
+            ("SM_EQP_Belge", "AP_EQP_Belge", SurfaceType.Soft),
+            ("SM_EQP_FenerToplanabilir", "AP_EQP_FenerToplanabilir", SurfaceType.Metal),
+            ("SM_PRP_BilgiPanosu_2x1.2_Ayakli", "AP_PRP_BilgiPanosu_2x1.2_Ayakli", SurfaceType.Metal),
+            ("SM_PRP_BilgiPanosu_3x1.5_Ayakli", "AP_PRP_BilgiPanosu_3x1.5_Ayakli", SurfaceType.Metal),
+            ("SM_PRP_BilgiPanosu_4x2_Ayakli", "AP_PRP_BilgiPanosu_4x2_Ayakli", SurfaceType.Metal),
+            ("SM_PRP_BilgiPanosu_2x1.2_Duvar", "AP_PRP_BilgiPanosu_2x1.2_Duvar", SurfaceType.Metal),
+            ("SM_PRP_BilgiPanosu_3x1.5_Duvar", "AP_PRP_BilgiPanosu_3x1.5_Duvar", SurfaceType.Metal),
+            ("SM_PRP_BilgiPanosu_4x2_Duvar", "AP_PRP_BilgiPanosu_4x2_Duvar", SurfaceType.Metal),
+            ("SM_PRP_AtisTezgahi", "AP_PRP_AtisTezgahi", SurfaceType.Metal),
+        };
+
+        foreach (var sp in staticSpecs)
+        {
+            var parts = LoadMultiPartMeshes($"{Pack14ModelsFolder}/{sp.model}.fbx");
+            if (parts.Count == 0) continue;
+            var d = parts.First().Value;
+            var root = new GameObject(sp.prefab);
+            try
+            {
+                root.AddComponent<MeshFilter>().sharedMesh = d.mesh;
+                root.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(d.mesh.subMeshCount, d.slots, roleMats);
+                var bx = root.AddComponent<BoxCollider>();
+                bx.center = d.mesh.bounds.center;
+                bx.size = d.mesh.bounds.size;
+                root.AddComponent<Surface>().type = sp.surf;
+                PrefabUtility.SaveAsPrefabAsset(root, $"{Pack14PrefabsFolder}/{sp.prefab}.prefab");
+                count++;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // 2. Articulated Push-Button Column (`AP_ETK_DugmeKolonu`: Base + separate `Dugme` + Animator with Bool `Basildi`!)
+        var btnParts = LoadMultiPartMeshes($"{Pack14ModelsFolder}/SM_ETK_DugmeKolonu.fbx");
+        if (btnParts.Count > 0)
+        {
+            var root = new GameObject("AP_ETK_DugmeKolonu");
+            try
+            {
+                if (btnParts.TryGetValue("Base", out var baseD))
+                {
+                    var bGo = new GameObject("Base");
+                    bGo.transform.SetParent(root.transform, false);
+                    bGo.AddComponent<MeshFilter>().sharedMesh = baseD.mesh;
+                    bGo.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(baseD.mesh.subMeshCount, baseD.slots, roleMats);
+                    var bc = bGo.AddComponent<BoxCollider>();
+                    bc.center = baseD.mesh.bounds.center;
+                    bc.size = baseD.mesh.bounds.size;
+                }
+                if (btnParts.TryGetValue("Dugme", out var btnD))
+                {
+                    var dGo = new GameObject("Dugme");
+                    dGo.transform.SetParent(root.transform, false);
+                    dGo.transform.localPosition = new Vector3(0f, 1.06f, 0f);
+                    dGo.AddComponent<MeshFilter>().sharedMesh = btnD.mesh;
+                    dGo.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(btnD.mesh.subMeshCount, btnD.slots, roleMats);
+                    var dc = dGo.AddComponent<BoxCollider>();
+                    dc.center = btnD.mesh.bounds.center;
+                    dc.size = btnD.mesh.bounds.size;
+                }
+                root.AddComponent<Surface>().type = SurfaceType.Metal;
+
+                var ctrl = CreateOrResetController($"{WorldAnimFolder}/AC_PRP_DugmeKolonu.controller");
+                ctrl.AddParameter("Basildi", AnimatorControllerParameterType.Bool);
+                AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
+                var stUp = sm.AddState("Serbest", new Vector3(240, 20, 0));
+                stUp.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WorldAnimFolder}/ANM_PRP_Dugme_Serbest.anim");
+                var stDown = sm.AddState("Basildi", new Vector3(240, 120, 0));
+                stDown.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{WorldAnimFolder}/ANM_PRP_Dugme_Basildi.anim");
+                sm.defaultState = stUp;
+                AddCond(stUp.AddTransition(stDown), "Basildi", AnimatorConditionMode.If, 0f, 0.04f);
+                AddCond(stDown.AddTransition(stUp), "Basildi", AnimatorConditionMode.IfNot, 0f, 0.04f);
+                EditorUtility.SetDirty(ctrl);
+                root.AddComponent<Animator>().runtimeAnimatorController = ctrl;
+
+                PrefabUtility.SaveAsPrefabAsset(root, $"{Pack14PrefabsFolder}/AP_ETK_DugmeKolonu.prefab");
+                count++;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // 3. Hinged Shooting-Range Practice Target (`AP_PRP_HedefManken`: Taban + `Mentese` bone -> `Govde` & `Kafa`!)
+        var tgtParts = LoadMultiPartMeshes($"{Pack14ModelsFolder}/SM_PRP_HedefManken.fbx");
+        if (tgtParts.Count > 0)
+        {
+            var root = new GameObject("AP_PRP_HedefManken");
+            try
+            {
+                if (tgtParts.TryGetValue("Taban", out var tabanD))
+                {
+                    var tGo = new GameObject("Taban");
+                    tGo.transform.SetParent(root.transform, false);
+                    tGo.AddComponent<MeshFilter>().sharedMesh = tabanD.mesh;
+                    tGo.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(tabanD.mesh.subMeshCount, tabanD.slots, roleMats);
+                    var tc = tGo.AddComponent<BoxCollider>();
+                    tc.center = tabanD.mesh.bounds.center;
+                    tc.size = tabanD.mesh.bounds.size;
+                }
+                var hinge = new GameObject("Mentese");
+                hinge.transform.SetParent(root.transform, false);
+                hinge.transform.localPosition = Vector3.zero;
+                if (tgtParts.TryGetValue("Govde", out var govdeD))
+                {
+                    var gGo = new GameObject("Govde");
+                    gGo.transform.SetParent(hinge.transform, false);
+                    gGo.AddComponent<MeshFilter>().sharedMesh = govdeD.mesh;
+                    gGo.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(govdeD.mesh.subMeshCount, govdeD.slots, roleMats);
+                    var gc = gGo.AddComponent<BoxCollider>();
+                    gc.center = new Vector3(0f, 0.85f, 0f);
+                    gc.size = new Vector3(0.60f, 1.30f, 0.20f);
+                }
+                if (tgtParts.TryGetValue("Kafa", out var kafaD))
+                {
+                    var kGo = new GameObject("Kafa");
+                    kGo.transform.SetParent(hinge.transform, false);
+                    kGo.AddComponent<MeshFilter>().sharedMesh = kafaD.mesh;
+                    kGo.AddComponent<MeshRenderer>().sharedMaterials = MapSlotMaterials(kafaD.mesh.subMeshCount, kafaD.slots, roleMats);
+                    var kc = kGo.AddComponent<BoxCollider>();
+                    kc.center = new Vector3(0f, 1.75f, 0f);
+                    kc.size = new Vector3(0.35f, 0.35f, 0.20f);
+                }
+                root.AddComponent<Surface>().type = SurfaceType.Metal;
+                PrefabUtility.SaveAsPrefabAsset(root, $"{Pack14PrefabsFolder}/AP_PRP_HedefManken.prefab");
+                count++;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         return count;
     }
 
