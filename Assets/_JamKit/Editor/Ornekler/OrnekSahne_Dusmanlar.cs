@@ -35,7 +35,7 @@ public static class OrnekSahne_Dusmanlar
         O.WallWithDoorway(ctx, "Duvar_Arena", new Vector3(-16f, 0f, 11f), new Vector3(16f, 0f, 11f), 0.5f, 6f, 5f);
         ctx.Label(ctx.Title, new Vector3(0f, 4.3f, 53.7f), 0f, 0.08f);
 
-        O.Board(ctx, new Vector3(-9.5f, 0f, -8.6f), 0f, "DÜŞMANLAR: SEÇKİN TİMLER",
+        O.Board(ctx, new Vector3(-9.5f, 0f, -1.5f), 0f, "DÜŞMANLAR: SEÇKİN TİMLER",
             "Her düşmanın bir yeteneği, bir uyarısı (önce görürsün ya da duyarsın) ve bir çaresi var.",
             "Heykelin önündeki düğmeye bas (F): o türden iki tane arenaya girer.",
             "Hepsi: nişan alınca fark eder, hareket edeni zor vurur, dibine gireni dipçikler,",
@@ -78,8 +78,8 @@ public static class OrnekSahne_Dusmanlar
             Encounter fight = ArenaFight(ctx, "Tarif_" + (i + 1), Recipes[i].waves);
             Interactable button = O.Button(ctx, "Dugme_Tarif_" + (i + 1), at, $"Karışık tim: {Recipes[i].title}");
             UnityEventTools.AddPersistentListener(button.onInteract, fight.Restart);
-            ctx.Label(Recipes[i].title, at + new Vector3(-0.6f, 2.2f, 0f), -90f, 0.03f);
-            ctx.Label(Wrap(Recipes[i].solve, 34), at + new Vector3(-0.6f, 1.75f, 0f), -90f, 0.018f);
+            ctx.Label(Recipes[i].title, at + new Vector3(-0.6f, 2.2f, 0f), 90f, 0.03f);
+            ctx.Label(Wrap(Recipes[i].solve, 34), at + new Vector3(-0.6f, 1.75f, 0f), 90f, 0.018f);
         }
     }
 
@@ -102,18 +102,18 @@ public static class OrnekSahne_Dusmanlar
     {
         (string piece, float x, float z, float yaw)[] cover =
         {
-            ("07_Siper/SPR_Alcak_3m", -7f, 15f, 0f), ("07_Siper/SPR_Alcak_3m", 7f, 15f, 0f), ("07_Siper/KSA_Kasa_1.5", 0f, 17f, 0f),
+            ("07_Siper/SPR_Alcak_2m", -7f, 15f, 0f), ("07_Siper/SPR_Alcak_2m", 7f, 15f, 0f), ("07_Siper/KSA_Kasa_1.5", 0f, 17f, 0f),
             ("07_Siper/SPR_AlcakInce_4m", -10f, 23f, 0f), ("07_Siper/KSA_Yigin_2Kat", -3f, 24f, 0f), ("07_Siper/SPR_BetonBariyer_3m", 4f, 22f, 0f),
-            ("07_Siper/SPR_Alcak_L_2x2", 11f, 25f, 90f), ("07_Siper/KSA_Kasa_1", -12.5f, 30f, 0f), ("07_Siper/SPR_Alcak_U_3x2", 0f, 31f, 180f),
-            ("07_Siper/SPR_AlcakInce_4m", 8f, 33f, 0f), ("07_Siper/KSA_Yigin_3Kat", -7f, 37f, 0f), ("07_Siper/SPR_Alcak_2m", 3f, 39f, 0f),
-            ("07_Siper/SPR_BetonBariyer_3m", -2f, 44f, 0f), ("07_Siper/KSA_Kasa_1.5", 10f, 43f, 0f), ("07_Siper/SPR_Alcak_3m", -10f, 45f, 0f),
+            ("07_Siper/SPR_Alcak_L_2x2", 11f, 25f, 90f), ("07_Siper/KSA_Kasa_1", -12.5f, 30f, 0f), ("07_Siper/SPR_AlcakInce_2m", 0f, 31f, 0f),
+            ("07_Siper/SPR_AlcakInce_4m", 8f, 33f, 0f), ("07_Siper/KSA_Yigin_2Kat", -7f, 37f, 0f), ("07_Siper/SPR_Alcak_2m", 3f, 39f, 0f),
+            ("07_Siper/SPR_BetonBariyer_3m", -2f, 44f, 0f), ("07_Siper/KSA_Kasa_1.5", 10f, 43f, 0f), ("07_Siper/SPR_Alcak_2m", -10f, 45f, 0f),
         };
         foreach ((string piece, float x, float z, float yaw) in cover) ctx.Library(piece, new Vector3(x, 0f, z), yaw);
 
         // A perch with no stairs: snipers and leapers jump up, the player has to shoot them down.
         ctx.Box("Yuksek_Nokta", new Vector3(12f, 0.9f, 47f), new Vector3(5f, 1.8f, 5f), "M_LVL_Metal");
         ctx.Label("Yüksek nokta: yalnız sıçrayanlar çıkar", new Vector3(12f, 2.6f, 44.3f), 180f, 0.025f);
-        O.Board(ctx, new Vector3(-9.5f, 0f, 12.2f), 180f, "ARENA",
+        O.Board(ctx, new Vector3(-12.5f, 0f, 9.8f), 0f, "ARENA",
             "Düşmanlar uzak uçtan girer ve yerini bilerek gelir.",
             "Siperde oyalanırsan Topçu üç bomba atar; açıkta durursan isabet alırsın.",
             "Komutan yaşadıkça takım hızlı düşünür ve iyi nişan alır.");

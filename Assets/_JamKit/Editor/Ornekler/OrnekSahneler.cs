@@ -72,6 +72,14 @@ public static class OrnekSahneler
             Weapons = new[] { "WPN_Tabanca", "WPN_Taramali", "WPN_Pompali", "WPN_Magnum", "WPN_Sniper", "WPN_Roketatar" },
             Build = OrnekSahne_Dusmanlar.Build,
         },
+        new Definition
+        {
+            File = "Ornek_Operasyon", Title = "OPERASYON", Role = "Level ornegi",
+            Summary = "Seçkin timlere karşı baştan sona bir görev: her oda bir düşman türünü öğretir, sonunda karışık timlerle komuta merkezi.",
+            Spawn = new Vector3(0f, 0f, -7f), Atmosphere = "ATM_Alacakaranlik",
+            Weapons = new[] { "WPN_Tabanca", "WPN_Taramali", "WPN_Pompali" },
+            Build = OrnekSahne_Operasyon.Build,
+        },
     };
 
     public static string PathOf(Definition d) => $"{Folder}/{d.File}.unity";
@@ -85,6 +93,7 @@ public static class OrnekSahneler
     [MenuItem(Menu + "Arayüz (UI)", priority = 5)] private static void OpenArayuz() => Open("Ornek_Arayuz");
     [MenuItem(Menu + "Oyun testi (çaylak, QA)", priority = 6)] private static void OpenTest() => Open("Ornek_OyunTesti");
     [MenuItem(Menu + "Düşmanlar (yapay zekâ)", priority = 7)] private static void OpenDusmanlar() => Open("Ornek_Dusmanlar");
+    [MenuItem(Menu + "Operasyon (örnek level)", priority = 8)] private static void OpenOperasyon() => Open("Ornek_Operasyon");
 
     [MenuItem(Menu + "Hepsini yeniden kur", priority = 30)]
     public static void BuildAllMenu()

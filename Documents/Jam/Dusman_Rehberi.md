@@ -2,6 +2,8 @@
 
 Hedef his: Doom Eternal'ın hızı ve F.E.A.R.'ın akıllı takımı. Düşmanların hepsi insan, ama her türün bir insanüstü yeteneği var. Her yeteneğin bir **uyarısı** (önce görürsün ya da duyarsın) ve bir **çaresi** (doğru silah, doğru hareket) var. Ölüm her zaman oyuncunun hatası gibi hissettirmeli.
 
+Örnek level: **Örnek Sahneler → Operasyon (örnek level)**. Yedi odada türleri tek tek öğretir, sonunda karışık timlerle bitirir. Kendi level'ını kurarken oda düzenini (pano, tetik, dalgalar, kilitli kapı, kontrol noktalı koridor) örnek al: `Assets/_JamKit/Editor/Ornekler/OrnekSahne_Operasyon.cs`.
+
 Dene: **Tools → Hadebameyi → Örnek Sahneler → Düşmanlar (yapay zekâ)**. Galeride her tür yeteneği ve çaresiyle duruyor. Önündeki düğmeye (F) basınca o türden iki tane arenaya girer. Sağ duvardaki düğmeler karışık timler gönderir.
 
 ## Hepsinde ortak: tepkisel yapay zekâ
