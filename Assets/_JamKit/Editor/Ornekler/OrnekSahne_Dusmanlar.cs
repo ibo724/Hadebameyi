@@ -128,6 +128,7 @@ public static class OrnekSahne_Dusmanlar
         Encounter encounter = O.Fight(ctx, name, Vector3.zero, null, points, list);
         encounter.start = EncounterStart.Manual;
         encounter.avoidPlayerView = false;
+        encounter.resetOnPlayerDeath = true; // dying clears the arena: press the button again
         return encounter;
     }
 

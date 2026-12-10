@@ -188,6 +188,7 @@ public static class OrnekSahne_Operasyon
         // The fight starts a few steps in, after the room's board.
         TriggerVolume entry = O.Volume<TriggerVolume>(ctx, "Tetik_" + id, new Vector3(0f, 1.5f, z0 + 6.5f), new Vector3(halfWidth * 2f - 1f, 3f, 2f));
         Encounter fight = O.Fight(ctx, "Catisma_" + id, Vector3.zero, entry, spawns, waves);
+        fight.resetOnPlayerDeath = true; // dying resets the room (Doom-style): respawn in the corridor, walk in, try again
         GameSignal cleared = O.Signal("SIG_Operasyon_" + id);
         O.OnCleared(fight, cleared.Raise);
         var feedback = fight.gameObject.AddComponent<Feedback>();

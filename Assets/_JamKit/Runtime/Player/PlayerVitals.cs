@@ -17,6 +17,8 @@ public sealed class PlayerVitals : MonoBehaviour
     [Tooltip("Yeniden doğma hakkı (-1 = sınırsız). Bitince oyun kaybedilir.")]
     public int lives = -1;
     [Min(0f)] public float respawnDelay = 1.5f;
+    [Tooltip("Yeniden doğunca bu kadar saniye hasar almaz (sn): doğar doğmaz vurulmasın, sipere geçebilsin.")]
+    [Min(0f)] public float respawnProtection = 2f;
 
     public Health Health { get; private set; }
     private PlayerMotor motor;
@@ -66,5 +68,9 @@ public sealed class PlayerVitals : MonoBehaviour
         Health.Restore();
         motor.ExternalControl = false;
         HudController.Toast(lives > 0 ? $"Kalan hak: {lives}" : "Yeniden doğdun", 1.5f);
+        if (respawnProtection <= 0f || Health.Invincible) yield break; // already invincible (developer panel): leave it be
+        Health.Invincible = true;
+        yield return new WaitForSeconds(respawnProtection);
+        Health.Invincible = false;
     }
 }

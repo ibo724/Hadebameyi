@@ -38,6 +38,8 @@ public sealed class Encounter : MonoBehaviour
     [Tooltip("Doğan düşmanlar oyuncunun yerini bilerek gelsin.")] public bool engageOnSpawn = true;
     [Tooltip("Hepsi ölünce bekleyip baştan başlasın (atış talimi, sonsuz dalga).")] public bool loop;
     [Min(0f)] public float loopDelay = 3f;
+    [Tooltip("Oyuncu ölünce bu çatışma baştan kurulur: kalan düşmanlar kaybolur, tetiğe yeniden girince dalgalar baştan başlar (kontrol noktalı level'ler için, Doom gibi).")]
+    public bool resetOnPlayerDeath;
     public GameSignal clearedSignal;
     public UnityEvent onStarted = new UnityEvent();
     public UnityEvent onCleared = new UnityEvent();
@@ -48,6 +50,42 @@ public sealed class Encounter : MonoBehaviour
 
     private readonly List<EnemyBrain> alive = new List<EnemyBrain>();
     private int nextPoint;
+    private Health playerHealth;
+    private bool playerWasAlive = true;
+    private float resetAt;
+
+    /// <summary>The player died mid-fight: the reset waits under the death flash, then the room is as before the fight.</summary>
+    private void Update()
+    {
+        if (!resetOnPlayerDeath) return;
+        PlayerMotor player = PlayerMotor.Current;
+        if (player == null) return;
+        if (playerHealth == null || playerHealth.gameObject != player.gameObject) playerHealth = player.GetComponent<Health>();
+        bool playerAlive = playerHealth != null && playerHealth.Alive;
+        if (playerWasAlive && !playerAlive && Started && !Cleared) resetAt = Time.time + 0.8f;
+        playerWasAlive = playerAlive;
+        if (resetAt > 0f && Time.time >= resetAt)
+        {
+            resetAt = 0f;
+            ResetForRetry();
+        }
+    }
+
+    /// <summary>
+    /// Takes the fight back to before it started: its living enemies vanish, its waves stop, its trigger
+    /// re-arms (an Oyun başlayınca fight starts again at once). Kills that are already corpses stay corpses.
+    /// </summary>
+    public void ResetForRetry()
+    {
+        if (Cleared) return;
+        StopAllCoroutines();
+        foreach (EnemyBrain e in alive) if (e != null) Destroy(e.gameObject);
+        alive.Clear();
+        Started = Cleared = false;
+        nextPoint = 0;
+        if (trigger != null) trigger.Rearm();
+        if (start == EncounterStart.OnStart) StartEncounter();
+    }
 
     private void OnEnable()
     {

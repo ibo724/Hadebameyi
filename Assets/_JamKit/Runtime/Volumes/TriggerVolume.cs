@@ -130,6 +130,13 @@ public class TriggerVolume : MonoBehaviour
     protected virtual void OnExited(GameObject who) { }
 
     public bool Contains(GameObject who) => inside.Contains(who);
+
+    /// <summary>A one-shot volume fires again on the next entry (a room that resets after the player dies).</summary>
+    public void Rearm()
+    {
+        fired = false;
+        stayFired = false;
+    }
     public int Count => inside.Count;
 
     private void OnDrawGizmos()
