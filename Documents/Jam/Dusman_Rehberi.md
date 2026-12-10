@@ -62,8 +62,25 @@ Zorluk seviyesi (Ayarlar) hepsini ölçekler: tepki ve düşünme süresi, nişa
 
 Kitin prefab'larını yeniden kurmak: **Tools → Hadebameyi → Kurulum → Düşman prefab'larını yeniden kur**. Bu, kit düşmanlarının ayarlarını bir kez günceller; senin kopyaladığın türlere dokunmaz.
 
+## Denge ölçümü (10 Aralık, Normal)
+
+Düşmanlar sahnesinde her türden iki tanesi arenaya gönderildi. Oyuncu arena girişinde 20 sn bekledi: bir kez yerinde durarak, bir kez sağa sola koşarak (ateş etmeden). Ateş eden bir oyuncu çatışmayı çok daha kısa sürede bitirir, bu yüzden sayılar türleri birbiriyle kıyaslamak içindir.
+
+| Tür | Duran oyuncu | Koşan oyuncu | Not |
+|---|---|---|---|
+| Tim Askeri | 55 | 7 | Hasarın çoğu bombadan |
+| Kapı Kırıcı | 99 | 36 | Hareket hasarı üçte bire indirir |
+| Keskin Nişancı | 360 | 80 | Zikzak işe yarar (nişan gecikmesi 0,55 sn) |
+| Topçu | 83 | 23 | Durana bomba yağar |
+| Kalkan Öncüsü | 36 | 97 | Yana koşan oyuncuya kalkan hücumu yetişir: geri değil, çapraz kaç |
+| Ağır Makineli | 11 | 0 | Yavaş yaklaşır; asıl tehlike yakın mesafede tarama |
+| Gölge | 465 | 450 | Koşarak kaçılmaz: fenerle bul, pompalıyla vur (vuruş 15, aralık 1 sn) |
+| Fanatik | 67–93 | 32 | Uzaktan vurulmazsa patlamaya yetişir |
+| Komutan (+ destek) | 206 | 136 | Bombalar ve destekli atışlar |
+| Sıçrayan | 187 | 105 | Havadayken vur |
+
 ## Hata ayıklama
 
-- **Oyun Testi Tezgâhı** çatışmadaki her düşmanın rolünü ve taktiğini gösterir. Yetenek çalışırken taktik "Özel yetenek" görünür.
+- **Oyun Testi Masası** (Tools → Hadebameyi → Stüdyolar → Hızlı Oyun Testi Masası) çatışmadaki her düşmanın rolünü ve taktiğini gösterir. Yetenek çalışırken taktik "Özel yetenek: Atılma" gibi görünür. Altındaki satırda her yeteneğin durumu (hazır, çalışıyor, kaç saniye beklemesi kaldığı), oyuncunun ona kaç saniyedir nişan tuttuğu, Komutan desteği ve kalan bomba sayısı yazar.
 - Düşmanların siper kullanması için level'da NavMesh, rol atama ve siper noktaları gerekir (Tools → Hadebameyi → Level).
 - Sıçrayan ve Keskin Nişancı'nın sıçraması için iniş yerinde NavMesh olmalı. Merdiveni olmayan yüksek bir platform yalnız sıçrayanların çıkabildiği bir nokta olur (Düşmanlar sahnesinde var).

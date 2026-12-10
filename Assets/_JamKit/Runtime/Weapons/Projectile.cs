@@ -16,6 +16,8 @@ public sealed class Projectile : MonoBehaviour
     public float radius = 0.1f;
     [Tooltip("Bu süre sonunda patlar (0 = yalnız çarpınca).")] public float fuse;
     [Tooltip("Çarpınca seker (el bombası).")] public bool bounce;
+    [Tooltip("Sekerken canlı bir şeye (oyuncu, düşman) çarpınca hemen patlar. Kapalıysa ondan da seker ve fitili bekler: kaçmaya vakit kalır.")]
+    public bool burstOnTargets = true;
     public float lifetime = 8f;
     [Range(0f, 1f), Tooltip("Atan kişi kendi patlamasından bu oranda hasar alır.")] public float selfDamage = 0.4f;
     public SoundCue impactSound;
@@ -80,7 +82,7 @@ public sealed class Projectile : MonoBehaviour
             return;
         }
         Vector3 point = best.distance > 0f ? best.point : transform.position;
-        if (bounce && Damage.Find(best.collider) == null)
+        if (bounce && (!burstOnTargets || Damage.Find(best.collider) == null))
         {
             transform.position = point + best.normal * (radius + 0.02f);
             if (bounceSound != null && velocity.sqrMagnitude > 4f) AudioService.Play(bounceSound, point);

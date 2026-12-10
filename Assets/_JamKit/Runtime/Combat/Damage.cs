@@ -4,8 +4,9 @@ using UnityEngine;
 /// <summary>Helpers to deliver damage to whatever was hit.</summary>
 public static class Damage
 {
-    private static readonly Collider[] overlap = new Collider[64];
+    private static Collider[] overlap = new Collider[128];
     private static readonly HashSet<Health> seen = new HashSet<Health>();
+    private static readonly RaycastHit[] sight = new RaycastHit[16];
 
     /// <summary>Finds the IDamageable for a collider: a Hitbox on it, else a Health above it.</summary>
     public static IDamageable Find(Collider collider)
@@ -42,6 +43,14 @@ public static class Damage
     {
         int count = Physics.OverlapSphereNonAlloc(center, radius, overlap, ~GameLayers.Bit(GameLayers.Viewmodel),
             QueryTriggerInteraction.Ignore);
+        // A crowded spot (cover pieces, corpses, gibs) can hold more colliders than the buffer: grow it
+        // rather than let the blast silently miss whoever did not fit (the player, often).
+        while (count == overlap.Length)
+        {
+            overlap = new Collider[overlap.Length * 2];
+            count = Physics.OverlapSphereNonAlloc(center, radius, overlap, ~GameLayers.Bit(GameLayers.Viewmodel),
+                QueryTriggerInteraction.Ignore);
+        }
         seen.Clear();
         int hits = 0;
         for (int i = 0; i < count; i++)
@@ -51,7 +60,7 @@ public static class Damage
             Vector3 closest = c.ClosestPoint(center);
             float distance = Vector3.Distance(center, closest);
             if (health != null && !seen.Add(health)) continue;
-            if (needsLineOfSight && Blocked(center, closest, c)) continue;
+            if (needsLineOfSight && Blocked(center, closest, c, source)) continue;
             float scale = Falloff(distance, radius);
             if (source != null && c.transform.IsChildOf(source.transform)) scale *= selfScale;
             Vector3 direction = closest - center;
@@ -78,14 +87,29 @@ public static class Damage
         return Mathf.Clamp01(1f - distance / radius);
     }
 
-    private static bool Blocked(Vector3 from, Vector3 to, Collider target)
+    /// <summary>
+    /// Something solid stands between the blast and the target. The source's own body never shields
+    /// anyone: a suicide bomber's arms or a grenadier's chest must not swallow its own blast.
+    /// </summary>
+    private static bool Blocked(Vector3 from, Vector3 to, Collider target, GameObject source)
     {
         Vector3 d = to - from;
         float length = d.magnitude;
         if (length < 0.05f) return false;
-        if (!Physics.Raycast(from, d / length, out RaycastHit hit, length, GameLayers.ShotMask, QueryTriggerInteraction.Ignore))
-            return false;
-        return hit.collider != target && hit.collider.attachedRigidbody != target.attachedRigidbody
-            && !hit.transform.IsChildOf(target.transform.root);
+        int count = Physics.RaycastNonAlloc(from, d / length, sight, length, GameLayers.ShotMask, QueryTriggerInteraction.Ignore);
+        RaycastHit nearest = default;
+        float best = float.MaxValue;
+        for (int i = 0; i < count; i++)
+        {
+            if (source != null && sight[i].transform.IsChildOf(source.transform)) continue;
+            if (sight[i].distance < best)
+            {
+                best = sight[i].distance;
+                nearest = sight[i];
+            }
+        }
+        if (best == float.MaxValue) return false;
+        return nearest.collider != target && nearest.collider.attachedRigidbody != target.attachedRigidbody
+            && !nearest.transform.IsChildOf(target.transform.root);
     }
 }

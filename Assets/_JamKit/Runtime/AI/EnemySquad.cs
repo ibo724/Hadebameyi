@@ -58,6 +58,8 @@ public static class EnemySquad
 
     private static readonly Dictionary<EnemyBrain, SquadRole> roles = new Dictionary<EnemyBrain, SquadRole>();
     private static readonly List<EnemyBrain> members = new List<EnemyBrain>();
+    /// <summary>Which side the first flanker of this fight takes (re-rolled when a fight starts), so a lone flanker is not predictable.</summary>
+    private static int flankSeed;
     private static readonly List<SquadMember> features = new List<SquadMember>();
     private static SquadRole[] assigned = new SquadRole[16];
     private static Vector3 pinAnchor;
@@ -86,7 +88,7 @@ public static class EnemySquad
             if (e == brain) break;
             if (RoleOf(e) == SquadRole.Flank) index++;
         }
-        return index % 2 == 0 ? 1 : -1;
+        return (index + flankSeed) % 2 == 0 ? 1 : -1;
     }
 
     public static SquadRole RoleOf(EnemyBrain brain) => brain != null && roles.TryGetValue(brain, out SquadRole r) ? r : SquadRole.None;
@@ -126,6 +128,7 @@ public static class EnemySquad
         {
             PinnedSeconds = 0f;
             roles.Clear();
+            flankSeed = Random.Range(0, 2);
             return;
         }
         if (Flat(LastKnown - pinAnchor).sqrMagnitude > PinRadius * PinRadius)

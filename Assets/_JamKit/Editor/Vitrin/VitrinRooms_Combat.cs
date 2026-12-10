@@ -153,7 +153,7 @@ public static class VitrinRooms_Combat
         pickup.sound = JamKitAudioSetup.Cue("Toplama");
     }
 
-    [VitrinRoom(60, "ÇATIŞMA ARENASI\nİçeri gir: 2 asker siper alıp kuşatır, sonra koşucu ve patlayan gelir")]
+    [VitrinRoom(60, "ÇATIŞMA ARENASI\nİçeri gir: 2 Tim Askeri siper alıp kuşatır, sonra görünmez Gölge ve Fanatik gelir · Gölge'ye fener, Fanatik'e uzaktan ateş")]
     public static void Room_Arena(VitrinContext ctx)
     {
         // Cover from the prefab library; the builder gives it LD roles and cover points afterwards.
@@ -203,7 +203,7 @@ public static class VitrinRooms_Combat
         ctx.Label("Taret: göz (kırmızı) zayıf nokta", new Vector3(6.5f, 2.6f, 6f));
     }
 
-    [VitrinRoom(61, "DÜŞMAN TÜRLERİ\nGaleri: saldırmazlar, vurulunca tepki verir · kalkanı, zırhı ve lazeri burada dene")]
+    [VitrinRoom(61, "DÜŞMAN TÜRLERİ\nOn seçkin tim türü: saldırmazlar, vurulunca tepki verir · kalkanı, zırhı, bomba kemerini ve soğutucuyu burada dene · tam rehber: Ornek_Dusmanlar")]
     public static void Room_Galeri(VitrinContext ctx)
     {
         var types = JamKitEnemyAssets.Types;
@@ -219,7 +219,7 @@ public static class VitrinRooms_Combat
         }
     }
 
-    [VitrinRoom(62, "TAKIM SAVAŞI\nİçeri gir: asker, hücumcu, bombacı ve keskin nişancı birlikte plan yapar; sonra kalkanlı ve ağır gelir · başlarının üstündeki yazılar planı söyler")]
+    [VitrinRoom(62, "TAKIM SAVAŞI\nİçeri gir: Tim Askerleri, Kapı Kırıcı, Topçu ve Keskin Nişancı birlikte plan yapar; sonra Kalkan Öncüsü ve Ağır Makineli gelir · başlarının üstündeki yazılar planı söyler")]
     public static void Room_TakimSavasi(VitrinContext ctx)
     {
         // Player side, middle and enemy side cover from the prefab library.
@@ -269,7 +269,7 @@ public static class VitrinRooms_Combat
 
         Pickup(ctx, "Cephane_Takim", new Vector3(-6.4f, 0f, -6.2f), PickupKind.Ammo, null);
         Pickup(ctx, "Bomba_Takim", new Vector3(6.4f, 0f, -6.2f), PickupKind.Grenade, null);
-        ctx.Label("Aynı siperde oyalanma: bombacı seni oradan çıkarır", new Vector3(0f, 2.9f, -4.6f), 0f, 0.035f);
+        ctx.Label("Aynı siperde oyalanma: Topçu seni oradan bombayla çıkarır", new Vector3(0f, 2.9f, -4.6f), 0f, 0.035f);
     }
 
     private static string Wrap(string text, int width)

@@ -221,11 +221,34 @@ public sealed class JamPlaytestBenchWindow : EditorWindow
                 : e.State == EnemyState.Alert || e.State == EnemyState.Search ? JamStudioStyle.WarnColor : JamStudioStyle.OkColor;
             JamStudioStyle.DrawBadge(e.State.ToString(), col, 86f);
             float hpVal = e.Health != null ? e.Health.Current : 0f;
-            EditorGUILayout.LabelField($"{e.name}  ({hpVal:0} HP){(e.State == EnemyState.Combat ? $" · {EnemyTactics.Label(e.Role)} · {EnemyTactics.Label(e.Tactic)}" : "")}", EditorStyles.miniLabel);
+            string running = e.RunningAbility != null ? ": " + e.RunningAbility.Label : "";
+            EditorGUILayout.LabelField($"{e.name}  ({hpVal:0} HP){(e.State == EnemyState.Combat ? $" · {EnemyTactics.Label(e.Role)} · {EnemyTactics.Label(e.Tactic)}{running}" : "")}", EditorStyles.miniLabel);
             if (GUILayout.Button("Seç", GUILayout.Width(42f))) Selection.activeGameObject = e.gameObject;
             EditorGUILayout.EndHorizontal();
+            string abilities = AbilitySummary(e);
+            if (abilities.Length > 0) EditorGUILayout.LabelField("        " + abilities, EditorStyles.miniLabel);
         }
         EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>One line on an enemy's abilities (ready, running, or seconds to wait) and any boost on it (a commander nearby).</summary>
+    private static string AbilitySummary(EnemyBrain e)
+    {
+        if (e.State == EnemyState.Dead) return "";
+        var parts = new List<string>();
+        if (e.Abilities != null)
+            foreach (EnemyAbility a in e.Abilities)
+            {
+                if (a == null || a.Passive) continue;
+                float wait = a.ReadyAt - Time.time;
+                parts.Add(a.Running ? $"{a.Label}: çalışıyor" : wait > 0f ? $"{a.Label}: {wait:0.0} sn" : $"{a.Label}: hazır");
+            }
+        if (e.AimedAtSeconds > 0f) parts.Add($"nişan altında {e.AimedAtSeconds:0.0} sn");
+        EnemyBrain.Boost b = e.CurrentBoost;
+        if (!Mathf.Approximately(b.reaction, 1f) || !Mathf.Approximately(b.spread, 1f))
+            parts.Add($"destek: tepki ×{b.reaction:0.00}, sapma ×{b.spread:0.00}");
+        if (e.GrenadesLeft > 0) parts.Add($"bomba {e.GrenadesLeft}");
+        return string.Join("  ·  ", parts);
     }
 
     // ------------------------------------------------------------------ TAB 2: SCENE SWITCHER & WAYPOINTS

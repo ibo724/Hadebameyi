@@ -42,7 +42,7 @@ public static class JamKitEnemyAssets
     }
 
     /// <summary>Bumped when a kit update adds data defaults; older files get them once, tuned values stay.</summary>
-    public const int KitVersion = 6;
+    public const int KitVersion = 9;
 
     /// <summary>Every enemy prefab with its Turkish name and one line on how to beat it (Vitrin gallery, docs).</summary>
     public static readonly (string prefab, string title, string tip)[] Types =
@@ -110,7 +110,9 @@ public static class JamKitEnemyAssets
             d.displayName = "Gölge";
             d.maxHealth = 70f;
             d.runSpeed = 7.2f;
-            d.damage = 22f;
+            // Two of them caught a still player for 56 damage a second (dead in two): now about 30.
+            d.damage = 15f;
+            d.attackInterval = 1f;
             d.reaction = 0.25f;
             d.strafe = 0.8f;
             d.searchSeconds = 12f;
@@ -244,7 +246,8 @@ public static class JamKitEnemyAssets
             d.sightRange = 50f;
             d.attackRange = 46f;
             d.reaction = 0.5f;
-            d.aimLag = 0.05f;
+            // It leads a straight runner perfectly, but judges the run from 0.55 s ago: a zigzag beats it.
+            d.aimLag = 0.55f;
             d.leadTarget = true;
             d.strafe = 0.3f;
         });

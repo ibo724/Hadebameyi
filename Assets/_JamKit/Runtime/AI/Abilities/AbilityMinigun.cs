@@ -30,7 +30,7 @@ public sealed class AbilityMinigun : EnemyAbility
     private Light barrelGlow;
 
     public override string Label => "Minigun";
-    public override bool Unstoppable => Running && phase == Phase.Stream;
+    public override bool Unstoppable => Running && phase != Phase.Spin;
     public override bool BodyAiming => phase != Phase.Vent;
     public override float BodyCrouch => phase == Phase.Vent ? 0.3f : 0f;
 

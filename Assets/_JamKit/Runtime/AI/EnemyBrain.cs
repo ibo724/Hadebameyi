@@ -538,8 +538,12 @@ public sealed class EnemyBrain : MonoBehaviour
             RunAbility(target, distance);
             return;
         }
+        // While it watches the player the brain turns the body (strafing, backing off to cover: gun on the
+        // player); otherwise the agent turns it toward where it walks.
+        bool watching = canSee || Tactic == Tactic.Suppress || Tactic == Tactic.Engage || Tactic == Tactic.BlindFire;
+        if (agent != null && agent.enabled) agent.updateRotation = !watching;
         if (canSee) Face(target.transform.position, D.turnSpeed);
-        else if (Tactic == Tactic.Suppress || Tactic == Tactic.Engage || Tactic == Tactic.BlindFire) Face(lastSeen, D.turnSpeed * 0.6f);
+        else if (watching) Face(lastSeen, D.turnSpeed * 0.6f);
         if (bashAt > 0f) return; // winding up a rifle-butt strike
 
         // Every enemy's abilities bid when it thinks; gunmen weigh them against their tactics.
@@ -573,7 +577,11 @@ public sealed class EnemyBrain : MonoBehaviour
                 Tactic = Tactic.Charge;
                 SetSpeed(D.runSpeed);
                 MoveTo(ChargePoint(target, distance), 0.15f);
-                if (distance <= 2f) Health.Kill(gameObject);
+                if (distance <= 2f)
+                {
+                    Health.Kill(gameObject);
+                    return;
+                }
                 if (!canSee && lost > 3f && Arrived()) GoSearch();
                 return;
         }
@@ -692,13 +700,18 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         if (a == null || a.Brain != this || !a.Ready || ability != null || throwing || bashAt > 0f || State != EnemyState.Combat) return false;
         if (body != null && body.Staggered && !a.Unstoppable) return false;
+        if (!a.Begin())
+        {
+            // No room or no path right now: try it again in a moment, not on every think (and keep shooting meanwhile).
+            a.ReadyAt = Mathf.Max(a.ReadyAt, Time.time + 1f);
+            return false;
+        }
         if (!a.AllowsShooting && burstRoutine != null)
         {
             StopCoroutine(burstRoutine);
             burstRoutine = null;
             if (laser != null) laser.enabled = false;
         }
-        if (!a.Begin()) return false;
         ability = a;
         Tactic = Tactic.Ability;
         return true;
@@ -789,9 +802,11 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         Vector3 goal = canSee ? target.transform.position : lastSeen;
         if (D.strafe <= 0f || distance < 5f) return goal;
-        Vector3 side = Vector3.Cross(Vector3.up, Flat(goal - transform.position)).normalized;
-        float weave = Mathf.Sin(Time.time * 4f + GetInstanceID()) * Mathf.Min(3f, distance * 0.3f) * D.strafe;
-        return goal + side * weave;
+        Vector3 to = Flat(goal - transform.position);
+        Vector3 ahead = to.normalized;
+        Vector3 side = Vector3.Cross(Vector3.up, ahead);
+        float weave = Mathf.Sin(Time.time * 2.6f + GetInstanceID()) * Mathf.Min(2.4f, distance * 0.2f) * D.strafe;
+        return transform.position + ahead * Mathf.Min(to.magnitude, 4f) + side * weave;
     }
 
     /// <summary>No usable cover: fight from where it stands for a while.</summary>
@@ -925,7 +940,7 @@ public sealed class EnemyBrain : MonoBehaviour
 
     private void KeepRange(PlayerMotor target, float distance)
     {
-        SetSpeed(D.walkSpeed);
+        SetSpeed(D.strafe > 0f && Time.time < strafeUntil ? Mathf.Lerp(D.walkSpeed, D.runSpeed, 0.35f * D.strafe) : D.walkSpeed);
         if (!canSee) { MoveTo(lastSeen); return; }
         if (distance > D.preferredRange + 1.5f) MoveTo(target.transform.position, 0.3f);
         else if (distance < D.minRange)
@@ -982,6 +997,9 @@ public sealed class EnemyBrain : MonoBehaviour
         foreach (Projectile p in Projectile.Live)
         {
             if (p == null || !p.Explosive || p.fuse <= 0f) continue;
+            // A squadmate's grenade still flying overhead (or leaving the thrower's hand) is no threat yet:
+            // only one that has come down near it is.
+            if (p.Velocity.sqrMagnitude > 4f && p.Owner != null && p.Owner.GetComponent<EnemyBrain>() != null) continue;
             if (Vector3.Distance(p.transform.position, transform.position) > p.explosionRadius + 1.5f) continue;
             found = p;
             return true;
@@ -1316,7 +1334,8 @@ public sealed class EnemyBrain : MonoBehaviour
         Vector3 goal = lastSeen;
         if (Time.time - lastSeenTime < 1.5f && TargetTracker.Count > 1)
         {
-            Vector3 ahead = TargetTracker.Predict(Time.time, 0.9f);
+            // From what it saw (not from where the player really is now, behind a wall).
+            Vector3 ahead = TargetTracker.PositionAt(lastSeenTime) + TargetTracker.VelocityAt(lastSeenTime) * (0.9f + Time.time - lastSeenTime);
             ahead.y = lastSeen.y;
             goal = lastSeen + Vector3.ClampMagnitude(ahead - lastSeen, 4f);
         }
@@ -1349,6 +1368,8 @@ public sealed class EnemyBrain : MonoBehaviour
         g.radius = 0.09f;
         g.fuse = D.grenadeFuse;
         g.bounce = true;
+        // Aimed where the player is going, it often lands on them: it bounces off and the fuse still gives them time to run.
+        g.burstOnTargets = D.grenadeFuse <= 0f;
         g.selfDamage = 1f;
         g.impactSound = D.grenadeSound;
         g.bounceSound = D.grenadeBounceSound;
@@ -1376,7 +1397,9 @@ public sealed class EnemyBrain : MonoBehaviour
 
     private void GoSearch()
     {
+        if (State == EnemyState.Dead) return;
         if (ability != null) EndAbility(ability, true);
+        if (agent != null) agent.updateRotation = true; // searching: face where it walks
         bashAt = 0f;
         searchSlot = 0;
         foreach (EnemyBrain e in All) if (e != this && e.State == EnemyState.Search) searchSlot++;
@@ -1412,6 +1435,8 @@ public sealed class EnemyBrain : MonoBehaviour
             r.SetPropertyBlock(block);
         }
         if (laser != null) laser.enabled = false;
+        if (tracer != null) tracer.enabled = false;
+        if (flash != null) flash.SetActive(false);
         if (agent != null && agent.enabled) agent.enabled = false;
         if (body == null)
             foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
