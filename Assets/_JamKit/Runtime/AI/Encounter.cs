@@ -69,6 +69,14 @@ public sealed class Encounter : MonoBehaviour
         if (start == EncounterStart.OnTrigger && who.GetComponent<PlayerMotor>() != null) StartEncounter();
     }
 
+    /// <summary>Runs it again once its last run is cleared (a spawn button in a test arena); ignored while its enemies still live.</summary>
+    public void Restart()
+    {
+        if (Started && !Cleared) return;
+        Started = Cleared = false;
+        StartEncounter();
+    }
+
     public void StartEncounter()
     {
         if (Started) return;

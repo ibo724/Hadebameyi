@@ -31,6 +31,23 @@ public sealed class EnemyData : ScriptableObject
     [DisplayLabel("Feneri fark eder")] [Tooltip("Oyuncunun feneri yüzüne tutulursa fark eder, ışığın geldiği yere bakmaya gider.")] public bool noticesFlashlight = true;
     [DisplayLabel("Haykırış: fener")] public string barkLight = "Işık! Kim var orada?";
 
+    [Header("Tepki ve nişan")]
+    [DisplayLabel("Nişan gecikmesi")] [Range(0f, 0.4f), Tooltip("Oyuncuyu bu kadar geç görür (sn): durmadan hareket eden oyuncuyu ıskalar, duranı vurur. Seçkin nişancı 0,05, er 0,15. Zorluk ölçekler.")]
+    public float aimLag = 0.12f;
+    [DisplayLabel("Önden nişan")] [Tooltip("Oyuncunun koşusunu tahmin edip önüne nişan alır: düz koşan vurulur, yön değiştiren kurtulur.")]
+    public bool leadTarget;
+    [DisplayLabel("Yana kayma")] [Range(0f, 1f), Tooltip("Siper yokken ateş ederken yana kayma isteği (0 = yerinde durur, 1 = hiç durmaz).")]
+    public float strafe = 0.6f;
+    [DisplayLabel("Dönüş hızı")] [Min(90f), Tooltip("Oyuncuya dönme hızı (derece/sn).")]
+    public float turnSpeed = 720f;
+    [DisplayLabel("İvme")] [Min(1f), Tooltip("Kalkış ve duruş ivmesi (m/sn²): yüksek = çevik, ani hareket.")]
+    public float acceleration = 40f;
+    [DisplayLabel("Dipçik vurur")] [Tooltip("Oyuncu dibine girerse silahın dipçiğiyle vurup iter (erimi: yakın dövüş erimi). Kısa bir kalkış hareketinden sonra vurur: geri adım atan kurtulur.")]
+    public bool bash = true;
+    [DisplayLabel("Dipçik hasarı")] [Min(0f)] public float bashDamage = 16f;
+    [DisplayLabel("Dipçik sesi")] public SoundCue bashSound;
+    [DisplayLabel("Haykırış: dipçik")] public string barkBash = "Çekil!";
+
     [Header("Saldırı")]
     [DisplayLabel("Saldırı türü")] public EnemyAttack attack = EnemyAttack.Hitscan;
     [DisplayLabel("Saldırı menzili")] [Min(1f)] public float attackRange = 16f;
@@ -61,6 +78,11 @@ public sealed class EnemyData : ScriptableObject
     [DisplayLabel("Bomba patlama sesi")] public SoundCue grenadeSound;
     [DisplayLabel("Bomba sekme sesi")] public SoundCue grenadeBounceSound;
     [DisplayLabel("Bomba görünüşü")] [Tooltip("Atılan bombanın modeli (AssetPack AP_EQP_ElBombasi). Boşsa küre.")] public GameObject grenadeModel;
+    [DisplayLabel("Seri bomba")] [Min(1), Tooltip("Bir seferde üst üste atılan bomba (1 = tek). İlki oyuncunun gideceği yere, sonrakiler kaçış yollarına düşer.")]
+    public int grenadeVolley = 1;
+    [DisplayLabel("Seri bomba aralığı")] [Min(0.1f), Tooltip("Seri bombalar arası (sn).")] public float grenadeVolleyInterval = 0.45f;
+    [DisplayLabel("Bomba hevesi")] [Range(0f, 1f), Tooltip("Oyuncu bir yerde oyalanınca bomba için beklemekten vazgeçtiği oran (0 = takımın varsayılan sabrı, 1 = hiç beklemez).")]
+    public float grenadeEagerness;
 
     [Header("Taktik")]
     [DisplayLabel("Siper kullanır")] [Tooltip("Siper noktalarını kullanır (LD aracının ürettiği).")] public bool useCover = true;

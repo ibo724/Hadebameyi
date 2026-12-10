@@ -9,13 +9,15 @@ public static class AttackTokens
 {
     /// <summary>Simultaneous attackers allowed (2 by default).</summary>
     public static int Max = 2;
+    /// <summary>Extra shooters allowed for now (the squad raises it while the player reloads or bleeds).</summary>
+    public static int Bonus;
     private static readonly Dictionary<object, float> leases = new Dictionary<object, float>();
     private static readonly List<object> expired = new List<object>();
 
     public static bool Request(object owner, float seconds)
     {
         Prune();
-        if (leases.ContainsKey(owner) || leases.Count < Max)
+        if (leases.ContainsKey(owner) || leases.Count < Max + Bonus)
         {
             leases[owner] = Time.time + seconds;
             return true;
@@ -39,5 +41,6 @@ public static class AttackTokens
     {
         leases.Clear();
         Max = 2;
+        Bonus = 0;
     }
 }

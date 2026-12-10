@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 207d5787ea7cd58409201baa69f1a51f, type: 3}
   m_Name: ENM_Bombaci
   m_EditorClassIdentifier: JamKit::EnemyData
-  displayName: "Bombac\u0131"
+  displayName: "Top\xE7u"
   maxHealth: 90
   walkSpeed: 2.2
   runSpeed: 4.2
@@ -20,13 +20,22 @@ MonoBehaviour:
   passive: 0
   sightRange: 20
   fieldOfView: 110
-  reaction: 0.6
+  reaction: 0.4
   searchSeconds: 7
   hearing: 1
   alertShareRadius: 18
   darkSightRange: 7
   noticesFlashlight: 1
   barkLight: "I\u015F\u0131k! Kim var orada?"
+  aimLag: 0.12
+  leadTarget: 0
+  strafe: 0.6
+  turnSpeed: 720
+  acceleration: 40
+  bash: 1
+  bashDamage: 16
+  bashSound: {fileID: 11400000, guid: e389fd8492ad526419ac5ce26f2951c3, type: 2}
+  barkBash: "\xC7ekil!"
   attack: 0
   attackRange: 14
   preferredRange: 11
@@ -44,14 +53,17 @@ MonoBehaviour:
   aimTime: 0
   laserColor: {r: 1, g: 0.1, b: 0.05, a: 0.85}
   relocateAfterShots: 0
-  grenades: 4
-  grenadeCooldown: 6
+  grenades: 9
+  grenadeCooldown: 6.5
   grenadeDamage: 70
   grenadeRadius: 4
   grenadeFuse: 2
   grenadeSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
   grenadeBounceSound: {fileID: 11400000, guid: 8b6cbe848cfff1643b9d732ccf361fbb, type: 2}
   grenadeModel: {fileID: 1821387776759588297, guid: 967a8eb597988b14aa51f45e1267e3b8, type: 3}
+  grenadeVolley: 3
+  grenadeVolleyInterval: 0.4
+  grenadeEagerness: 0.75
   useCover: 1
   canFlank: 0
   canSuppress: 1
@@ -77,7 +89,7 @@ MonoBehaviour:
   barkHurt: Vuruldum!
   barkSearch: "Etraf\u0131 taray\u0131n!"
   barkSuppress: "Bask\u0131 ate\u015Fi!"
-  barkGrenade: "El bombas\u0131!"
+  barkGrenade: "Bombalar geliyor, \xFC\xE7 tane!"
   barkGrenadeWarn: "Bomba! Da\u011F\u0131l\u0131n!"
   barkRetreat: "Geri \xE7ekiliyorum!"
   barkReload: "\u015Earj\xF6r!"
@@ -86,4 +98,4 @@ MonoBehaviour:
   barkRelocate: "G\xF6r\xFCld\xFCm, yer de\u011Fi\u015Ftiriyorum!"
   barkPlayerReloading: "\u015Earj\xF6r de\u011Fi\u015Ftiriyor! \xDCst\xFCne!"
   barkPlayerWounded: "Yaraland\u0131! Bitirin onu!"
-  kitVersion: 5
+  kitVersion: 6

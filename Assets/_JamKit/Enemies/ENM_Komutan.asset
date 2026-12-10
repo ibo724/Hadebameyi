@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 207d5787ea7cd58409201baa69f1a51f, type: 3}
+  m_Name: ENM_Komutan
+  m_EditorClassIdentifier: JamKit::EnemyData
+  displayName: Komutan
+  maxHealth: 150
+  walkSpeed: 2
+  runSpeed: 4.2
+  stationary: 0
+  passive: 0
+  sightRange: 30
+  fieldOfView: 110
+  reaction: 0.3
+  searchSeconds: 7
+  hearing: 1
+  alertShareRadius: 30
+  darkSightRange: 7
+  noticesFlashlight: 1
+  barkLight: "I\u015F\u0131k! Kim var orada?"
+  aimLag: 0.08
+  leadTarget: 1
+  strafe: 0.5
+  turnSpeed: 720
+  acceleration: 40
+  bash: 1
+  bashDamage: 16
+  bashSound: {fileID: 11400000, guid: e389fd8492ad526419ac5ce26f2951c3, type: 2}
+  barkBash: "\xC7ekil!"
+  attack: 0
+  attackRange: 26
+  preferredRange: 16
+  minRange: 8
+  attackInterval: 1.1
+  burst: 3
+  burstInterval: 0.12
+  damage: 8
+  pellets: 1
+  spread: 2.5
+  magazine: 30
+  reloadSeconds: 2.2
+  meleeRange: 1.8
+  explodeRadius: 4.5
+  aimTime: 0
+  laserColor: {r: 1, g: 0.1, b: 0.05, a: 0.85}
+  relocateAfterShots: 0
+  grenades: 2
+  grenadeCooldown: 7
+  grenadeDamage: 70
+  grenadeRadius: 4
+  grenadeFuse: 2
+  grenadeSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
+  grenadeBounceSound: {fileID: 11400000, guid: 8b6cbe848cfff1643b9d732ccf361fbb, type: 2}
+  grenadeModel: {fileID: 1821387776759588297, guid: 967a8eb597988b14aa51f45e1267e3b8, type: 3}
+  grenadeVolley: 1
+  grenadeVolleyInterval: 0.45
+  grenadeEagerness: 0
+  useCover: 1
+  canFlank: 0
+  canSuppress: 1
+  prefersSuppress: 0
+  advances: 0
+  blindFire: 1
+  retreatHealth: 0.5
+  staggerScale: 0.6
+  suppressible: 1
+  coverSearchRadius: 16
+  footstepVolume: 1
+  alertSound: {fileID: 11400000, guid: 3f4757d1c89e22b468eb34aba44ad17c, type: 2}
+  attackSound: {fileID: 11400000, guid: b8f4ecea0dc6849478f2f20f2fe61965, type: 2}
+  hurtSound: {fileID: 11400000, guid: 382ea956ebe59aa4490cf3212c388b22, type: 2}
+  deathSound: {fileID: 0}
+  reloadSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
+  barkSound: {fileID: 11400000, guid: b96e2aba06629eb47900c1b9f873b1a1, type: 2}
+  whizSound: {fileID: 11400000, guid: 1624b4b1c3ea47f41bdfd3374f63c36c, type: 2}
+  barkSpotted: "T\xFCm birimler, hedef orada!"
+  barkLost: Nereye gitti?
+  barkFlank: "Yandan dolan\u0131yorum!"
+  barkCover: Siperdeyim!
+  barkHurt: Beni koruyun!
+  barkSearch: "Etraf\u0131 taray\u0131n!"
+  barkSuppress: "Bask\u0131 ate\u015Fi!"
+  barkGrenade: "El bombas\u0131!"
+  barkGrenadeWarn: "Bomba! Da\u011F\u0131l\u0131n!"
+  barkRetreat: "Geri \xE7ekiliyorum, ate\u015Fi s\xFCrd\xFCr\xFCn!"
+  barkReload: "\u015Earj\xF6r!"
+  barkAdvance: "\u0130lerliyorum!"
+  barkManDown: Adam vuruldu!
+  barkRelocate: "G\xF6r\xFCld\xFCm, yer de\u011Fi\u015Ftiriyorum!"
+  barkPlayerReloading: "\u015Earj\xF6r de\u011Fi\u015Ftiriyor! \xDCst\xFCne!"
+  barkPlayerWounded: "Yaraland\u0131! Bitirin onu!"
+  kitVersion: 6

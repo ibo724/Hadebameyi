@@ -3,9 +3,11 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Creates the enemy data (soldier, assault, sniper, grenadier, shield, heavy, rusher, turret,
-/// exploder, dummy) and bakes their prefabs: jointed puppets holding AssetPack guns, a readable
-/// silhouette per type (shield, armour plates, grenade belt), head hitbox ×2, bark label.
+/// Creates the enemy data and bakes the prefabs of the ten elite types (Tim Askeri, Kapı Kırıcı,
+/// Keskin Nişancı, Topçu, Kalkan Öncüsü, Ağır Makineli, Gölge, Fanatik, Komutan, Sıçrayan) plus the
+/// turret and the training dummy: jointed puppets holding AssetPack guns, a readable silhouette per
+/// type (shield, armour, grenade belt, cooler, antenna, jump pack...), head hitbox ×2, bark label,
+/// and each type's special ability component (EnemyAbility).
 /// </summary>
 public static class JamKitEnemyAssets
 {
@@ -40,19 +42,21 @@ public static class JamKitEnemyAssets
     }
 
     /// <summary>Bumped when a kit update adds data defaults; older files get them once, tuned values stay.</summary>
-    public const int KitVersion = 5;
+    public const int KitVersion = 6;
 
     /// <summary>Every enemy prefab with its Turkish name and one line on how to beat it (Vitrin gallery, docs).</summary>
     public static readonly (string prefab, string title, string tip)[] Types =
     {
-        ("Enemy_Asker", "Asker", "Dengeli. Siper alır, baskı ateşi açar, kuşatır."),
-        ("Enemy_Hucumcu", "Hücumcu", "Pompalı. Siperden sipere koşarak yaklaşır. Uzakta tut."),
-        ("Enemy_KeskinNisanci", "Keskin Nişancı", "Kırmızı lazer kilitlenince ateş eder. Lazeri görünce saklan."),
-        ("Enemy_Bombaci", "Bombacı", "Aynı siperde oyalanırsan bomba atar. Yer değiştir."),
-        ("Enemy_Kalkanli", "Kalkanlı", "Önden mermi geçmez. Bacağa ateş et, yandan dolan ya da bomba at."),
-        ("Enemy_Agir", "Ağır", "Zırhlı ve yavaş, kurşun yağdırır. Zırh parçalanınca altı açılır."),
-        ("Enemy_Kosucu", "Koşucu", "Bıçakla üstüne koşar."),
-        ("Enemy_Patlayan", "Patlayan", "Yaklaşıp patlar. Uzaktan vur."),
+        ("Enemy_Asker", "Tim Askeri", "Nişan alınca yana yuvarlanır. Nişanı uzatma: ani ateş et ya da yuvarlanmayı harcatıp vur."),
+        ("Enemy_Hucumcu", "Kapı Kırıcı", "Çömelip parlar, sonra üstüne atılır. Parlarken vur (atılamaz) ya da son anda yana adım at."),
+        ("Enemy_KeskinNisanci", "Keskin Nişancı", "Lazer kilitlenince ateş eder, düz koşanı önden vurur. Zikzak çiz; yaklaşınca geriye sıçrar."),
+        ("Enemy_Bombaci", "Topçu", "Üç bombayı üst üste atar. Durma; göğsündeki bomba kemerini vur, patlar."),
+        ("Enemy_Kalkanli", "Kalkan Öncüsü", "Kalkanla üstüne hücum eder. Yana çekil; hücumdan sonra kalkan açıkken vur."),
+        ("Enemy_Agir", "Ağır Makineli", "Namlu dönerken saklan; tarama bitince ısınır: sırtındaki parlayan soğutucuyu vur."),
+        ("Enemy_Kosucu", "Gölge", "Görünmez: göz parıltısı ve ayak sesi ele verir. Fener görünür yapar; saldırmadan önce belirir."),
+        ("Enemy_Patlayan", "Fanatik", "Zikzakla koşar, yakında sıçrayıp patlar. Uzaktan vur; arkadaşlarının yanında patlat."),
+        ("Enemy_Komutan", "Komutan", "Yakınındakiler hızlı ve isabetli. Arkada durur: önce onu indir, takım bozguna uğrar."),
+        ("Enemy_Sicrayan", "Sıçrayan", "Yandan ve tepeden sıçrayarak gelir. Havada yön değiştiremez: havadayken vur."),
     };
 
     private static readonly System.Collections.Generic.Dictionary<string, Vector3> Muzzles = new System.Collections.Generic.Dictionary<string, Vector3>
@@ -76,6 +80,15 @@ public static class JamKitEnemyAssets
         }, d =>
         {
             d.attackSound = JamKitAudioSetup.Cue("Atis_Taramali");
+            d.displayName = "Tim Askeri";
+            d.walkSpeed = 2.4f;
+            d.runSpeed = 5f;
+            d.reaction = 0.35f;
+            d.aimLag = 0.12f;
+            d.strafe = 0.75f;
+            d.grenades = 1;
+            d.grenadeCooldown = 12f;
+            d.barkSpotted = "Temas! Orada!";
         });
         EnemyData rusher = Data("ENM_Kosucu", d =>
         {
@@ -94,6 +107,16 @@ public static class JamKitEnemyAssets
         {
             d.magazine = 0;
             d.attackSound = JamKitAudioSetup.Cue("Bicak_Savur");
+            d.displayName = "Gölge";
+            d.maxHealth = 70f;
+            d.runSpeed = 7.2f;
+            d.damage = 22f;
+            d.reaction = 0.25f;
+            d.strafe = 0.8f;
+            d.searchSeconds = 12f;
+            d.barkSpotted = "";
+            d.barkLost = "";
+            d.barkHurt = "";
         });
         EnemyData turret = Data("ENM_Taret", d =>
         {
@@ -139,6 +162,13 @@ public static class JamKitEnemyAssets
         {
             d.magazine = 0;
             d.suppressible = 0f;
+            d.displayName = "Fanatik";
+            d.maxHealth = 45f;
+            d.runSpeed = 7f;
+            d.damage = 80f;
+            d.explodeRadius = 5f;
+            d.strafe = 0.9f;
+            d.barkSpotted = "Sonunda!";
         });
         EnemyData dummy = Data("ENM_Manken", d =>
         {
@@ -175,7 +205,14 @@ public static class JamKitEnemyAssets
             d.barkSpotted = "Üstüne gidiyorum!";
             d.barkAdvance = "İlerliyorum, ört beni!";
             d.barkFlank = "Yanından giriyorum!";
-        }, d => d.attackSound = JamKitAudioSetup.Cue("Atis_Pompali"));
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Pompali");
+            d.displayName = "Kapı Kırıcı";
+            d.runSpeed = 5.8f;
+            d.reaction = 0.3f;
+            d.strafe = 0.5f;
+        });
         EnemyData sniper = Data("ENM_KeskinNisanci", d =>
         {
             d.displayName = "Keskin Nişancı";
@@ -201,7 +238,16 @@ public static class JamKitEnemyAssets
             d.coverSearchRadius = 22f;
             d.barkSpotted = "Hedef görüldü.";
             d.barkRelocate = "Yer değiştiriyorum.";
-        }, d => d.attackSound = JamKitAudioSetup.Cue("Atis_Sniper"));
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Sniper");
+            d.sightRange = 50f;
+            d.attackRange = 46f;
+            d.reaction = 0.5f;
+            d.aimLag = 0.05f;
+            d.leadTarget = true;
+            d.strafe = 0.3f;
+        });
         EnemyData grenadier = Data("ENM_Bombaci", d =>
         {
             d.displayName = "Bombacı";
@@ -217,7 +263,18 @@ public static class JamKitEnemyAssets
             d.grenadeCooldown = 6f;
             d.canFlank = false;
             d.barkSpotted = "Bombalar hazır!";
-        }, d => d.attackSound = JamKitAudioSetup.Cue("Atis_Tabanca"));
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Tabanca");
+            d.displayName = "Topçu";
+            d.grenades = 9;
+            d.grenadeVolley = 3;
+            d.grenadeVolleyInterval = 0.4f;
+            d.grenadeCooldown = 6.5f;
+            d.grenadeEagerness = 0.75f;
+            d.reaction = 0.4f;
+            d.barkGrenade = "Bombalar geliyor, üç tane!";
+        });
         EnemyData shield = Data("ENM_Kalkanli", d =>
         {
             d.displayName = "Kalkanlı";
@@ -246,6 +303,9 @@ public static class JamKitEnemyAssets
         {
             d.attackSound = JamKitAudioSetup.Cue("Atis_Tabanca");
             d.footstepVolume = 1.25f;
+            d.displayName = "Kalkan Öncüsü";
+            d.reaction = 0.4f;
+            d.strafe = 0f;
         });
         EnemyData heavy = Data("ENM_Agir", d =>
         {
@@ -276,10 +336,73 @@ public static class JamKitEnemyAssets
         {
             d.attackSound = JamKitAudioSetup.Cue("Atis_Taramali");
             d.footstepVolume = 1.5f; // the heavy is heard before it is seen
+            d.displayName = "Ağır Makineli";
+            d.magazine = 120;
+            d.attackRange = 22f;
+            d.reaction = 0.5f;
+            d.strafe = 0f;
+            d.aimLag = 0.15f;
+        });
+        EnemyData commander = Data("ENM_Komutan", d =>
+        {
+            d.displayName = "Komutan";
+            d.maxHealth = 150f;
+            d.walkSpeed = 2f;
+            d.runSpeed = 4.2f;
+            d.sightRange = 30f;
+            d.attackRange = 26f;
+            d.preferredRange = 16f;
+            d.minRange = 8f;
+            d.burst = 3;
+            d.damage = 8f;
+            d.spread = 2.5f;
+            d.magazine = 30;
+            d.grenades = 2;
+            d.canFlank = false;
+            d.retreatHealth = 0.5f;
+            d.staggerScale = 0.6f;
+            d.alertShareRadius = 30f;
+            d.barkSpotted = "Tüm birimler, hedef orada!";
+            d.barkHurt = "Beni koruyun!";
+            d.barkRetreat = "Geri çekiliyorum, ateşi sürdürün!";
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Taramali");
+            d.reaction = 0.3f;
+            d.aimLag = 0.08f;
+            d.leadTarget = true;
+            d.strafe = 0.5f;
+        });
+        EnemyData leaper = Data("ENM_Sicrayan", d =>
+        {
+            d.displayName = "Sıçrayan";
+            d.maxHealth = 85f;
+            d.walkSpeed = 3f;
+            d.runSpeed = 6.2f;
+            d.attackRange = 16f;
+            d.preferredRange = 8f;
+            d.minRange = 3f;
+            d.attackInterval = 0.9f;
+            d.burst = 4;
+            d.burstInterval = 0.08f;
+            d.damage = 5.5f;
+            d.spread = 4.5f;
+            d.magazine = 32;
+            d.reloadSeconds = 1.6f;
+            d.retreatHealth = 0f;
+            d.barkSpotted = "Tepeden geliyorum!";
+            d.barkFlank = "Yanına iniyorum!";
+        }, d =>
+        {
+            d.attackSound = JamKitAudioSetup.Cue("Atis_Taramali");
+            d.reaction = 0.25f;
+            d.aimLag = 0.1f;
+            d.strafe = 1f;
         });
 
-        foreach (EnemyData d in new[] { soldier, rusher, turret, exploder, dummy, assault, sniper, grenadier, shield, heavy })
+        foreach (EnemyData d in new[] { soldier, rusher, turret, exploder, dummy, assault, sniper, grenadier, shield, heavy, commander, leaper })
         {
+            d.bashSound = JamKitAudioSetup.Cue("Dipcik");
             d.alertSound = JamKitAudioSetup.Cue("Dusman_Uyari");
             if (d.attackSound == null) d.attackSound = JamKitAudioSetup.Cue("Silah_Ates");
             d.hurtSound = JamKitAudioSetup.Cue("Isabet");
@@ -292,25 +415,101 @@ public static class JamKitEnemyAssets
             EditorUtility.SetDirty(d);
         }
 
-        SavePrefab("Enemy_Asker", Dressed(BuildHumanoid(soldier, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
-        SavePrefab("Enemy_Kosucu", Dressed(BuildHumanoid(rusher, "Tehlike", "Koyu", null, 0.9f), "CHR_AP_KorkuGolge", 0.9f));
+        SoundCue whine = JamKitAudioSetup.Cue("Elektrik"), swoosh = JamKitAudioSetup.Cue("Bicak_Savur"), thud = JamKitAudioSetup.Cue("Dipcik");
+
+        GameObject trooper = Dressed(BuildHumanoid(soldier, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f);
+        Add<AbilityDodge>(trooper, a => a.cooldown = 3.5f);
+        SavePrefab("Enemy_Asker", trooper);
+
+        GameObject ghost = Dressed(BuildHumanoid(rusher, "Tehlike", "Koyu", null, 0.9f), "CHR_AP_KorkuGolge", 0.9f);
+        Renderer[] glints = EyeGlints(ghost.GetComponent<EnemyBody>(), 0.9f);
+        Add<AbilityCloak>(ghost, a =>
+        {
+            a.cooldown = 0f;
+            a.glints = glints;
+            a.revealSound = whine;
+        });
+        SavePrefab("Enemy_Kosucu", ghost);
+
         SavePrefab("Enemy_Taret", BuildTurret(turret));
+
         // The exploder is a puppet too (it ragdolls and bursts apart), dressed as the explosive minion; "" = empty hands.
-        SavePrefab("Enemy_Patlayan", Dressed(BuildHumanoid(exploder, "Tehlike", "Vurgu", "", 0.85f), "CHR_AP_PatlayiciMinyon", 0.85f));
+        GameObject fanatic = Dressed(BuildHumanoid(exploder, "Tehlike", "Vurgu", "", 0.85f), "CHR_AP_PatlayiciMinyon", 0.85f);
+        BombVest(fanatic.GetComponent<EnemyBody>(), 0.85f);
+        Add<AbilityKamikaze>(fanatic, a =>
+        {
+            a.cooldown = 99f;
+            a.beepSound = JamKitAudioSetup.Cue("Silah_Bos");
+        });
+        SavePrefab("Enemy_Patlayan", fanatic);
+
         SavePrefab("Enemy_Manken", Dressed(BuildHumanoid(dummy, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
-        SavePrefab("Enemy_Hucumcu", Dressed(BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f), "CHR_AP_GuvenlikBotu", 1f));
+
+        GameObject breacher = Dressed(BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f), "CHR_AP_GuvenlikBotu", 1f);
+        Add<AbilityDash>(breacher, a =>
+        {
+            a.cooldown = 5f;
+            a.windupSound = whine;
+        });
+        SavePrefab("Enemy_Hucumcu", breacher);
+
         GameObject marksman = Dressed(BuildHumanoid(sniper, "Karakter_Ikincil", "Vurgu", "Sniper", 0.97f), "CHR_AP_KeskinNisanci", 0.95f);
+        Add<AbilityLeap>(marksman, a =>
+        {
+            a.mode = LeapMode.Away;
+            a.cooldown = 7f;
+            a.minRange = 0f;
+            a.maxRange = 9f;
+            a.leapLength = new Vector2(7f, 11f);
+            a.score = 92f;
+            a.leapSound = swoosh;
+            a.bark = "Fazla yakın, çekiliyorum!";
+        });
         SavePrefab("Enemy_KeskinNisanci", marksman);
+
         GameObject bomber = Dressed(BuildHumanoid(grenadier, "Karakter", "Tehlike", "Tabanca", 1f), "CHR_AP_TaktikAsker", 1f);
         GrenadeBelt(bomber.GetComponent<EnemyBody>(), 1f);
+        BeltWeakPoint(bomber.GetComponent<EnemyBody>(), 1f);
         SavePrefab("Enemy_Bombaci", bomber);
+
         GameObject shielded = Dressed(BuildHumanoid(shield, "Karakter_Ikincil", "Koyu", "Tabanca", 1f, new Vector3(0.3f, 0.34f, 0.3f)), "CHR_AP_AgirZirhli", 1f);
         Shield(shielded.GetComponent<EnemyBody>(), 1f);
+        Add<AbilityShieldCharge>(shielded, a =>
+        {
+            a.cooldown = 7f;
+            a.chargeSound = whine;
+            a.hitSound = thud;
+        });
         SavePrefab("Enemy_Kalkanli", shielded);
+
         const float big = 1.18f;
         GameObject tank = Dressed(BuildHumanoid(heavy, "Koyu", "Metal", "Tufek", big, null, 1.3f), "CHR_AP_AgirZirhli", big);
         Armour(tank.GetComponent<EnemyBody>(), big);
+        (Hitbox cooler, GameObject coolerGlow) = Cooler(tank.GetComponent<EnemyBody>(), big);
+        Add<AbilityMinigun>(tank, a =>
+        {
+            a.cooldown = 2.5f;
+            a.cooler = cooler;
+            a.coolerGlow = coolerGlow;
+            a.spinSound = whine;
+            a.ventSound = whine;
+        });
         SavePrefab("Enemy_Agir", tank);
+
+        GameObject officer = Dressed(BuildHumanoid(commander, "Karakter", "Vurgu", "Tufek", 1.03f), "CHR_AP_TaktikAsker", 1.03f);
+        CommandGear(officer.GetComponent<EnemyBody>(), 1.03f);
+        Add<AbilityCommandAura>(officer, null);
+        SavePrefab("Enemy_Komutan", officer);
+
+        GameObject jumper = Dressed(BuildHumanoid(leaper, "Karakter_Ikincil", "Vurgu", "Tufek", 0.95f, null, 0.8f), "CHR_AP_TaktikAsker", 0.95f);
+        JumpPack(jumper.GetComponent<EnemyBody>(), 0.95f);
+        Add<AbilityLeap>(jumper, a =>
+        {
+            a.mode = LeapMode.Flank;
+            a.cooldown = 4.5f;
+            a.leapSound = swoosh;
+        });
+        SavePrefab("Enemy_Sicrayan", jumper);
         AssetDatabase.SaveAssets();
     }
 
@@ -621,6 +820,112 @@ public static class JamKitEnemyAssets
         look.transform.localScale = Vector3.one * s;
         KitArt.HideBox(puppet.spine.Find("Kemer")?.gameObject);
         for (int i = 0; i < 4; i++) KitArt.HideBox(puppet.spine.Find("Bomba_" + i)?.gameObject);
+    }
+
+    private static T Add<T>(GameObject root, System.Action<T> setup) where T : Component
+    {
+        var component = root.AddComponent<T>();
+        setup?.Invoke(component);
+        return component;
+    }
+
+    /// <summary>The grenadier's belt is a weak point: enough hits set its grenades off (him and anyone near).</summary>
+    private static void BeltWeakPoint(EnemyBody puppet, float s)
+    {
+        Transform belt = new GameObject("Kemer_ZayifNokta").transform;
+        belt.SetParent(puppet.spine, false);
+        belt.localPosition = new Vector3(0f, 0.27f, 0.18f) * s;
+        belt.localRotation = Quaternion.Euler(0f, 0f, 35f);
+        belt.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.52f, 0.14f, 0.07f) * s;
+        var hitbox = belt.gameObject.AddComponent<Hitbox>();
+        hitbox.part = BodyPart.Torso;
+        hitbox.multiplier = 1.2f;
+        hitbox.weakPoint = true;
+        var weak = belt.gameObject.AddComponent<ExplosiveWeakPoint>();
+        weak.toughness = 20f;
+        weak.damage = 100f;
+        weak.radius = 5f;
+        weak.sound = JamKitAudioSetup.Cue("Patlama");
+    }
+
+    /// <summary>The fanatic's explosive vest: red charges on the chest, a weak point (×2) that brings the blast sooner.</summary>
+    private static void BombVest(EnemyBody puppet, float s)
+    {
+        Transform vest = new GameObject("Bomba_Yelegi").transform;
+        vest.SetParent(puppet.spine, false);
+        vest.localPosition = new Vector3(0f, 0.28f, 0.17f) * s;
+        vest.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.42f, 0.34f, 0.07f) * s;
+        var hitbox = vest.gameObject.AddComponent<Hitbox>();
+        hitbox.part = BodyPart.Torso;
+        hitbox.multiplier = 2f;
+        hitbox.weakPoint = true;
+        for (int i = 0; i < 3; i++)
+            Part(vest, PrimitiveType.Cube, "Kalip_" + i, new Vector3(-0.13f + i * 0.13f, 0f, 0.02f) * s, new Vector3(0.1f, 0.16f, 0.06f) * s, Mat("Tehlike"), false);
+        Part(vest, PrimitiveType.Cube, "Kablo", new Vector3(0f, 0.1f, 0.05f) * s, new Vector3(0.36f, 0.015f, 0.015f) * s, Mat("Vurgu"), false);
+    }
+
+    /// <summary>
+    /// The heavy's back cooler: a weak point (×2.5) that glows and takes far more while the minigun
+    /// overheats. Returns the hitbox and the glow (off until it vents).
+    /// </summary>
+    private static (Hitbox, GameObject) Cooler(EnemyBody puppet, float s)
+    {
+        Transform cooler = new GameObject("Sogutucu").transform;
+        cooler.SetParent(puppet.spine, false);
+        cooler.localPosition = new Vector3(0f, 0.32f, -0.25f) * s;
+        Vector3 size = new Vector3(0.38f, 0.42f, 0.16f) * s;
+        cooler.gameObject.AddComponent<BoxCollider>().size = size;
+        var hitbox = cooler.gameObject.AddComponent<Hitbox>();
+        hitbox.part = BodyPart.Torso;
+        hitbox.multiplier = 2.5f;
+        hitbox.weakPoint = true;
+        cooler.gameObject.AddComponent<Surface>().type = SurfaceType.Metal;
+        Part(cooler, PrimitiveType.Cube, "Govde", Vector3.zero, size * 0.98f, Mat("Metal"), false);
+        for (int i = 0; i < 3; i++)
+            Part(cooler, PrimitiveType.Cube, "Kanat_" + i, new Vector3(0f, -0.12f + i * 0.12f, -0.085f) * s, new Vector3(0.34f, 0.03f, 0.02f) * s, Mat("Koyu"), false);
+        GameObject glow = Part(cooler, PrimitiveType.Cube, "Sogutucu_Isik", new Vector3(0f, 0f, -0.095f) * s, new Vector3(0.3f, 0.34f, 0.02f) * s, Mat("Tehlike"), false);
+        glow.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var light = glow.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 3f;
+        light.intensity = 4f;
+        light.color = new Color(1f, 0.35f, 0.1f);
+        light.shadows = LightShadows.None;
+        glow.SetActive(false);
+        return (hitbox, glow);
+    }
+
+    /// <summary>Two small red eye glints: all that stays visible of a cloaked enemy.</summary>
+    private static Renderer[] EyeGlints(EnemyBody puppet, float s)
+    {
+        var glints = new Renderer[2];
+        for (int i = 0; i < 2; i++)
+        {
+            GameObject eye = Part(puppet.head, PrimitiveType.Sphere, "Goz_Parilti_" + i, new Vector3(i == 0 ? -0.05f : 0.05f, 0.16f, 0.15f) * s,
+                Vector3.one * 0.035f * s, Mat("Tehlike"), false);
+            glints[i] = eye.GetComponent<Renderer>();
+            glints[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        return glints;
+    }
+
+    /// <summary>The commander's radio pack and tall antenna, and a red armband: easy to pick out of a squad.</summary>
+    private static void CommandGear(EnemyBody puppet, float s)
+    {
+        Part(puppet.spine, PrimitiveType.Cube, "Telsiz", new Vector3(0f, 0.3f, -0.2f) * s, new Vector3(0.26f, 0.32f, 0.1f) * s, Mat("Koyu"), false);
+        Part(puppet.spine, PrimitiveType.Cylinder, "Anten", new Vector3(0.09f, 0.85f, -0.22f) * s, new Vector3(0.02f, 0.4f, 0.02f) * s, Mat("Koyu"), false);
+        Part(puppet.spine, PrimitiveType.Sphere, "Anten_Ucu", new Vector3(0.09f, 1.26f, -0.22f) * s, Vector3.one * 0.06f * s, Mat("Vurgu"), false);
+        Part(puppet.upperArmLeft, PrimitiveType.Cube, "Kol_Bandi", new Vector3(0f, -0.08f, 0f) * s, new Vector3(0.13f, 0.06f, 0.13f) * s, Mat("Tehlike"), false);
+        Part(puppet.upperArmRight, PrimitiveType.Cube, "Kol_Bandi", new Vector3(0f, -0.08f, 0f) * s, new Vector3(0.13f, 0.06f, 0.13f) * s, Mat("Tehlike"), false);
+    }
+
+    /// <summary>The leaper's jump pack: a box with two nozzles and a bright stripe on the back.</summary>
+    private static void JumpPack(EnemyBody puppet, float s)
+    {
+        Part(puppet.spine, PrimitiveType.Cube, "Sirt_Itici", new Vector3(0f, 0.3f, -0.21f) * s, new Vector3(0.34f, 0.4f, 0.14f) * s, Mat("Metal"), false);
+        for (int i = 0; i < 2; i++)
+            Part(puppet.spine, PrimitiveType.Cylinder, "Nozul_" + i, new Vector3(i == 0 ? -0.1f : 0.1f, 0.06f, -0.23f) * s, new Vector3(0.08f, 0.06f, 0.08f) * s, Mat("Koyu"), false);
+        Part(puppet.spine, PrimitiveType.Cube, "Serit", new Vector3(0f, 0.42f, -0.285f) * s, new Vector3(0.35f, 0.05f, 0.01f) * s, Mat("Vurgu"), false);
     }
 
     /// <summary>

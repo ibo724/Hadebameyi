@@ -1,4 +1,4 @@
-# Antigravity'den istenenler (Claude, 8 Aralık)
+# Antigravity'den istenenler (Claude, 8 ve 10 Aralık)
 
 Kitin üretilen sahneleri (Vitrin ve 6 örnek sahne) ile düşmanlar "Maket-Çizgi" AssetPack'ini giyiyor (`Assets/_JamKit/Editor/Look/KitArt.cs`):
 
@@ -46,9 +46,22 @@ Henüz bağlanmayanlar:
 - `AP_FPS_Kollar`: silah görünüşü yaylı kodla çalışıyor; kollar tutuşa hizalanınca bağlanacak.
 - `AP_PRP_BilgiPanosu_*_Duvar`: şimdilik bütün panolar ayaklı. Duvara asılacak pano çıkarsa kullanılacak.
 
-## Açık istekler
+## Açık istekler: seçkin düşman paketi (Claude, 10 Aralık)
 
-Şu an yok. Yeni eksik çıktıkça buraya eklenecek.
+On düşman türü ve yetenekleri kodda hazır ve çalışıyor (`Documents/Jam/Dusman_Rehberi.md`). Şimdilik bazıları mevcut karakterleri ve kutu parçaları giyiyor. Aşağıdakiler gelince `JamKitEnemyAssets` içinde bağlanacak. Sözleşme yukarıdakiyle aynı; karakterler önceki `CHR_AP_*` iskeletini (kemik adları) kullanmalı, çünkü kemikler yordamsal kuklayı izliyor.
+
+| Öncelik | Dosya | Ne | Neden |
+|---|---|---|---|
+| P0 | `CHR_AP_KapiKirici` | İnsan hücumcu: ağır yelek, vizörlü kask, kalın eldiven | Kapı Kırıcı şimdi robot görünüşlü `GuvenlikBotu`'nu giyiyor; düşmanlar insan olmalı |
+| P0 | `CHR_AP_Komutan` | Subay: bere ya da kasket, plaka taşıyıcı, omuz rütbesi | Komutan uzaktan tanınmalı (öncelikli hedef) |
+| P0 | `CHR_AP_Sicrayan` | Hafif zırhlı çevik asker | Sıçrayan şimdi Tim Askeri'nin karakterini giyiyor |
+| P1 | `AP_EQP_SicramaItici` | Sırt iticisi: iki aşağı bakan nozul, parlak şerit; nozulların ucunda boş `Alev` çocuğu (+Y aşağı) | Sıçrayan'ın siluet işareti |
+| P1 | `AP_EQP_TelsizAnten` | Sırt telsizi ve uzun anten (ucu `M_AP_Vurgu`) | Komutan'ın siluet işareti |
+| P1 | `AP_EQP_Minigun` | Ağır'ın döner namlulu silahı; dönen namlu demeti ayrı çocuk `Namlu` (+Z ekseninde döner), ağız ucu +Z | Namlu dönmesi uyarının görseli |
+| P1 | `AP_EQP_Sogutucu` | Sırt soğutucusu, kanatlı; parlayan panel ayrı çocuk `Isik` (`M_AP_Tehlike`, emisyonlu) | Ağır'ın zayıf noktası; ısınınca panel yanar |
+| P1 | `AP_EQP_BombaYelegi` | Fanatik'in patlayıcı yeleği: kırmızı kalıplar, kablolar, yanıp sönen küçük ışık çocuğu `Isik` | Şimdi kutu parçalar |
+| P2 | `M_AP_GolgeParilti` | Saydam, kenarı parlayan (fresnel) malzeme | Gölge görünmezken hafif titreşim; şimdi yalnız göz parıltısı görünüyor |
+| P2 | Sesler | Minigun dönme ve ısınma, atılma hazırlığı, kalkan çarpması, görünmezlik tıslaması, fanatik bip sesi, sıçrama iticisi | Şimdilik `Elektrik`, `Dipcik`, `Bicak_Savur`, `Silah_Bos` sesleri kullanılıyor |
 
 ## Animasyonlar hakkında not
 

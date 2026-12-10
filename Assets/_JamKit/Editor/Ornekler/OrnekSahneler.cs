@@ -64,6 +64,14 @@ public static class OrnekSahneler
             Summary = "Test parkuru: her istasyonda ne yapılacağı ve ne beklendiği yazar. Hata bulunca F8.",
             Spawn = new Vector3(0f, 0f, -4f), Weapons = new[] { "WPN_Tabanca", "WPN_Pompali" }, Build = OrnekSahne_OyunTesti.Build,
         },
+        new Definition
+        {
+            File = "Ornek_Dusmanlar", Title = "DÜŞMANLAR", Role = "Yapay zeka",
+            Summary = "On seçkin düşman türü: galeride yeteneği ve çaresi, düğmeyle arenaya gönder, karışık tim tarifleri.",
+            Spawn = new Vector3(0f, 0f, -4f),
+            Weapons = new[] { "WPN_Tabanca", "WPN_Taramali", "WPN_Pompali", "WPN_Magnum", "WPN_Sniper", "WPN_Roketatar" },
+            Build = OrnekSahne_Dusmanlar.Build,
+        },
     };
 
     public static string PathOf(Definition d) => $"{Folder}/{d.File}.unity";
@@ -76,6 +84,7 @@ public static class OrnekSahneler
     [MenuItem(Menu + "Görsel ve sanat", priority = 4)] private static void OpenSanat() => Open("Ornek_Sanat");
     [MenuItem(Menu + "Arayüz (UI)", priority = 5)] private static void OpenArayuz() => Open("Ornek_Arayuz");
     [MenuItem(Menu + "Oyun testi (çaylak, QA)", priority = 6)] private static void OpenTest() => Open("Ornek_OyunTesti");
+    [MenuItem(Menu + "Düşmanlar (yapay zekâ)", priority = 7)] private static void OpenDusmanlar() => Open("Ornek_Dusmanlar");
 
     [MenuItem(Menu + "Hepsini yeniden kur", priority = 30)]
     public static void BuildAllMenu()

@@ -240,7 +240,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
   - **Bombacı:** oyuncu aynı yerde 3 sn oyalanırsa (siperde saklanıyorsa daha erken) bomba atar. Oyuncunun yanında arkadaşı varsa atmaz.
   - **Hücum:** yakın dövüşçüler ve patlayanlar doğrudan saldırır.
   - **Gözcü:** keskin nişancı uzaktan bekler.
-- **Bireysel kararlar (`EnemyTactics`, fayda puanı):** her düşman 0,3–0,5 saniyede bir durumuna bakıp en yüksek puanlı taktiği seçer:
+- **Bireysel kararlar (`EnemyTactics`, fayda puanı):** her düşman 0,16–0,28 saniyede bir (ve bir şey değişince hemen) durumuna bakıp en yüksek puanlı taktiği seçer:
   - sipere geç, alçak siperde çömelip ara ara doğrularak ateş et
   - baskı ateşi, kör ateş (mermi yakından geçerken başını çıkarmadan)
   - kuşat, siperden sipere ilerle
@@ -262,27 +262,18 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 
   | Düşman | Karakter |
   |---|---|
-  | Asker, Manken | TaktikAsker |
-  | Hücumcu | GuvenlikBotu |
+  | Tim Askeri, Manken | TaktikAsker |
+  | Kapı Kırıcı | GuvenlikBotu |
   | Keskin Nişancı | KeskinNisanci |
-  | Bombacı | TaktikAsker (göğsünde `AP_EQP_BombaKemeri`) |
-  | Kalkanlı, Ağır | AgirZirhli (Ağır'da kırılan `AP_EQP_ZirhGogus` ve `AP_EQP_ZirhKask`) |
-  | Koşucu | KorkuGolge |
-  | Patlayan | PatlayiciMinyon |
+  | Topçu | TaktikAsker (göğsünde `AP_EQP_BombaKemeri`, vurulunca patlar) |
+  | Kalkan Öncüsü, Ağır Makineli | AgirZirhli (Ağır'da kırılan `AP_EQP_ZirhGogus` ve `AP_EQP_ZirhKask`, sırtında soğutucu) |
+  | Gölge | KorkuGolge (iki kırmızı göz parıltısı) |
+  | Fanatik | PatlayiciMinyon (göğsünde bomba yeleği) |
+  | Komutan | TaktikAsker (telsiz, anten, kırmızı kol bantları) |
+  | Sıçrayan | TaktikAsker (sırtında itici) |
 
   Karakter Görünümü bileşeni, karakterin kemiklerini her karede kuklanın duruşuna kopyalar: yürüme, nişan, çömelme, vurulma, sendeleme ve ölümde ragdoll. Vuruş bölgeleri, fizik ve parçalanma kuklada kalır; kafa ya da uzuv kopunca karakterin o parçası gizlenir. Kutu kuklayı görmek için prefab'da "Karakter görünümü"nü kapat. Karakter değiştirmek için `JamKitEnemyAssets` içindeki `Dressed(..., "CHR_AP_...")` satırını değiştir ve prefab'ları yeniden kur.
-- **Türler** (`Assets/_JamKit/Enemies/ENM_*`, prefab'lar `Prefabs/Enemies`):
-
-  | Tür | Nasıl savaşır | Nasıl yenilir |
-  |---|---|---|
-  | Asker | Taramalı, siper, baskı, kuşatma | Siperden siperine bombayla çıkar |
-  | Hücumcu | Pompalı, siperden sipere koşarak yaklaşır, yakındayken sıra beklemez | Uzakta tut, koşarken vur |
-  | Keskin Nişancı | Kırmızı lazer oyuncuya kayarak kilitlenir (1,5 sn) sonra ateş; 2 atışta bir yer değiştirir | Lazeri görünce saklan |
-  | Bombacı | Tabanca + 4 bomba, oyalanan oyuncuyu siperden çıkarır | Bir yerde durma |
-  | Kalkanlı | Kalkan önden her mermiyi durdurur (bacaklar açık), sendeleyince kalkan yana açılır | Bacağa ateş et, yandan dolan, bomba |
-  | Ağır | Göğüs ve kask zırhı aşınıp kırılır (kıvılcım, metal ses), az sendeler, kurşun yağdırır | Kol ve bacak, zırh düşünce gövde |
-  | Patlayan | Koşarak yaklaşıp patlar; kendi patlamasında parçalanır | Uzaktan vur, bacağa ateş edip sendelet |
-  | Koşucu, Taret | Eskisi gibi | |
+- **Türler:** on seçkin tür (Tim Askeri, Kapı Kırıcı, Keskin Nişancı, Topçu, Kalkan Öncüsü, Ağır Makineli, Gölge, Fanatik, Komutan, Sıçrayan). Her birinin insanüstü yeteneği, uyarısı ve çaresi, ortak tepkisel yapay zekâ ve yeni tür yapmak: [Düşman rehberi](Dusman_Rehberi.md). Dosyalar `Assets/_JamKit/Enemies/ENM_*`, prefab'lar `Prefabs/Enemies`, yetenekler `Runtime/AI/Abilities`. Örnek sahne: **Örnek Sahneler → Düşmanlar (yapay zekâ)**.
 
 - **Yeni tür yapmak:** bir `ENM_` dosyasını kopyala. Davranış ayarları:
   - "Taktik": siper, kuşatma, baskı, ilerleme, kör ateş, geri çekilme eşiği, sendeleme çarpanı, sinme

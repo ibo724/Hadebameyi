@@ -22,6 +22,11 @@ public enum EnemyState
 /// blind-fire, flank, advance cover to cover, relocate when seen or flanked, fall back when hurt,
 /// reload in cover, run from grenades, throw them. Bullets passing close make it duck. Snipers
 /// telegraph with a laser. Everything it plans it shouts. Stationary enemies act as turrets.
+/// It notices when the player aims at it, aims like a person (a moment late, so a moving player is
+/// harder to hit; sharp shooters predict a steady run), strafes in the open, bashes a player who
+/// gets too close, throws grenades where the player is going (in volleys if its data says so) and
+/// hunts where the player was heading. EnemyAbility components on the same object add special moves
+/// (dash, cloak, leap...): they bid against the tactics whenever it thinks.
 /// </summary>
 [RequireComponent(typeof(Health))]
 [DisallowMultipleComponent]
@@ -75,6 +80,12 @@ public sealed class EnemyBrain : MonoBehaviour
     private GameObject flash;
     private float tracerUntil, flashUntil, nextWhiz;
     private Coroutine burstRoutine;
+    private EnemyAbility[] abilities = new EnemyAbility[0];
+    private EnemyAbility ability;
+    private float aimedSeconds, lastPerception, bashAt, nextBash, strafeUntil;
+    private int strafeSide = 1;
+    private readonly Dictionary<object, Boost> boosts = new Dictionary<object, Boost>();
+    private Boost boost = Boost.None;
     private readonly RaycastHit[] hits = new RaycastHit[12];
     private readonly Vector3[] parts = new Vector3[4];
     private static MaterialPropertyBlock blockStore;
@@ -86,6 +97,8 @@ public sealed class EnemyBrain : MonoBehaviour
         Health = GetComponent<Health>();
         agent = GetComponent<NavMeshAgent>();
         body = GetComponent<EnemyBody>();
+        abilities = GetComponents<EnemyAbility>();
+        foreach (EnemyAbility a in abilities) a.Bind(this);
         if (data == null) data = ScriptableObject.CreateInstance<EnemyData>();
         Health.maximum = D.maxHealth * DifficultyProfile.Current.enemyHealth;
         Health.Restore();
@@ -96,8 +109,8 @@ public sealed class EnemyBrain : MonoBehaviour
         if (agent != null)
         {
             agent.speed = D.walkSpeed;
-            agent.angularSpeed = 540f;
-            agent.acceleration = 14f;
+            agent.angularSpeed = Mathf.Max(540f, D.turnSpeed * 1.25f);
+            agent.acceleration = D.acceleration;
             agent.stoppingDistance = 0.3f;
             if (D.stationary) agent.enabled = false;
         }
@@ -178,8 +191,11 @@ public sealed class EnemyBrain : MonoBehaviour
             nextPerception = Time.time + 0.1f;
             Perceive();
         }
-        if (body != null && body.Staggered)
+        // An unstoppable ability (a heavy's charge) shrugs off the stagger; anything else is cut short.
+        if (body != null && body.Staggered && (ability == null || !ability.Unstoppable))
         {
+            if (ability != null) EndAbility(ability, true);
+            bashAt = 0f;
             Stop(); // a staggered body cannot move or shoot
             stunned = true;
         }
@@ -198,7 +214,9 @@ public sealed class EnemyBrain : MonoBehaviour
                 case EnemyState.Combat: Combat(); break;
                 case EnemyState.Search: Search(); break;
             }
+            if (bashAt > 0f && Time.time >= bashAt) ResolveBash();
         }
+        if (State == EnemyState.Dead) return; // died this frame (blew itself up): the corpse keeps its label off
         UpdateBody();
         if (barkLabel != null)
         {
@@ -218,7 +236,21 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         PlayerMotor target = Target;
         Health targetHealth = target != null ? target.GetComponent<Health>() : null;
+        bool saw = canSee;
         canSee = target != null && targetHealth != null && targetHealth.Alive && CanSee(target);
+        float step = Mathf.Min(0.25f, Time.time - lastPerception);
+        lastPerception = Time.time;
+        float threshold = TacticsProfile.Active.aimedThreshold;
+        bool wasAimed = aimedSeconds >= threshold;
+        aimedSeconds = canSee && IsAimedAt(target.ViewCamera != null ? target.ViewCamera.transform : null, transform.position + Vector3.up * 1.2f)
+            ? aimedSeconds + step : 0f;
+        if (State == EnemyState.Combat)
+        {
+            // React at once when the picture changes: the player appears or vanishes, starts aiming at
+            // it, or a grenade lands close.
+            if (canSee != saw || (!wasAimed && aimedSeconds >= threshold) || (Tactic != Tactic.EvadeGrenade && FindGrenadeThreat(out _)))
+                nextThink = Mathf.Min(nextThink, Time.time + 0.05f);
+        }
         if (canSee)
         {
             lastSeen = target.transform.position;
@@ -247,6 +279,17 @@ public sealed class EnemyBrain : MonoBehaviour
             lastSeen = EnemySquad.LastKnown;
             lastSeenTime = EnemySquad.LastSeenTime;
         }
+    }
+
+    /// <summary>The player's crosshair is on (or just beside) this point: the view ray passes within about half a metre, a little more far away.</summary>
+    public static bool IsAimedAt(Transform view, Vector3 point) => view != null && IsAimedAt(view.position, view.forward, point);
+
+    public static bool IsAimedAt(Vector3 eye, Vector3 forward, Vector3 point)
+    {
+        Vector3 to = point - eye;
+        float along = Vector3.Dot(forward, to);
+        if (along <= 0.5f) return false;
+        return (to - forward * along).magnitude < 0.55f + along * 0.015f;
     }
 
     public bool CanSee(PlayerMotor target)
@@ -357,7 +400,7 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         if (State == EnemyState.Alert || State == EnemyState.Combat) return;
         State = EnemyState.Alert;
-        reactUntil = Time.time + (sawTarget ? D.reaction : D.reaction * 0.5f) * DifficultyProfile.Current.enemyReaction;
+        reactUntil = Time.time + (sawTarget ? D.reaction : D.reaction * 0.5f) * DifficultyProfile.Current.enemyReaction * boost.reaction;
         AudioService.Play(D.alertSound, transform.position);
         if (Bark(sawTarget ? D.barkSpotted : D.barkHurt, 0f) && sawTarget) AudioService.Play(D.barkSound, eye.position);
         Stop();
@@ -420,6 +463,7 @@ public sealed class EnemyBrain : MonoBehaviour
         Advancer = D.advances,
         SeesPlayer = canSee,
         Distance = Flat(lastSeen - transform.position).magnitude,
+        GrenadeEagerness = D.grenadeEagerness,
     };
 
     public void OnRoleChanged(SquadRole before, SquadRole after)
@@ -488,16 +532,31 @@ public sealed class EnemyBrain : MonoBehaviour
             return;
         }
         float distance = Vector3.Distance(transform.position, target.transform.position);
-        if (canSee) Face(target.transform.position, 540f);
-        else if (Tactic == Tactic.Suppress || Tactic == Tactic.Engage || Tactic == Tactic.BlindFire) Face(lastSeen, 360f);
         float lost = Time.time - lastSeenTime;
+        if (ability != null)
+        {
+            RunAbility(target, distance);
+            return;
+        }
+        if (canSee) Face(target.transform.position, D.turnSpeed);
+        else if (Tactic == Tactic.Suppress || Tactic == Tactic.Engage || Tactic == Tactic.BlindFire) Face(lastSeen, D.turnSpeed * 0.6f);
+        if (bashAt > 0f) return; // winding up a rifle-butt strike
+
+        // Every enemy's abilities bid when it thinks; gunmen weigh them against their tactics.
+        if (Time.time >= nextThink && !throwing)
+        {
+            nextThink = Time.time + ThinkInterval();
+            if (Tactical) Think(target, distance);
+            else BidAbilities(Context(target, distance), AbilityFloor);
+            if (ability != null) return;
+        }
 
         switch (D.attack)
         {
             case EnemyAttack.Melee:
                 Tactic = Tactic.Charge;
                 SetSpeed(D.runSpeed);
-                if (distance > D.meleeRange * 0.8f) MoveTo(canSee ? target.transform.position : lastSeen, 0.15f);
+                if (distance > D.meleeRange * 0.8f) MoveTo(ChargePoint(target, distance), 0.15f);
                 else Stop();
                 if (distance <= D.meleeRange && canSee && Time.time >= nextAttack)
                 {
@@ -513,7 +572,7 @@ public sealed class EnemyBrain : MonoBehaviour
             case EnemyAttack.Explode:
                 Tactic = Tactic.Charge;
                 SetSpeed(D.runSpeed);
-                MoveTo(canSee ? target.transform.position : lastSeen, 0.15f);
+                MoveTo(ChargePoint(target, distance), 0.15f);
                 if (distance <= 2f) Health.Kill(gameObject);
                 if (!canSee && lost > 3f && Arrived()) GoSearch();
                 return;
@@ -526,18 +585,33 @@ public sealed class EnemyBrain : MonoBehaviour
             if (!canSee && lost > D.searchSeconds) GoSearch();
             return;
         }
-        if (Time.time >= nextThink && !throwing)
-        {
-            nextThink = Time.time + Random.Range(0.3f, 0.5f);
-            Think(target, distance);
-        }
+        if (TryBash(target, distance)) return;
         Execute(target, distance, lost);
         if (!canSee && lost > D.searchSeconds + 2f) GoSearch();
     }
 
     // ---- Tactics ----
 
+    /// <summary>A gunman who moves and takes cover (not a turret, not a melee or suicide type).</summary>
+    private bool Tactical => D.attack == EnemyAttack.Hitscan && !D.stationary;
+
+    /// <summary>What an ability must beat for enemies without tactics (melee, exploders, turrets): their plain attack.</summary>
+    private const float AbilityFloor = 50f;
+
+    /// <summary>Seconds to the next think: quick, quicker on Zor and under a commander's eye.</summary>
+    private float ThinkInterval() => Random.Range(0.16f, 0.28f) * DifficultyProfile.Current.enemyReaction * boost.reaction;
+
     private void Think(PlayerMotor target, float distance)
+    {
+        TacticContext c = Context(target, distance);
+        Tactic next = EnemyTactics.Choose(c, TacticsProfile.Active, out float best);
+        BidAbilities(c, best);
+        if (ability != null) return;
+        if (next != Tactic || (next == Tactic.EvadeGrenade && threat != null)) Begin(next, target);
+    }
+
+    /// <summary>Everything this enemy knows about its fight right now, for tactics and abilities.</summary>
+    public TacticContext Context(PlayerMotor target, float distance)
     {
         bool hasCover = D.useCover && Time.time >= noCoverUntil && CoverNearby();
         float lost = Time.time - lastSeenTime;
@@ -568,10 +642,83 @@ public sealed class EnemyBrain : MonoBehaviour
             ShotsSinceMove = shotsSinceMove,
             PlayerVulnerable = EnemySquad.PlayerVulnerable,
             RelocateAfterShots = D.relocateAfterShots,
+            AimedSeconds = aimedSeconds,
+            PlayerHidden = EnemySquad.PlayerHidden,
+            SquadSize = Mathf.Max(1, EnemySquad.Fighting),
         };
         if (lost > 5f && c.Role == SquadRole.Suppress) c.Role = SquadRole.Hold; // nothing left to pin down
-        Tactic next = EnemyTactics.Choose(c);
-        if (next != Tactic || (next == Tactic.EvadeGrenade && threat != null)) Begin(next, target);
+        return c;
+    }
+
+    // ---- Abilities ----
+
+    /// <summary>Ready abilities bid against the best tactic's score; the highest bid starts.</summary>
+    private void BidAbilities(in TacticContext c, float best)
+    {
+        EnemyAbility pick = null;
+        foreach (EnemyAbility a in abilities)
+        {
+            if (a == null || a.Passive || !a.Ready) continue;
+            float s = a.Score(c);
+            if (s > best)
+            {
+                best = s;
+                pick = a;
+            }
+        }
+        if (pick != null) TryStartAbility(pick);
+    }
+
+    private void RunAbility(PlayerMotor target, float distance)
+    {
+        // A grenade at its feet still beats anything but an unstoppable move.
+        if (Tactical && !ability.Unstoppable && FindGrenadeThreat(out threat))
+        {
+            EndAbility(ability, true);
+            Begin(Tactic.EvadeGrenade, target);
+            return;
+        }
+        EnemyAbility running = ability;
+        if (!running.Tick())
+        {
+            EndAbility(running, false);
+            return;
+        }
+        if (ability == running && running.AllowsShooting) TryAttack(target, distance, 1.4f);
+    }
+
+    /// <summary>Starts an ability now (it won the bidding, or it reacts to something). False if busy, stunned, not fighting or not ready.</summary>
+    public bool TryStartAbility(EnemyAbility a)
+    {
+        if (a == null || a.Brain != this || !a.Ready || ability != null || throwing || bashAt > 0f || State != EnemyState.Combat) return false;
+        if (body != null && body.Staggered && !a.Unstoppable) return false;
+        if (!a.AllowsShooting && burstRoutine != null)
+        {
+            StopCoroutine(burstRoutine);
+            burstRoutine = null;
+            if (laser != null) laser.enabled = false;
+        }
+        if (!a.Begin()) return false;
+        ability = a;
+        Tactic = Tactic.Ability;
+        return true;
+    }
+
+    /// <summary>Ends the running ability (done, or cut short) and thinks again at once.</summary>
+    public void EndAbility(EnemyAbility a, bool interrupted)
+    {
+        if (a == null) return;
+        if (a != ability)
+        {
+            a.End(interrupted);
+            return;
+        }
+        ability = null;
+        a.End(interrupted);
+        if (State == EnemyState.Dead) return;
+        Resume();
+        Tactic = Tactic.Engage;
+        nextThink = 0f;
     }
 
     private void Begin(Tactic next, PlayerMotor target)
@@ -634,6 +781,19 @@ public sealed class EnemyBrain : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Where a charging melee or suicide type runs: at the player, weaving side to side while still far
+    /// (its strafe value), so it is not a straight-line shot.
+    /// </summary>
+    private Vector3 ChargePoint(PlayerMotor target, float distance)
+    {
+        Vector3 goal = canSee ? target.transform.position : lastSeen;
+        if (D.strafe <= 0f || distance < 5f) return goal;
+        Vector3 side = Vector3.Cross(Vector3.up, Flat(goal - transform.position)).normalized;
+        float weave = Mathf.Sin(Time.time * 4f + GetInstanceID()) * Mathf.Min(3f, distance * 0.3f) * D.strafe;
+        return goal + side * weave;
+    }
+
     /// <summary>No usable cover: fight from where it stands for a while.</summary>
     private void Fallback()
     {
@@ -662,10 +822,10 @@ public sealed class EnemyBrain : MonoBehaviour
             case Tactic.Engage:
                 if (!canSee && lost > TacticsProfile.Active.huntAfter && D.aimTime <= 0f)
                 {
-                    // Lost for a while: leave cover and hunt the last known spot.
+                    // Lost for a while: leave cover and hunt where the player was heading.
                     ReleaseCover();
-                    SetSpeed(D.walkSpeed);
-                    MoveTo(lastSeen);
+                    SetSpeed(Mathf.Lerp(D.walkSpeed, D.runSpeed, 0.5f));
+                    MoveTo(PredictedLastSeen());
                 }
                 else if (cover != null) KeepCoverDestination();
                 else KeepRange(target, distance);
@@ -699,6 +859,43 @@ public sealed class EnemyBrain : MonoBehaviour
                 Stop();
                 break;
         }
+    }
+
+    /// <summary>
+    /// The player is in its face: instead of a point-blank burst it raises the rifle butt (a short
+    /// wind-up the player can step back from) and strikes, pushing the player away.
+    /// </summary>
+    private bool TryBash(PlayerMotor target, float distance)
+    {
+        if (!D.bash || !Tactical || !canSee || distance > D.meleeRange || Time.time < nextBash || throwing) return false;
+        if (Vector3.Angle(Flat(transform.forward), Flat(target.transform.position - transform.position)) > 70f) return false;
+        if (burstRoutine != null)
+        {
+            StopCoroutine(burstRoutine);
+            burstRoutine = null;
+        }
+        nextBash = Time.time + 1.6f;
+        bashAt = Time.time + 0.22f;
+        Stop();
+        if (body != null) body.PlayAttack();
+        Shout(D.barkBash, false);
+        return true;
+    }
+
+    private void ResolveBash()
+    {
+        bashAt = 0f;
+        Resume();
+        PlayerMotor target = Target;
+        if (target == null || State != EnemyState.Combat) return;
+        Vector3 to = Flat(target.transform.position - transform.position);
+        if (to.magnitude > D.meleeRange + 0.4f || Vector3.Angle(Flat(transform.forward), to) > 80f) return; // stepped back in time
+        Vector3 dir = to.normalized;
+        AudioService.Play(D.bashSound, transform.position + Vector3.up * 1.2f);
+        Damage.Apply(target.GetComponent<CharacterController>(), new DamageInfo(D.bashDamage * DifficultyProfile.Current.enemyDamage * boost.damage,
+            DamageType.Melee, gameObject, target.EyePosition, dir, 6f));
+        target.AddImpulse(dir * 7f + Vector3.up * 1.5f);
+        CameraShake.Add(0.4f);
     }
 
     /// <summary>Turrets and other enemies without tactics reload on their own.</summary>
@@ -736,11 +933,29 @@ public sealed class EnemyBrain : MonoBehaviour
             Vector3 away = transform.position + (transform.position - target.transform.position).normalized * 3f;
             MoveTo(away);
         }
-        else if (Arrived())
+        else if (D.strafe > 0f && Time.time >= strafeUntil)
+        {
+            // Never a still target in the open: short side steps, mostly switching direction.
+            strafeUntil = Time.time + Random.Range(0.5f, 1.2f) / Mathf.Lerp(0.5f, 1.4f, D.strafe);
+            if (Random.value < 0.7f) strafeSide = -strafeSide;
+            Vector3 side = Vector3.Cross(Vector3.up, target.transform.position - transform.position).normalized;
+            Vector3 point = transform.position + side * strafeSide * Random.Range(1.2f, 2.6f) * Mathf.Max(0.4f, D.strafe);
+            SetSpeed(Mathf.Lerp(D.walkSpeed, D.runSpeed, 0.35f * D.strafe));
+            if (NavMesh.SamplePosition(point, out NavMeshHit hit, 1f, NavMesh.AllAreas)) MoveTo(hit.position, 0.1f, true);
+        }
+        else if (D.strafe <= 0f && Arrived())
         {
             Vector3 side = Vector3.Cross(Vector3.up, target.transform.position - transform.position).normalized;
             MoveTo(transform.position + side * Random.Range(-2.5f, 2.5f));
         }
+    }
+
+    /// <summary>Where the player probably went: the last sighting pushed along the motion it was seen with.</summary>
+    public Vector3 PredictedLastSeen()
+    {
+        float lost = Mathf.Clamp(Time.time - lastSeenTime, 0f, 1.5f);
+        Vector3 guess = lastSeen + EnemySquad.LastKnownVelocity * lost;
+        return NavMesh.SamplePosition(guess, out NavMeshHit hit, 2f, NavMesh.AllAreas) ? hit.position : lastSeen;
     }
 
     private void KeepCoverDestination()
@@ -754,7 +969,8 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         Vector3 from = Flat(transform.position - lastSeen);
         if (from.sqrMagnitude < 0.01f) from = -transform.forward;
-        float side = Random.value < 0.5f ? -1f : 1f;
+        int pincer = EnemySquad.FlankSideOf(this);
+        float side = pincer != 0 ? pincer : Random.value < 0.5f ? -1f : 1f;
         Vector3 dir = Quaternion.Euler(0f, 70f * side, 0f) * from.normalized;
         Vector3 point = lastSeen + dir * Mathf.Max(D.minRange + 1f, D.preferredRange * 0.8f);
         return NavMesh.SamplePosition(point, out NavMeshHit hit, 3f, NavMesh.AllAreas) ? hit.position : transform.position;
@@ -835,7 +1051,8 @@ public sealed class EnemyBrain : MonoBehaviour
             mates.Add(other.cover != null ? other.cover.transform.position : other.transform.position);
             if (other.Role == SquadRole.Suppress || anchor == null) anchor = other.transform.position;
         }
-        int index = EnemyTactics.ChooseCover(options, transform.position, lastSeen, D.preferredRange, D.minRange, mode, anchor, mates);
+        int index = EnemyTactics.ChooseCover(options, transform.position, lastSeen, D.preferredRange, D.minRange, mode, anchor, mates,
+            mode == CoverMode.Flank ? EnemySquad.FlankSideOf(this) : 0);
         return index >= 0 ? optionPoints[index] : null;
     }
 
@@ -863,7 +1080,7 @@ public sealed class EnemyBrain : MonoBehaviour
     private void TryAttack(PlayerMotor target, float distance, float spreadScale)
     {
         if (!canSee || distance > D.attackRange || Time.time < nextAttack || burstRoutine != null || Reloading || throwing) return;
-        float lease = D.attackInterval + D.burst * D.burstInterval + D.aimTime;
+        float lease = D.attackInterval * boost.fireInterval + D.burst * D.burstInterval + D.aimTime;
         // The sniper's laser is warning enough, and an assault already in the player's face is a threat
         // they can see: neither waits in the attack queue.
         if (AllyInLine(muzzle.position, aimPoint))
@@ -882,7 +1099,7 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         if (Time.time < nextAttack || burstRoutine != null || Reloading || throwing) return;
         if (Time.time - lastSeenTime > 6f) return;
-        nextAttack = Time.time + (D.attackInterval + D.burst * D.burstInterval) * intervalScale;
+        nextAttack = Time.time + (D.attackInterval * boost.fireInterval + D.burst * D.burstInterval) * intervalScale;
         burstRoutine = StartCoroutine(Burst(mode, mode == FireMode.Blind ? 3f : 1.5f));
     }
 
@@ -934,7 +1151,7 @@ public sealed class EnemyBrain : MonoBehaviour
                 yield break;
             }
             VisiblePart(muzzle.position, target, out Vector3 part);
-            Vector3 point = part + drift * (1f - Ease.OutCubic(t / aimTime));
+            Vector3 point = part + AimError() + drift * (1f - Ease.OutCubic(t / aimTime));
             Vector3 from = muzzle.position, dir = (point - from).normalized;
             Vector3 end = from + dir * D.attackRange * 1.5f;
             int count = Physics.RaycastNonAlloc(from, dir, hits, D.attackRange * 1.5f, GameLayers.ShotMask | GameLayers.Bit(GameLayers.Player), QueryTriggerInteraction.Ignore);
@@ -956,7 +1173,11 @@ public sealed class EnemyBrain : MonoBehaviour
         Vector3 toward = Flat(lastSeen - transform.position).normalized;
         Vector3 from = mode == FireMode.Blind ? transform.position + Vector3.up * 1.25f + toward * 0.45f : muzzle.position;
         Vector3 aim;
-        if (mode == FireMode.Aimed) VisiblePart(from, target, out aim);
+        if (mode == FireMode.Aimed)
+        {
+            VisiblePart(from, target, out aim);
+            aim += AimError();
+        }
         else aim = lastSeen + Vector3.up * Random.Range(0.6f, 1.6f) + Random.insideUnitSphere * 0.4f;
         if (D.magazine > 0) magazine--;
         AudioService.Play(D.attackSound, from);
@@ -967,7 +1188,7 @@ public sealed class EnemyBrain : MonoBehaviour
             flash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
             flashUntil = Time.time + 0.05f;
         }
-        float spread = D.spread * spreadScale * (1f + Suppression * 0.8f) * DifficultyProfile.Current.enemySpread;
+        float spread = D.spread * spreadScale * (1f + Suppression * 0.8f) * DifficultyProfile.Current.enemySpread * boost.spread;
         Vector3 forward = (aim - from).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
         Vector3 up = Vector3.Cross(forward, right);
@@ -988,7 +1209,7 @@ public sealed class EnemyBrain : MonoBehaviour
             }
             if (!best.transform.IsChildOf(target.transform)) NearMiss(target, from, direction, best.distance);
             end = best.point;
-            Damage.Apply(best.collider, new DamageInfo(D.damage * DifficultyProfile.Current.enemyDamage, DamageType.Bullet, gameObject, best.point, direction, 1f));
+            Damage.Apply(best.collider, new DamageInfo(D.damage * DifficultyProfile.Current.enemyDamage * boost.damage, DamageType.Bullet, gameObject, best.point, direction, 1f));
             if (Damage.Find(best.collider) == null) ImpactEffects.Hit(best, false); // marks only on the world, never on a body
         }
         tracer.SetPosition(0, from);
@@ -996,6 +1217,12 @@ public sealed class EnemyBrain : MonoBehaviour
         tracer.enabled = true;
         tracerUntil = Time.time + 0.05f;
     }
+
+    /// <summary>
+    /// Where its aim lands off the player: it sees a moment late (aimLag, scaled by difficulty), so a
+    /// moving player is behind its aim; a sharp shooter predicts the run from that late look.
+    /// </summary>
+    private Vector3 AimError() => TargetTracker.AimOffset(Time.time, D.aimLag * DifficultyProfile.Current.enemyReaction * boost.reaction, D.leadTarget);
 
     /// <summary>A bullet that missed the player close by: a whiz past the ear and a flinch of the camera.</summary>
     private void NearMiss(PlayerMotor target, Vector3 from, Vector3 direction, float length)
@@ -1018,24 +1245,28 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         throwing = true;
         Stop();
-        grenadesLeft--;
+        int volley = Mathf.Clamp(D.grenadeVolley, 1, Mathf.Max(1, grenadesLeft));
         nextGrenade = Time.time + D.grenadeCooldown * DifficultyProfile.Current.grenadeCooldown;
-        EnemySquad.GrenadeThrown();
+        EnemySquad.GrenadeThrown((volley - 1) * D.grenadeVolleyInterval);
         Shout(D.barkGrenade, true);
-        if (body != null) body.PlayAttack();
-        for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+        for (int i = 0; i < volley; i++)
         {
-            Face(lastSeen, 720f);
-            yield return null;
-        }
-        if (State == EnemyState.Combat && (!AllyNear(lastSeen, D.grenadeRadius + 1f) || (body != null && body.Staggered)))
-        {
+            if (body != null) body.PlayAttack();
+            float windup = i == 0 ? 0.4f : D.grenadeVolleyInterval;
+            for (float t = 0f; t < windup; t += Time.deltaTime)
+            {
+                Face(lastSeen, 720f);
+                yield return null;
+            }
+            bool slipped = body != null && body.Staggered;
+            // The first lands where the player is heading, the rest on the escape routes either side.
+            Vector3 goal = GrenadeGoal(i);
+            if (State != EnemyState.Combat || (!slipped && AllyNear(goal, D.grenadeRadius + 1f))) break;
+            grenadesLeft--;
             Vector3 start = transform.position + Vector3.up * 1.7f + transform.forward * 0.4f;
             // Staggered mid-throw: the grenade slips and lands at its own feet.
-            Vector3 goal = body != null && body.Staggered
-                ? transform.position + transform.forward * 0.8f
-                : lastSeen + new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f));
-            Launch(start, goal);
+            LaunchGrenade(start, slipped ? transform.position + transform.forward * 0.8f : goal);
+            if (slipped || grenadesLeft <= 0) break;
         }
         yield return new WaitForSeconds(0.3f);
         throwing = false;
@@ -1076,7 +1307,29 @@ public sealed class EnemyBrain : MonoBehaviour
         return false;
     }
 
-    private void Launch(Vector3 start, Vector3 goal)
+    /// <summary>
+    /// Where grenade number <paramref name="index"/> of a volley lands: the first where the player will be
+    /// when it lands (from their run, never far from the last sighting), the rest 2.5 m to either side.
+    /// </summary>
+    private Vector3 GrenadeGoal(int index)
+    {
+        Vector3 goal = lastSeen;
+        if (Time.time - lastSeenTime < 1.5f && TargetTracker.Count > 1)
+        {
+            Vector3 ahead = TargetTracker.Predict(Time.time, 0.9f);
+            ahead.y = lastSeen.y;
+            goal = lastSeen + Vector3.ClampMagnitude(ahead - lastSeen, 4f);
+        }
+        if (index > 0)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, Flat(goal - transform.position)).normalized;
+            goal += side * (index % 2 == 1 ? 2.5f : -2.5f) * ((index + 1) / 2);
+        }
+        return goal + new Vector3(Random.Range(-0.6f, 0.6f), 0f, Random.Range(-0.6f, 0.6f));
+    }
+
+    /// <summary>Throws one of its grenades (its data's damage, radius and fuse) from <paramref name="start"/> to land at <paramref name="goal"/>.</summary>
+    public void LaunchGrenade(Vector3 start, Vector3 goal)
     {
         if (grenadeTemplate == null)
         {
@@ -1123,6 +1376,8 @@ public sealed class EnemyBrain : MonoBehaviour
 
     private void GoSearch()
     {
+        if (ability != null) EndAbility(ability, true);
+        bashAt = 0f;
         searchSlot = 0;
         foreach (EnemyBrain e in All) if (e != this && e.State == EnemyState.Search) searchSlot++;
         State = EnemyState.Search;
@@ -1140,6 +1395,8 @@ public sealed class EnemyBrain : MonoBehaviour
     private void OnDied(DamageInfo info)
     {
         State = EnemyState.Dead;
+        if (ability != null) EndAbility(ability, true);
+        bashAt = 0f;
         All.Remove(this);
         ReleaseCover();
         AttackTokens.Release(this);
@@ -1224,19 +1481,27 @@ public sealed class EnemyBrain : MonoBehaviour
         body.Reloading = fighting && (Tactic == Tactic.Reload || (D.stationary == false && reloadUntil > Time.time));
         if (target != null) body.AimPoint = canSee ? aimPoint : lastSeen + Vector3.up * 1.2f;
         bool atLowCover = InCover && cover.height == LDCoverHeight.Alcak && Arrived();
-        bool down = Tactic == Tactic.Reload || Tactic == Tactic.BlindFire || Suppression > 0.6f || Time.time >= peekUntil;
+        // Stays down while reloading, blind-firing, pinned, between peeks, or while the player's crosshair waits on its cover.
+        bool down = Tactic == Tactic.Reload || Tactic == Tactic.BlindFire || Suppression > 0.6f || Time.time >= peekUntil
+            || aimedSeconds >= TacticsProfile.Active.aimedThreshold * 2f;
         if (atLowCover) body.Crouch = burstRoutine == null && down ? 1f : 0f;
         else body.Crouch = fighting && Suppression > 0.75f && burstRoutine == null ? 0.35f : 0f; // flinches lower in the open
+        if (ability != null)
+        {
+            body.Aiming = ability.BodyAiming;
+            if (ability.BodyCrouch >= 0f) body.Crouch = ability.BodyCrouch;
+        }
     }
 
     /// <summary>A squad shout: ordinary ones wait their turn so the squad does not talk over itself.</summary>
-    private void Shout(string text, bool important)
+    public void Shout(string text, bool important)
     {
         if (string.IsNullOrEmpty(text) || !EnemySquad.TryBark(important)) return;
         if (Bark(text, important ? -10f : 0f)) AudioService.Play(D.barkSound, eye.position);
     }
 
-    private bool Bark(string text, float minGap)
+    /// <summary>Shows a line above its head without waiting for the squad (false if it spoke a moment ago).</summary>
+    public bool Bark(string text, float minGap)
     {
         if (barkLabel == null || string.IsNullOrEmpty(text) || Time.time < nextBark - 1f + minGap) return false;
         barkLabel.text = text;
@@ -1245,7 +1510,8 @@ public sealed class EnemyBrain : MonoBehaviour
         return true;
     }
 
-    private void FlashBody(float amount)
+    /// <summary>A short white flash of the whole body (hit, ability tell).</summary>
+    public void FlashBody(float amount)
     {
         StartCoroutine(Flash());
         IEnumerator Flash()
@@ -1265,7 +1531,8 @@ public sealed class EnemyBrain : MonoBehaviour
         }
     }
 
-    private void Face(Vector3 point, float degreesPerSecond)
+    /// <summary>Turns toward a point (the turret turns its head) at up to this many degrees per second.</summary>
+    public void Face(Vector3 point, float degreesPerSecond)
     {
         Vector3 d = Flat(point - transform.position);
         if (d.sqrMagnitude < 0.01f) return;
@@ -1273,7 +1540,8 @@ public sealed class EnemyBrain : MonoBehaviour
         turner.rotation = Quaternion.RotateTowards(turner.rotation, Quaternion.LookRotation(d), degreesPerSecond * Time.deltaTime);
     }
 
-    private void MoveTo(Vector3 point, float minInterval = 0.25f, bool force = false)
+    /// <summary>Walks to the nearest NavMesh point (re-paths at most every <paramref name="minInterval"/> s unless forced).</summary>
+    public void MoveTo(Vector3 point, float minInterval = 0.25f, bool force = false)
     {
         if (agent == null || !agent.enabled || D.stationary || (!force && Time.time < nextRepath)) return;
         nextRepath = Time.time + minInterval;
@@ -1286,34 +1554,125 @@ public sealed class EnemyBrain : MonoBehaviour
         agent.isStopped = false;
     }
 
-    private void Resume()
+    /// <summary>Lets the agent move again after Stop.</summary>
+    public void Resume()
     {
         if (agent != null && agent.enabled && agent.isOnNavMesh && !throwing) agent.isStopped = false;
     }
 
-    private void Stop()
+    /// <summary>Stands still (the path is kept).</summary>
+    public void Stop()
     {
         if (agent != null && agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
     }
 
-    private bool Arrived()
+    /// <summary>At the end of its path (or it cannot walk).</summary>
+    public bool Arrived()
     {
         if (agent == null || !agent.enabled || !agent.isOnNavMesh) return true;
         return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f;
     }
 
-    private void SetSpeed(float speed)
+    /// <summary>Sets the walking speed (m/s; boosts such as a stim multiply it).</summary>
+    public void SetSpeed(float speed)
     {
-        if (agent != null && agent.enabled) agent.speed = speed;
+        if (agent != null && agent.enabled) agent.speed = speed * boost.speed;
     }
 
-    private void ReleaseCover()
+    /// <summary>Gives up its cover point (so a squadmate may take it).</summary>
+    public void ReleaseCover()
     {
         if (cover != null) TakenCover.Remove(cover);
         cover = null;
     }
 
     private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+    // ---- For abilities ----
+
+    /// <summary>
+    /// Temporary multipliers an ability puts on an enemy (a commander's aura, a stim shot). 0 in a field
+    /// means "no change", so new Boost { speed = 1.4f } only speeds it up.
+    /// </summary>
+    public struct Boost
+    {
+        /// <summary>Walking and running speed.</summary>
+        public float speed;
+        /// <summary>Shot spread (below 1 = more accurate).</summary>
+        public float spread;
+        /// <summary>Time between attacks (below 1 = fires more often).</summary>
+        public float fireInterval;
+        /// <summary>Reaction, think and aim delay (below 1 = quicker).</summary>
+        public float reaction;
+        /// <summary>Damage dealt.</summary>
+        public float damage;
+
+        public static Boost None => new Boost { speed = 1f, spread = 1f, fireInterval = 1f, reaction = 1f, damage = 1f };
+    }
+
+    /// <summary>Puts (or replaces) one source's multipliers; several sources multiply together.</summary>
+    public void SetBoost(object owner, Boost value)
+    {
+        if (owner == null) return;
+        boosts[owner] = value;
+        RecalculateBoost();
+    }
+
+    public void ClearBoost(object owner)
+    {
+        if (owner != null && boosts.Remove(owner)) RecalculateBoost();
+    }
+
+    /// <summary>All boosts on it now, multiplied.</summary>
+    public Boost CurrentBoost => boost;
+
+    private void RecalculateBoost()
+    {
+        Boost total = Boost.None;
+        foreach (Boost b in boosts.Values)
+        {
+            total.speed *= b.speed > 0f ? b.speed : 1f;
+            total.spread *= b.spread > 0f ? b.spread : 1f;
+            total.fireInterval *= b.fireInterval > 0f ? b.fireInterval : 1f;
+            total.reaction *= b.reaction > 0f ? b.reaction : 1f;
+            total.damage *= b.damage > 0f ? b.damage : 1f;
+        }
+        float before = boost.speed;
+        boost = total;
+        // Keep the current gait (walk or run), at the new speed.
+        if (agent != null && agent.enabled && before > 0f) agent.speed *= boost.speed / before;
+    }
+
+    /// <summary>One shot (all its pellets) at the player it sees, or at where it last saw them; uses a round.</summary>
+    public void FireOnce(float spreadScale = 1f)
+    {
+        PlayerMotor target = Target;
+        if (target == null || State != EnemyState.Combat || (D.magazine > 0 && magazine <= 0)) return;
+        Fire(target, canSee ? FireMode.Aimed : FireMode.Suppressive, spreadScale);
+    }
+
+    /// <summary>Holds its next attack back at least this long (an ability's tell plays first).</summary>
+    public void DelayAttack(float seconds) => nextAttack = Mathf.Max(nextAttack, Time.time + seconds);
+
+    /// <summary>The player's flashlight is on its face right now.</summary>
+    public bool IsLitByFlashlight() => Target != null && LitByFlashlight(Target);
+
+    public PlayerMotor CurrentTarget => Target;
+    /// <summary>Where it (or the squad) last saw the player.</summary>
+    public Vector3 LastSeenPosition => lastSeen;
+    public float LastSeenAt => lastSeenTime;
+    /// <summary>The player's body part it can see (where its shots go).</summary>
+    public Vector3 AimPoint => aimPoint;
+    /// <summary>How long the player's crosshair has been on it (s).</summary>
+    public float AimedAtSeconds => aimedSeconds;
+    public EnemyBody Body => body;
+    public NavMeshAgent Agent => agent;
+    public EnemyAbility RunningAbility => ability;
+    public EnemyAbility[] Abilities => abilities;
+    public bool Throwing => throwing;
+    public bool Bashing => bashAt > 0f;
+    public LDCoverPoint Cover => cover;
+    public int GrenadesLeft { get => grenadesLeft; set => grenadesLeft = Mathf.Max(0, value); }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()

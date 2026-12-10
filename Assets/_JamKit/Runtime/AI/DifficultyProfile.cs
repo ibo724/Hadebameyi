@@ -21,7 +21,7 @@ public sealed class DifficultyProfile : ScriptableObject
         [DisplayLabel("Keskin nişancı kilitlenme")] [Range(0.3f, 3f), Tooltip("Keskin nişancının lazerle kilitlenme süresi çarpanı.")] public float sniperAim = 1f;
         [DisplayLabel("Düşman canı")] [Range(0.3f, 3f), Tooltip("Düşman canı çarpanı.")] public float enemyHealth = 1f;
         [DisplayLabel("Aynı anda ateş eden")] [Range(1, 6), Tooltip("Aynı anda ateş edebilen en çok düşman.")] public int maxAttackers = 2;
-        [DisplayLabel("Bomba bekleme")] [Range(0.3f, 3f), Tooltip("Düşmanın bomba bekleme süresi çarpanı (büyük = seyrek bomba).")] public float grenadeCooldown = 1f;
+        [DisplayLabel("Bomba ve yetenek bekleme")] [Range(0.3f, 3f), Tooltip("Düşmanın bomba ve özel yetenek (atılma, sıçrama, görünmezlik...) bekleme süresi çarpanı (büyük = seyrek).")] public float grenadeCooldown = 1f;
     }
 
     public Level[] levels =

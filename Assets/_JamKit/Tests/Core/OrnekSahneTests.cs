@@ -8,7 +8,7 @@ public sealed class OrnekSahneTests
     [Test]
     public void EveryDiscipline_HasAPlayableExampleScene()
     {
-        Assert.AreEqual(6, OrnekSahneler.All.Length, "game dev, level design, sound, art, UI, playtest");
+        Assert.AreEqual(7, OrnekSahneler.All.Length, "game dev, level design, sound, art, UI, playtest, enemies");
         foreach (OrnekSahneler.Definition d in OrnekSahneler.All)
         {
             string path = OrnekSahneler.PathOf(d);

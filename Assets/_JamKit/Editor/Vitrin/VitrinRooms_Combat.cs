@@ -209,13 +209,13 @@ public static class VitrinRooms_Combat
         var types = JamKitEnemyAssets.Types;
         for (int i = 0; i < types.Length; i++)
         {
-            int row = i / 4, column = i % 4;
-            Vector3 at = new Vector3(-5.4f + column * 3.6f, 0f, 0.5f + row * 4.5f);
+            int row = i / 5, column = i % 5;
+            Vector3 at = new Vector3(-5.8f + column * 2.9f, 0f, 0.5f + row * 4.5f);
             GameObject enemy = ctx.Prefab($"{JamKitEnemyAssets.PrefabFolder}/{types[i].prefab}.prefab", at, 180f);
             if (enemy == null) continue;
             enemy.GetComponent<EnemyBrain>().dormant = true;
             ctx.Label(types[i].title, at + new Vector3(0f, 2.55f, -0.4f), 0f, 0.05f);
-            ctx.Label(Wrap(types[i].tip, 26), at + new Vector3(0f, 2.15f, -0.4f), 0f, 0.025f);
+            ctx.Label(Wrap(types[i].tip, 22), at + new Vector3(0f, 2.15f, -0.4f), 0f, 0.022f);
         }
     }
 

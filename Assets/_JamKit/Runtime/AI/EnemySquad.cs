@@ -18,6 +18,8 @@ public struct SquadMember
     public EnemyAttack Attack;
     public bool CanFlank, CanSuppress, PrefersSuppress, GrenadeReady, Sniper, Advancer, SeesPlayer;
     public float Distance;
+    /// <summary>0 = waits the squad's full patience before a grenade, 1 = throws as soon as the player stops.</summary>
+    public float GrenadeEagerness;
 }
 
 /// <summary>
@@ -35,6 +37,8 @@ public static class EnemySquad
     public const float ReassignSeconds = 1f;
 
     public static Vector3 LastKnown { get; private set; }
+    /// <summary>How the player was moving when last seen (m/s): hunters follow it instead of the bare spot.</summary>
+    public static Vector3 LastKnownVelocity { get; private set; }
     public static float LastSeenTime { get; private set; } = float.NegativeInfinity;
     /// <summary>How long the player has stayed near LastKnown while the squad fights.</summary>
     public static float PinnedSeconds { get; private set; }
@@ -66,6 +70,23 @@ public static class EnemySquad
     {
         LastKnown = position;
         LastSeenTime = Time.time;
+        LastKnownVelocity = TargetTracker.VelocityAt(Time.time);
+    }
+
+    /// <summary>
+    /// Which side a flanker takes (+1 left, -1 right of the line from the squad to the player): the
+    /// flankers alternate, so two of them close a pincer from both sides. 0 for everyone else.
+    /// </summary>
+    public static int FlankSideOf(EnemyBrain brain)
+    {
+        if (RoleOf(brain) != SquadRole.Flank) return 0;
+        int index = 0;
+        foreach (EnemyBrain e in members)
+        {
+            if (e == brain) break;
+            if (RoleOf(e) == SquadRole.Flank) index++;
+        }
+        return index % 2 == 0 ? 1 : -1;
     }
 
     public static SquadRole RoleOf(EnemyBrain brain) => brain != null && roles.TryGetValue(brain, out SquadRole r) ? r : SquadRole.None;
@@ -80,13 +101,15 @@ public static class EnemySquad
 
     /// <summary>Only one grenade in the air per squad at a time.</summary>
     public static bool GrenadeAllowed => Time.time >= grenadeLockUntil;
-    public static void GrenadeThrown() => grenadeLockUntil = Time.time + 3.5f;
+    /// <summary>A grenade (or a volley lasting <paramref name="volleySeconds"/> more) is in the air: the others wait.</summary>
+    public static void GrenadeThrown(float volleySeconds = 0f) => grenadeLockUntil = Time.time + 3.5f + volleySeconds;
 
     /// <summary>Runs once per frame (whichever enemy calls first).</summary>
     public static void Tick()
     {
         if (Time.frameCount == lastFrame) return;
         lastFrame = Time.frameCount;
+        TargetTracker.Tick();
         // How many may shoot at once follows the difficulty (only when it changes, so a level can still set its own).
         if (appliedDifficulty != GameSettings.Difficulty)
         {
@@ -113,6 +136,8 @@ public static class EnemySquad
         else PinnedSeconds += dt;
 
         CallOuts();
+        // The player reloading or bleeding is the moment to push: one more gun may open up on them.
+        AttackTokens.Bonus = PlayerVulnerable ? 1 : 0;
 
         if (Time.time < nextAssign) return;
         nextAssign = Time.time + ReassignSeconds;
@@ -143,13 +168,15 @@ public static class EnemySquad
             result[i] = m.Attack != EnemyAttack.Hitscan ? SquadRole.Rush : m.Sniper ? SquadRole.Overwatch : SquadRole.None;
         }
 
-        if (grenadeAllowed && pinnedSeconds >= (playerHidden ? GrenadePinSeconds * 0.6f : GrenadePinSeconds))
+        if (grenadeAllowed)
         {
+            float patience = playerHidden ? GrenadePinSeconds * 0.6f : GrenadePinSeconds;
             int pick = -1;
             float bestFit = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
                 if (result[i] != SquadRole.None || !squad[i].GrenadeReady || squad[i].Distance < 5f || squad[i].Distance > 24f) continue;
+                if (pinnedSeconds < patience * (1f - Mathf.Clamp01(squad[i].GrenadeEagerness))) continue;
                 float fit = Mathf.Abs(squad[i].Distance - 12f);
                 if (fit < bestFit) { bestFit = fit; pick = i; }
             }
@@ -237,6 +264,7 @@ public static class EnemySquad
         roles.Clear();
         members.Clear();
         LastKnown = Vector3.zero;
+        LastKnownVelocity = Vector3.zero;
         LastSeenTime = float.NegativeInfinity;
         PinnedSeconds = 0f;
         pinAnchor = Vector3.zero;

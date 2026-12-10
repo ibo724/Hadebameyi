@@ -16,6 +16,7 @@ public enum Tactic
     [InspectorName("Bombadan kaç")] EvadeGrenade,
     [InspectorName("Bomba at")] ThrowGrenade,
     [InspectorName("Saldır")] Charge,
+    [InspectorName("Özel yetenek")] Ability,
 }
 
 /// <summary>What one enemy knows about its situation when it picks its next tactic.</summary>
@@ -29,6 +30,12 @@ public struct TacticContext
     public bool PlayerVulnerable;
     public float Health01, RetreatHealth, Suppression01, SecondsInCover, SecondsSinceSeen, Distance, PreferredRange;
     public int ShotsSinceMove, RelocateAfterShots;
+    /// <summary>How long the player's crosshair has been on this enemy (s); 0 = not aimed at.</summary>
+    public float AimedSeconds;
+    /// <summary>The player is behind cover (by the squad's knowledge).</summary>
+    public bool PlayerHidden;
+    /// <summary>Squadmates fighting right now, this one included.</summary>
+    public int SquadSize;
 }
 
 /// <summary>Which way a cover search leans.</summary>
@@ -54,6 +61,8 @@ public sealed class TacticWeights
     [DisplayLabel("+ görülüyorsa")] [Tooltip("Oyuncu onu görüyorsa sipere geçmeye eklenir.")] public float coverWhenSeen = 15f;
     [DisplayLabel("+ baskı altındaysa")] [Tooltip("Baskı altındayken (0..1) sipere geçmeye eklenen en çok.")] public float coverWhenSuppressed = 20f;
     [DisplayLabel("+ şarjör boşsa")] [Tooltip("Şarjör boşken sipere geçmeye eklenir.")] public float coverWhenEmpty = 35f;
+    [DisplayLabel("+ nişan alınınca")] [Tooltip("Oyuncu nişangâhını üstünde tutuyorsa sipere geçmeye eklenir.")] public float coverWhenAimed = 15f;
+    [DisplayLabel("Nişan alınma eşiği (sn)")] [Min(0f), Tooltip("Oyuncu bu kadar süre nişan alırsa 'nişan alındım' sayılır (sn).")] public float aimedThreshold = 0.35f;
     [DisplayLabel("Oyuncu zayıfken siper isteği")] [Range(0f, 1f), Tooltip("Oyuncu şarjör değiştirirken ya da canı azken siper isteği bu orana iner.")] public float vulnerableCoverFactor = 0.3f;
     [DisplayLabel("Kuşatılınca yer değiştir")] [Tooltip("Yandan dolanıldıysa yer değiştirme.")] public float relocateFlanked = 70f;
     [DisplayLabel("Görülünce yer değiştir")] [Tooltip("Oyuncu siperin arkasını görüyorsa yer değiştirme.")] public float relocateExposed = 62f;
@@ -121,7 +130,8 @@ public static class EnemyTactics
                 if (c.SecondsSinceSeen > w.huntAfter && c.Suppression01 < 0.3f && !c.MagazineEmpty) return No;
                 // While the player reloads or bleeds, the open is less dangerous: cover matters less.
                 float danger = c.PlayerVulnerable ? w.vulnerableCoverFactor : 1f;
-                return w.takeCover + (c.CanSee ? w.coverWhenSeen * danger : 0f) + c.Suppression01 * w.coverWhenSuppressed * danger + (c.MagazineEmpty ? w.coverWhenEmpty : 0f);
+                return w.takeCover + (c.CanSee ? w.coverWhenSeen * danger : 0f) + c.Suppression01 * w.coverWhenSuppressed * danger + (c.MagazineEmpty ? w.coverWhenEmpty : 0f)
+                    + (c.AimedSeconds >= w.aimedThreshold ? w.coverWhenAimed * danger : 0f);
             }
             case Tactic.ThrowGrenade:
                 return c.Role == SquadRole.Grenadier && c.GrenadeReady ? w.throwGrenade : No;
@@ -143,7 +153,11 @@ public static class EnemyTactics
             case Tactic.Suppress:
                 return c.Role == SquadRole.Suppress && !c.CanSee && c.SecondsSinceSeen < w.suppressMemory ? w.suppress : No;
             case Tactic.BlindFire:
-                return c.BlindFire && c.InCover && c.Suppression01 > w.blindFireThreshold ? w.blindFire + c.Suppression01 * w.blindFirePerSuppression : No;
+            {
+                // Pinned by bullets, or by a crosshair held on its cover: shoot back without rising.
+                bool pinned = c.Suppression01 > w.blindFireThreshold || c.AimedSeconds >= w.aimedThreshold * 3f;
+                return c.BlindFire && c.InCover && pinned ? w.blindFire + c.Suppression01 * w.blindFirePerSuppression : No;
+            }
             case Tactic.Engage:
                 return (c.CanSee ? w.engageSeen : w.engageUnseen) + (c.InCover ? w.engageInCover : 0f);
         }
@@ -153,10 +167,13 @@ public static class EnemyTactics
     /// <summary>The best tactic for this situation, with the project's weights.</summary>
     public static Tactic Choose(in TacticContext c) => Choose(c, TacticsProfile.Active);
 
-    public static Tactic Choose(in TacticContext c, TacticWeights w)
+    public static Tactic Choose(in TacticContext c, TacticWeights w) => Choose(c, w, out _);
+
+    /// <summary>The best tactic and its score (with the stickiness bonus), so abilities can bid against it.</summary>
+    public static Tactic Choose(in TacticContext c, TacticWeights w, out float bestScore)
     {
         Tactic best = Tactic.Engage;
-        float bestScore = float.NegativeInfinity;
+        bestScore = float.NegativeInfinity;
         for (int i = 0; i <= (int)Tactic.Charge; i++)
         {
             var t = (Tactic)i;
@@ -169,6 +186,7 @@ public static class EnemyTactics
                 best = t;
             }
         }
+        if (float.IsNegativeInfinity(bestScore)) bestScore = 0f;
         return best;
     }
 
@@ -178,7 +196,14 @@ public static class EnemyTactics
     /// to the player, Retreat only clearly farther. Points next to another squad member score lower.
     /// </summary>
     public static int ChooseCover(IReadOnlyList<CoverOption> options, Vector3 self, Vector3 player, float idealRange, float minRange,
-        CoverMode mode, Vector3? anchorAlly, IReadOnlyList<Vector3> squad)
+        CoverMode mode, Vector3? anchorAlly, IReadOnlyList<Vector3> squad) => ChooseCover(options, self, player, idealRange, minRange, mode, anchorAlly, squad, 0);
+
+    /// <summary>
+    /// As above; for Flank, <paramref name="flankSide"/> +1 / -1 asks for the left / right of the line from the
+    /// anchor ally to the player (seen from above), so two flankers close a pincer from both sides; 0 = either side.
+    /// </summary>
+    public static int ChooseCover(IReadOnlyList<CoverOption> options, Vector3 self, Vector3 player, float idealRange, float minRange,
+        CoverMode mode, Vector3? anchorAlly, IReadOnlyList<Vector3> squad, int flankSide)
     {
         int best = -1;
         float bestScore = float.NegativeInfinity;
@@ -204,7 +229,12 @@ public static class EnemyTactics
                     break;
                 case CoverMode.Flank:
                     score = -Mathf.Abs(range - idealRange * 0.85f) - 0.2f * travel;
-                    if (anchorAlly.HasValue && Vector3.Angle(Flat(anchorAlly.Value - player), Flat(o.Position - player)) >= FlankAngle) score += 12f;
+                    if (anchorAlly.HasValue)
+                    {
+                        float angle = Vector3.SignedAngle(Flat(anchorAlly.Value - player), Flat(o.Position - player), Vector3.up);
+                        if (Mathf.Abs(angle) >= FlankAngle) score += 12f;
+                        if (flankSide != 0 && Mathf.Sign(angle) != Mathf.Sign(flankSide)) score -= 10f; // the other flanker's side
+                    }
                     break;
                 default:
                     score = -Mathf.Abs(range - idealRange) - 0.3f * travel;
@@ -238,6 +268,7 @@ public static class EnemyTactics
             case Tactic.Reload: return "Şarjör değiştiriyor";
             case Tactic.EvadeGrenade: return "Bombadan kaçıyor";
             case Tactic.ThrowGrenade: return "Bomba atıyor";
+            case Tactic.Ability: return "Özel yetenek";
             default: return "Saldırıyor";
         }
     }

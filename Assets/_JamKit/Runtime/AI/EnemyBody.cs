@@ -247,6 +247,9 @@ public sealed class EnemyBody : MonoBehaviour
     /// <summary>A melee swing of the right arm.</summary>
     public void PlayAttack() => attackT = 0f;
 
+    /// <summary>Staggers it for at least <paramref name="seconds"/> (an ability's recovery, a fall on landing): the AI waits.</summary>
+    public void Stagger(float seconds) => staggerUntil = Mathf.Max(staggerUntil, Time.time + seconds);
+
     /// <summary>Small torso and gun kick when the enemy fires.</summary>
     public void OnFire() => fireKick = 1f;
 

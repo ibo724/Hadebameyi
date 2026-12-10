@@ -12,21 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 207d5787ea7cd58409201baa69f1a51f, type: 3}
   m_Name: ENM_Hucumcu
   m_EditorClassIdentifier: JamKit::EnemyData
-  displayName: "H\xFCcumcu"
+  displayName: "Kap\u0131 K\u0131r\u0131c\u0131"
   maxHealth: 110
   walkSpeed: 2.6
-  runSpeed: 5.2
+  runSpeed: 5.8
   stationary: 0
   passive: 0
   sightRange: 20
   fieldOfView: 110
-  reaction: 0.45
+  reaction: 0.3
   searchSeconds: 7
   hearing: 1
   alertShareRadius: 18
   darkSightRange: 7
   noticesFlashlight: 1
   barkLight: "I\u015F\u0131k! Kim var orada?"
+  aimLag: 0.12
+  leadTarget: 0
+  strafe: 0.5
+  turnSpeed: 720
+  acceleration: 40
+  bash: 1
+  bashDamage: 16
+  bashSound: {fileID: 11400000, guid: e389fd8492ad526419ac5ce26f2951c3, type: 2}
+  barkBash: "\xC7ekil!"
   attack: 0
   attackRange: 11
   preferredRange: 4.5
@@ -52,6 +61,9 @@ MonoBehaviour:
   grenadeSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
   grenadeBounceSound: {fileID: 11400000, guid: 8b6cbe848cfff1643b9d732ccf361fbb, type: 2}
   grenadeModel: {fileID: 1821387776759588297, guid: 967a8eb597988b14aa51f45e1267e3b8, type: 3}
+  grenadeVolley: 1
+  grenadeVolleyInterval: 0.45
+  grenadeEagerness: 0
   useCover: 1
   canFlank: 1
   canSuppress: 0
@@ -86,4 +98,4 @@ MonoBehaviour:
   barkRelocate: "G\xF6r\xFCld\xFCm, yer de\u011Fi\u015Ftiriyorum!"
   barkPlayerReloading: "\u015Earj\xF6r de\u011Fi\u015Ftiriyor! \xDCst\xFCne!"
   barkPlayerWounded: "Yaraland\u0131! Bitirin onu!"
-  kitVersion: 5
+  kitVersion: 6
