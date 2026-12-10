@@ -48,14 +48,14 @@ Henüz bağlanmayanlar:
 
 ## Açık istekler: seçkin düşman paketi (Claude, 10 Aralık)
 
-On düşman türü ve yetenekleri kodda hazır ve çalışıyor (`Documents/Jam/Dusman_Rehberi.md`). Şimdilik bazıları mevcut karakterleri ve kutu parçaları giyiyor. Aşağıdakiler gelince `JamKitEnemyAssets` içinde bağlanacak. Sözleşme yukarıdakiyle aynı; karakterler önceki `CHR_AP_*` iskeletini (kemik adları) kullanmalı, çünkü kemikler yordamsal kuklayı izliyor.
+On düşman türü ve yetenekleri kodda hazır ve çalışıyor (`Documents/Jam/Dusman_Rehberi.md`). Şimdilik bazıları mevcut karakterleri ve kutu parçaları giyiyor. Üç karakter (`CHR_AP_KapiKirici`, `CHR_AP_Komutan`, `CHR_AP_Sicrayan`) bu adla `08_Karakterler` klasörüne gelince **Tools → Hadebameyi → Kurulum → Düşman prefab'larını yeniden kur** onları kendiliğinden giydirir. Ötekiler gelince `JamKitEnemyAssets` içinde bağlanacak. Sözleşme yukarıdakiyle aynı; karakterler önceki `CHR_AP_*` iskeletini (kemik adları) kullanmalı, çünkü kemikler yordamsal kuklayı izliyor.
 
 | Öncelik | Dosya | Ne | Neden |
 |---|---|---|---|
-| P0 | `CHR_AP_KapiKirici` | İnsan hücumcu: ağır yelek, vizörlü kask, kalın eldiven | Kapı Kırıcı şimdi robot görünüşlü `GuvenlikBotu`'nu giyiyor; düşmanlar insan olmalı |
+| P0 | `CHR_AP_KapiKirici` | İnsan hücumcu: ağır yelek, vizörlü kask, kalın eldiven | Kapı Kırıcı şimdilik Tim Askeri'nin karakterini kask ve göğüs plakasıyla giyiyor (eskiden robot `GuvenlikBotu`); kendi karakteri olmalı |
 | P0 | `CHR_AP_Komutan` | Subay: bere ya da kasket, plaka taşıyıcı, omuz rütbesi | Komutan uzaktan tanınmalı (öncelikli hedef) |
-| P0 | `CHR_AP_Sicrayan` | Hafif zırhlı çevik asker | Sıçrayan şimdi Tim Askeri'nin karakterini giyiyor |
-| P1 | `AP_EQP_SicramaItici` | Sırt iticisi: iki aşağı bakan nozul, parlak şerit; nozulların ucunda boş `Alev` çocuğu (+Y aşağı) | Sıçrayan'ın siluet işareti |
+| P0 | `CHR_AP_Sicrayan` | Hafif zırhlı çevik asker | Sıçrayan şimdilik Tim Askeri'nin karakterini, sırtında kutu itici ve omuz borularıyla giyiyor |
+| P1 | `AP_EQP_SicramaItici` | Sırt iticisi: iki aşağı bakan nozul, parlak şerit; nozulların ucunda boş `Alev` çocuğu (+Y aşağı) | Sıçrayan'ın siluet işareti; sıçrama alevi ve ışığı `Alev` çocuklarından çıkar |
 | P1 | `AP_EQP_TelsizAnten` | Sırt telsizi ve uzun anten (ucu `M_AP_Vurgu`) | Komutan'ın siluet işareti |
 | P1 | `AP_EQP_Minigun` | Ağır'ın döner namlulu silahı; dönen namlu demeti ayrı çocuk `Namlu` (+Z ekseninde döner), ağız ucu +Z | Namlu dönmesi uyarının görseli |
 | P1 | `AP_EQP_Sogutucu` | Sırt soğutucusu, kanatlı; parlayan panel ayrı çocuk `Isik` (`M_AP_Tehlike`, emisyonlu) | Ağır'ın zayıf noktası; ısınınca panel yanar |

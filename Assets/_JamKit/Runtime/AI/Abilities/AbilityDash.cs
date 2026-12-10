@@ -23,7 +23,7 @@ public sealed class AbilityDash : EnemyAbility
     private enum Phase { Windup, Dash }
     private Phase phase;
     private Vector3 direction;
-    private float dashStart;
+    private float dashStart, nextFx;
     private bool hitDuringWindup;
 
     public override string Label => "Atılma";
@@ -47,6 +47,7 @@ public sealed class AbilityDash : EnemyAbility
         if (AbilityMotion.ClearRun(transform.position, to, to.magnitude) < Mathf.Min(to.magnitude - stopDistance, minRange)) return false;
         phase = Phase.Windup;
         hitDuringWindup = false;
+        nextFx = Time.time + 0.15f;
         Brain.ReleaseCover();
         Brain.Stop();
         Brain.FlashBody(0.7f);
@@ -74,11 +75,23 @@ public sealed class AbilityDash : EnemyAbility
                 return false;
             }
             Brain.Face(player.transform.position, 900f);
+            if (Time.time >= nextFx)
+            {
+                // The tell keeps pulsing through the whole crouch, not one flash at the start.
+                nextFx = Time.time + 0.15f;
+                Brain.FlashBody(0.6f);
+            }
             if (Elapsed < windup) return true;
             phase = Phase.Dash;
             dashStart = Time.time;
             direction = to.normalized;
+            Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.15f, -direction, 2.2f);
             return true;
+        }
+        if (Time.time >= nextFx)
+        {
+            nextFx = Time.time + 0.04f;
+            Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.1f, Vector3.up, 1.5f);
         }
         // Dash: barely turns, so a sidestep at the last moment makes it overshoot.
         direction = Vector3.RotateTowards(direction, to.normalized, homing * Mathf.Deg2Rad * Time.deltaTime, 0f);

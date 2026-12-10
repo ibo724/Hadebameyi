@@ -23,7 +23,7 @@ public sealed class AbilityShieldCharge : EnemyAbility
     [DisplayLabel("Haykırış")] public string bark = "Kalkan önde, eziyorum!";
 
     private bool charging;
-    private float chargeStart;
+    private float chargeStart, nextFx;
     private Vector3 direction;
 
     public override string Label => "Kalkan hücumu";
@@ -60,6 +60,12 @@ public sealed class AbilityShieldCharge : EnemyAbility
             charging = true;
             chargeStart = Time.time;
             direction = to.normalized;
+            Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.15f, -direction, 2f);
+        }
+        if (Time.time >= nextFx)
+        {
+            nextFx = Time.time + 0.05f;
+            Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.1f, Vector3.up, 1.5f);
         }
         direction = Vector3.RotateTowards(direction, to.normalized, turnRate * Mathf.Deg2Rad * Time.deltaTime, 0f);
         Brain.Face(transform.position + direction, 1440f);
@@ -76,6 +82,7 @@ public sealed class AbilityShieldCharge : EnemyAbility
     private void Slam(PlayerMotor player, Vector3 dir)
     {
         AudioService.Play(hitSound, player.transform.position + Vector3.up);
+        Vfx.Play(VfxKind.Sparks, transform.position + Vector3.up * 1.1f + dir * 0.7f, -dir);
         Damage.Apply(player.GetComponent<CharacterController>(), new DamageInfo(hitDamage * DifficultyProfile.Current.enemyDamage, DamageType.Melee,
             gameObject, player.EyePosition, dir, 8f));
         player.AddImpulse(dir * knockback + Vector3.up * 3f);

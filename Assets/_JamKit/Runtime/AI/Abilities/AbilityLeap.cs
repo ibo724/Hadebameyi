@@ -30,7 +30,9 @@ public sealed class AbilityLeap : EnemyAbility
 
     private Vector3 from, to;
     private bool flying, hitInAir;
-    private float flightStart;
+    private float flightStart, nextJet;
+    private Transform[] jets;
+    private Light flame;
 
     public override string Label => "Sıçrama";
     public override bool Unstoppable => Running && flying;
@@ -56,9 +58,48 @@ public sealed class AbilityLeap : EnemyAbility
         Brain.ReleaseCover();
         Brain.Stop();
         Brain.Shout(bark, true);
+        Brain.FlashBody(0.4f);
         AudioService.Play(leapSound, transform.position + Vector3.up);
         Brain.Health.Damaged += OnHit;
         return true;
+    }
+
+    /// <summary>Where the flame comes out: the jump pack's nozzles (box "Nozul_*" or AssetPack "Alev"), else the feet.</summary>
+    private Transform[] Jets()
+    {
+        if (jets != null) return jets;
+        var found = new System.Collections.Generic.List<Transform>();
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            if (t.name.StartsWith("Nozul_") || t.name == "Alev") found.Add(t);
+        jets = found.ToArray();
+        return jets;
+    }
+
+    /// <summary>The flame trail and its flickering light: they show where it is flying (the moment to shoot it), dark rooms too.</summary>
+    private void Jet()
+    {
+        if (Time.time < nextJet) return;
+        nextJet = Time.time + 0.025f;
+        Transform[] nozzles = Jets();
+        if (flame == null)
+        {
+            flame = new GameObject("Itici_Isigi").AddComponent<Light>();
+            flame.transform.SetParent(nozzles.Length > 0 && nozzles[0] != null ? nozzles[0] : transform, false);
+            if (nozzles.Length == 0) flame.transform.localPosition = Vector3.up * 0.3f;
+            flame.type = LightType.Point;
+            flame.range = 4f;
+            flame.color = new Color(1f, 0.6f, 0.25f);
+            flame.shadows = LightShadows.None;
+        }
+        flame.enabled = true;
+        flame.intensity = Random.Range(2.5f, 4.5f);
+        if (nozzles.Length == 0)
+        {
+            Vfx.Play(VfxKind.Thrust, transform.position + Vector3.up * 0.2f, Vector3.down);
+            return;
+        }
+        foreach (Transform n in nozzles)
+            if (n != null) Vfx.Play(VfxKind.Thrust, n.position, Vector3.down);
     }
 
     /// <summary>A landing spot on the NavMesh, with a clear arc; Flank prefers spots that see the player.</summary>
@@ -117,12 +158,19 @@ public sealed class AbilityLeap : EnemyAbility
             flying = true;
             flightStart = Time.time;
             AbilityMotion.BeginFlight(Brain);
+            Vfx.Play(VfxKind.Dust, from + Vector3.up * 0.1f, Vector3.up, 2.5f);
         }
         float t = (Time.time - flightStart) / flightTime;
         transform.position = AbilityMotion.Arc(from, to, height, t);
         if (player != null) Brain.Face(player.transform.position, 720f);
-        if (t < 1f) return true;
+        if (t < 1f)
+        {
+            Jet();
+            return true;
+        }
         AbilityMotion.EndFlight(Brain, to);
+        Vfx.Play(VfxKind.Dust, to + Vector3.up * 0.1f, Vector3.up, 2.5f);
+        if (flame != null) flame.enabled = false;
         flying = false;
         if (hitInAir && Brain.Body != null) Brain.Body.Stagger(landingStagger);
         else Brain.DelayAttack(0.15f);
@@ -131,6 +179,7 @@ public sealed class AbilityLeap : EnemyAbility
 
     protected override void OnEnd(bool interrupted)
     {
+        if (flame != null) flame.enabled = false;
         if (Brain == null) return;
         if (flying)
         {

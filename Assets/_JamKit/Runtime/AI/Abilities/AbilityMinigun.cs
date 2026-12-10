@@ -26,7 +26,8 @@ public sealed class AbilityMinigun : EnemyAbility
 
     private enum Phase { Spin, Stream, Vent }
     private Phase phase;
-    private float phaseStart, nextRound, baseMultiplier = 1f;
+    private float phaseStart, nextRound, nextFx, baseMultiplier = 1f;
+    private Light barrelGlow;
 
     public override string Label => "Minigun";
     public override bool Unstoppable => Running && phase == Phase.Stream;
@@ -71,9 +72,17 @@ public sealed class AbilityMinigun : EnemyAbility
         {
             case Phase.Spin:
                 if (player != null) Brain.Face(player.transform.position, 200f);
+                // The barrels heat up: a growing glow and sparks at the muzzle say "get to cover".
+                Glow(Mathf.Lerp(0.5f, 6f, spinUp > 0f ? inPhase / spinUp : 1f));
+                if (Time.time >= nextFx && Brain.muzzle != null)
+                {
+                    nextFx = Time.time + 0.2f;
+                    Vfx.Play(VfxKind.Sparks, Brain.muzzle.position, Brain.muzzle.forward, 0.6f);
+                }
                 if (inPhase >= spinUp) Enter(Phase.Stream);
                 return true;
             case Phase.Stream:
+                Glow(Random.Range(3f, 6f));
                 if (player != null) Brain.Face(Brain.SeesPlayer ? player.transform.position : Brain.LastSeenPosition, sweepSpeed);
                 if (Time.time >= nextRound)
                 {
@@ -87,11 +96,35 @@ public sealed class AbilityMinigun : EnemyAbility
                     Brain.Shout(barkVent, true);
                     AudioService.Play(ventSound, transform.position + Vector3.up * 1.3f);
                     SetVenting(true);
+                    Glow(0f);
                 }
                 return true;
             default:
+                if (Time.time >= nextFx && cooler != null)
+                {
+                    // Steam off the open cooler: the weak point to shoot.
+                    nextFx = Time.time + 0.08f;
+                    Vfx.Play(VfxKind.Steam, cooler.transform.position, Vector3.up - transform.forward * 0.6f);
+                }
                 return inPhase < overheat;
         }
+    }
+
+    /// <summary>The barrel light (made on first use at the muzzle); 0 turns it off.</summary>
+    private void Glow(float intensity)
+    {
+        if (barrelGlow == null)
+        {
+            if (intensity <= 0f || Brain == null || Brain.muzzle == null) return;
+            barrelGlow = new GameObject("Namlu_Isigi").AddComponent<Light>();
+            barrelGlow.transform.SetParent(Brain.muzzle, false);
+            barrelGlow.type = LightType.Point;
+            barrelGlow.range = 3f;
+            barrelGlow.color = new Color(1f, 0.55f, 0.2f);
+            barrelGlow.shadows = LightShadows.None;
+        }
+        barrelGlow.intensity = intensity;
+        barrelGlow.enabled = intensity > 0f;
     }
 
     private void SetVenting(bool on)
@@ -100,5 +133,9 @@ public sealed class AbilityMinigun : EnemyAbility
         if (coolerGlow != null) coolerGlow.SetActive(on);
     }
 
-    protected override void OnEnd(bool interrupted) => SetVenting(false);
+    protected override void OnEnd(bool interrupted)
+    {
+        SetVenting(false);
+        Glow(0f);
+    }
 }

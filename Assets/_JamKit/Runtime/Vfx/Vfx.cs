@@ -9,7 +9,9 @@ public enum VfxKind
     [InspectorName("Sıvı sıçraması")] Splash,
     [InspectorName("Toplama parıltısı")] PickupBurst,
     [InspectorName("Toz bulutu")] Dust,
-    [InspectorName("Konfeti")] Confetti
+    [InspectorName("Konfeti")] Confetti,
+    [InspectorName("İtici alevi")] Thrust,
+    [InspectorName("Buhar")] Steam
 }
 
 /// <summary>
@@ -47,7 +49,9 @@ public static class Vfx
             case VfxKind.Sparks: return 12;
             case VfxKind.Splash: return 14;
             case VfxKind.PickupBurst: return 12;
-            case VfxKind.Dust: return 5;
+            case VfxKind.Dust: return Mathf.Max(3, Mathf.RoundToInt(5 * scale));
+            case VfxKind.Thrust: return 4;
+            case VfxKind.Steam: return 2;
             default: return 40;
         }
     }
@@ -117,7 +121,16 @@ public static class Vfx
                 ps = Make("Parilti", accent, Color.white, 0.4f, 0.7f, 2f, 3.5f, 0.05f, 0.1f, 0.3f, 180f, false);
                 break;
             case VfxKind.Dust:
-                ps = Make("Toz", floor, floor, 0.3f, 0.5f, 0.3f, 1f, 0.1f, 0.25f, -0.05f, 80f, false);
+                // Floor-coloured to a darker shade, so a kick of dust still shows on a light floor.
+                ps = Make("Toz", floor, Color.Lerp(floor, dark, 0.45f), 0.3f, 0.5f, 0.3f, 1f, 0.1f, 0.25f, -0.05f, 80f, false);
+                break;
+            case VfxKind.Thrust:
+                // Jump-pack flame: a narrow, short-lived jet along the normal.
+                ps = Make("Itici", Color.white, accent, 0.14f, 0.3f, 2.5f, 5f, 0.13f, 0.28f, 0f, 12f, false);
+                break;
+            case VfxKind.Steam:
+                // Overheat steam: slow pale puffs that rise and spread.
+                ps = Make("Buhar", Color.Lerp(floor, Color.white, 0.7f), Color.white, 0.7f, 1.2f, 0.5f, 1.3f, 0.12f, 0.32f, -0.12f, 25f, false);
                 break;
             default:
                 ps = Make("Konfeti", accent, danger, 1f, 1.4f, 3f, 6f, 0.05f, 0.1f, 1f, 30f, false);

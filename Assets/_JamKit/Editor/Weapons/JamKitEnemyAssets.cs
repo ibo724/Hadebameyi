@@ -435,17 +435,21 @@ public static class JamKitEnemyAssets
 
         // The exploder is a puppet too (it ragdolls and bursts apart), dressed as the explosive minion; "" = empty hands.
         GameObject fanatic = Dressed(BuildHumanoid(exploder, "Tehlike", "Vurgu", "", 0.85f), "CHR_AP_PatlayiciMinyon", 0.85f);
-        BombVest(fanatic.GetComponent<EnemyBody>(), 0.85f);
+        GameObject vestLight = BombVest(fanatic.GetComponent<EnemyBody>(), 0.85f);
         Add<AbilityKamikaze>(fanatic, a =>
         {
             a.cooldown = 99f;
             a.beepSound = JamKitAudioSetup.Cue("Silah_Bos");
+            a.blinker = vestLight;
         });
         SavePrefab("Enemy_Patlayan", fanatic);
 
         SavePrefab("Enemy_Manken", Dressed(BuildHumanoid(dummy, "Karakter", "Karakter_Ikincil", "Tufek", 1f), "CHR_AP_TaktikAsker", 1f));
 
-        GameObject breacher = Dressed(BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f), "CHR_AP_GuvenlikBotu", 1f);
+        // A human breacher: its own model once the AssetPack has it, until then the trooper in a helmet and chest plate.
+        string breacherLook = Pick("CHR_AP_KapiKirici", "CHR_AP_TaktikAsker");
+        GameObject breacher = Dressed(BuildHumanoid(assault, "Koyu", "Tehlike", "Pompali", 1f), breacherLook, 1f);
+        if (breacherLook != "CHR_AP_KapiKirici") BreacherGear(breacher.GetComponent<EnemyBody>(), 1f);
         Add<AbilityDash>(breacher, a =>
         {
             a.cooldown = 5f;
@@ -496,12 +500,12 @@ public static class JamKitEnemyAssets
         });
         SavePrefab("Enemy_Agir", tank);
 
-        GameObject officer = Dressed(BuildHumanoid(commander, "Karakter", "Vurgu", "Tufek", 1.03f), "CHR_AP_TaktikAsker", 1.03f);
+        GameObject officer = Dressed(BuildHumanoid(commander, "Karakter", "Vurgu", "Tufek", 1.03f), Pick("CHR_AP_Komutan", "CHR_AP_TaktikAsker"), 1.03f);
         CommandGear(officer.GetComponent<EnemyBody>(), 1.03f);
         Add<AbilityCommandAura>(officer, null);
         SavePrefab("Enemy_Komutan", officer);
 
-        GameObject jumper = Dressed(BuildHumanoid(leaper, "Karakter_Ikincil", "Vurgu", "Tufek", 0.95f, null, 0.8f), "CHR_AP_TaktikAsker", 0.95f);
+        GameObject jumper = Dressed(BuildHumanoid(leaper, "Karakter_Ikincil", "Vurgu", "Tufek", 0.95f, null, 0.8f), Pick("CHR_AP_Sicrayan", "CHR_AP_TaktikAsker"), 0.95f);
         JumpPack(jumper.GetComponent<EnemyBody>(), 0.95f);
         Add<AbilityLeap>(jumper, a =>
         {
@@ -848,8 +852,11 @@ public static class JamKitEnemyAssets
         weak.sound = JamKitAudioSetup.Cue("Patlama");
     }
 
-    /// <summary>The fanatic's explosive vest: red charges on the chest, a weak point (×2) that brings the blast sooner.</summary>
-    private static void BombVest(EnemyBody puppet, float s)
+    /// <summary>
+    /// The fanatic's explosive vest: red charges on the chest, a weak point (×2) that brings the blast sooner.
+    /// Returns its little light, which the kamikaze ability blinks (slowly at rest, fast on a lit fuse).
+    /// </summary>
+    private static GameObject BombVest(EnemyBody puppet, float s)
     {
         Transform vest = new GameObject("Bomba_Yelegi").transform;
         vest.SetParent(puppet.spine, false);
@@ -862,6 +869,41 @@ public static class JamKitEnemyAssets
         for (int i = 0; i < 3; i++)
             Part(vest, PrimitiveType.Cube, "Kalip_" + i, new Vector3(-0.13f + i * 0.13f, 0f, 0.02f) * s, new Vector3(0.1f, 0.16f, 0.06f) * s, Mat("Tehlike"), false);
         Part(vest, PrimitiveType.Cube, "Kablo", new Vector3(0f, 0.1f, 0.05f) * s, new Vector3(0.36f, 0.015f, 0.015f) * s, Mat("Vurgu"), false);
+        GameObject bulb = Part(vest, PrimitiveType.Sphere, "Isik", new Vector3(0.13f, 0.12f, 0.06f) * s, Vector3.one * 0.05f * s, Mat("Vurgu"), false);
+        bulb.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var light = bulb.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 2.5f;
+        light.intensity = 3f;
+        light.color = new Color(1f, 0.3f, 0.15f);
+        light.shadows = LightShadows.None;
+        bulb.SetActive(false);
+        return bulb;
+    }
+
+    /// <summary>The first AssetPack character that exists: a requested model, else its stand-in (the last one).</summary>
+    private static string Pick(params string[] characters)
+    {
+        foreach (string c in characters)
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"{CharacterFolder}/{c}.prefab") != null) return c;
+        return characters[characters.Length - 1];
+    }
+
+    /// <summary>The stand-in breacher's helmet and chest plate: looks only (no armour), so it reads heavier than a trooper.</summary>
+    private static void BreacherGear(EnemyBody puppet, float s)
+    {
+        Gear(puppet.spine, "Kirici_Yelek", new Vector3(0f, 0.3f, 0.02f) * s, new Vector3(0.46f, 0.48f, 0.36f) * s, "AP_EQP_ZirhGogus");
+        Gear(puppet.head, "Kirici_Kask", new Vector3(0f, 0.17f, 0f) * s, new Vector3(0.33f, 0.3f, 0.34f) * s, "AP_EQP_ZirhKask");
+    }
+
+    /// <summary>A worn piece with no collider: the AssetPack look stretched to a box, or the plain box when the pack is missing.</summary>
+    private static void Gear(Transform bone, string name, Vector3 center, Vector3 size, string art)
+    {
+        GameObject box = Part(bone, PrimitiveType.Cube, name, center, size, Mat("Metal"), false);
+        GameObject look = KitArt.Look(box.transform, "Prefabs/08_Karakterler/" + art, 0f, false);
+        if (look == null) return;
+        KitArt.FitInto(look, box.transform);
+        KitArt.HideBox(box);
     }
 
     /// <summary>
@@ -919,9 +961,20 @@ public static class JamKitEnemyAssets
         Part(puppet.upperArmRight, PrimitiveType.Cube, "Kol_Bandi", new Vector3(0f, -0.08f, 0f) * s, new Vector3(0.13f, 0.06f, 0.13f) * s, Mat("Tehlike"), false);
     }
 
-    /// <summary>The leaper's jump pack: a box with two nozzles and a bright stripe on the back.</summary>
+    /// <summary>
+    /// The leaper's jump pack: a box with two nozzles (the leap's flame comes out there) and a bright stripe on
+    /// the back, and two thruster tubes above the shoulders so it stands out from a trooper from the front too.
+    /// </summary>
     private static void JumpPack(EnemyBody puppet, float s)
     {
+        for (int i = 0; i < 2; i++)
+        {
+            GameObject tube = Part(puppet.spine, PrimitiveType.Cylinder, "Itici_Boru_" + i, new Vector3(i == 0 ? -0.23f : 0.23f, 0.62f, -0.2f) * s,
+                new Vector3(0.13f, 0.28f, 0.13f) * s, Mat("Metal"), false);
+            tube.transform.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? 16f : -16f);
+            Part(tube.transform, PrimitiveType.Cylinder, "Ucu", new Vector3(0f, 0.92f, 0f), new Vector3(1.2f, 0.16f, 1.2f), Mat("Vurgu"), false);
+            Part(tube.transform, PrimitiveType.Cylinder, "Bant", new Vector3(0f, 0.2f, 0f), new Vector3(1.1f, 0.1f, 1.1f), Mat("Tehlike"), false);
+        }
         Part(puppet.spine, PrimitiveType.Cube, "Sirt_Itici", new Vector3(0f, 0.3f, -0.21f) * s, new Vector3(0.34f, 0.4f, 0.14f) * s, Mat("Metal"), false);
         for (int i = 0; i < 2; i++)
             Part(puppet.spine, PrimitiveType.Cylinder, "Nozul_" + i, new Vector3(i == 0 ? -0.1f : 0.1f, 0.06f, -0.23f) * s, new Vector3(0.08f, 0.06f, 0.08f) * s, Mat("Koyu"), false);

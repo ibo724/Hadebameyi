@@ -54,6 +54,7 @@ public sealed class AbilityDodge : EnemyAbility
         Brain.ReleaseCover();
         Brain.Stop();
         Brain.Shout(bark, false);
+        Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.15f, -direction, 1.4f);
         return true;
     }
 
