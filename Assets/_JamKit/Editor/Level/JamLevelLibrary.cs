@@ -72,6 +72,11 @@ public static class JamLevelLibrary
             if (Variant(AssetDatabase.GUIDToAssetPath(guid), "19_Dusmanlar")) made++;
             else kept++;
         }
+        foreach (string guid in AssetDatabase.FindAssets("t:WeaponData", new[] { "Assets/_JamKit/Weapons", "Assets/_Game" }))
+        {
+            if (WeaponPickup(AssetDatabase.LoadAssetAtPath<WeaponData>(AssetDatabase.GUIDToAssetPath(guid)))) made++;
+            else kept++;
+        }
         (int builtNew, int builtKept) = BuildGameplay();
         made += builtNew;
         kept += builtKept;
@@ -106,6 +111,34 @@ public static class JamLevelLibrary
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
         PrefabUtility.SaveAsPrefabAsset(instance, target);
         Object.DestroyImmediate(instance);
+        return true;
+    }
+
+    /// <summary>A walk-over pickup in 20_Silahlar that hands out the weapon and shows its own model.</summary>
+    private static bool WeaponPickup(WeaponData weapon)
+    {
+        if (weapon == null) return false;
+        string dir = $"{Root}/20_Silahlar";
+        string path = $"{dir}/LVL_Silah_{weapon.name.Replace("WPN_", "")}.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return false;
+        JamKitEditorUtil.EnsureFolder(dir);
+        var root = new GameObject(Path.GetFileNameWithoutExtension(path));
+        root.layer = GameLayers.Pickup;
+        var visual = new GameObject("Gorsel").transform;
+        visual.SetParent(root.transform, false);
+        visual.localPosition = new Vector3(0f, 0.6f, 0f);
+        var trigger = root.AddComponent<SphereCollider>();
+        trigger.center = visual.localPosition;
+        trigger.radius = 0.6f;
+        trigger.isTrigger = true;
+        var pickup = root.AddComponent<Pickup>();
+        pickup.kind = PickupKind.Weapon;
+        pickup.weapon = weapon;
+        pickup.ammo = 60;
+        pickup.visual = visual;
+        pickup.sound = JamKitAudioSetup.Cue("Toplama");
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        Object.DestroyImmediate(root);
         return true;
     }
 

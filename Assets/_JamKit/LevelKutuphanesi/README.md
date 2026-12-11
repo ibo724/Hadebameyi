@@ -26,6 +26,7 @@ Project penceresinde bir klasöre girip parçayı sahneye sürükle. **Hızlı Y
 | `17_Poligon` | Atış tezgâhı, hedef manken, düğme kolonu |
 | `18_Boss_Avlu` | Boss alanı parçaları |
 | `19_Dusmanlar` | Kitin 12 düşmanı |
+| `20_Silahlar` | Yerden alınan silahlar: her silah, üstünde kendi modeliyle (`LVL_Silah_Bren` = CZ Bren 2) |
 
 ## Bilmen gerekenler
 
