@@ -12,8 +12,8 @@ using UnityEngine;
 /// </summary>
 public sealed class JamAssetPaletteWindow : EditorWindow
 {
-    private enum SourceFilter { Tumu, AssetPaketi, JamKit, Oyun, Kutuphane }
-    private static readonly string[] FilterLabels = { "Tümü", "Asset Paketi", "JamKit", "_Game", "Kütüphane" };
+    private enum SourceFilter { Tumu, Level, AssetPaketi, JamKit, Oyun, Kutuphane }
+    private static readonly string[] FilterLabels = { "Tümü", "Level Kütüphanesi", "Asset Paketi", "JamKit", "_Game", "Kütüphane" };
 
     private sealed class PrefabItem
     {
@@ -51,6 +51,7 @@ public sealed class JamAssetPaletteWindow : EditorWindow
     private void OnEnable()
     {
         RefreshCatalog();
+        if (AssetDatabase.IsValidFolder(JamLevelLibrary.Root)) filter = SourceFilter.Level;
         SceneView.duringSceneGui += OnSceneGUI;
     }
 
@@ -63,6 +64,7 @@ public sealed class JamAssetPaletteWindow : EditorWindow
     private void RefreshCatalog()
     {
         allItems.Clear();
+        ScanFolder(JamLevelLibrary.Root, SourceFilter.Level);
         ScanFolder("Assets/_JamKit/AssetPack/Prefabs", SourceFilter.AssetPaketi);
         ScanFolder("Assets/_JamKit/Prefabs", SourceFilter.JamKit);
         ScanFolder("Assets/_Game/Prefabs", SourceFilter.Oyun);
@@ -157,6 +159,8 @@ public sealed class JamAssetPaletteWindow : EditorWindow
     private bool Matches(PrefabItem item)
     {
         if (filter != SourceFilter.Tumu && item.Source != filter) return false;
+        // The level library holds variants of the other sources; "Tümü" shows the originals once.
+        if (filter == SourceFilter.Tumu && item.Source == SourceFilter.Level) return false;
         if (string.IsNullOrWhiteSpace(search)) return true;
         string q = search.Trim();
         return item.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
