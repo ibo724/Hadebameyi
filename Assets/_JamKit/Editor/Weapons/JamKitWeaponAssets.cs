@@ -89,6 +89,9 @@ public static class JamKitWeaponAssets
             w.accentColor = palette.Has("Metal") ? palette.Get("Metal") : w.accentColor;
             w.tracerColor = palette.uiAccent;
         }
+        // A model the team dropped in (outside the kit) keeps its own model and points.
+        bool teamModel = w.model != null && !AssetDatabase.GetAssetPath(w.model).StartsWith("Assets/_JamKit/");
+        var team = (w.displayName, w.model, w.hipPosition, w.aimPosition, w.muzzlePoint, w.ejectPoint);
         w.emptySound = JamKitAudioSetup.Cue("Silah_Bos");
         w.reloadSound = JamKitAudioSetup.Cue("Sarjor_Cikar") ?? JamKitAudioSetup.Cue("Silah_Doldur");
         w.reloadInsertSound = JamKitAudioSetup.Cue("Sarjor_Tak");
@@ -177,6 +180,7 @@ public static class JamKitWeaponAssets
                 w.fireSound = null;
                 break;
         }
+        if (teamModel) (w.displayName, w.model, w.hipPosition, w.aimPosition, w.muzzlePoint, w.ejectPoint) = team;
     }
 
     /// <summary>
