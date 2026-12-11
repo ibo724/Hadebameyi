@@ -114,6 +114,7 @@ public static class JamKitWeaponAssets
                 w.muzzlePoint = new Vector3(0f, 0.067f, 0.205f);
                 w.ejectPoint = new Vector3(0.025f, 0.08f, 0.06f);
                 w.fireSound = JamKitAudioSetup.Cue("Atis_Tabanca");
+                RecordedReload(w, "Tabanca");
                 break;
             case "WPN_Magnum":
                 w.displayName = "Magnum";
@@ -144,6 +145,7 @@ public static class JamKitWeaponAssets
                 w.muzzlePoint = new Vector3(0f, 0.062f, 0.7f);
                 w.ejectPoint = new Vector3(0.03f, 0.07f, 0.1f);
                 w.fireSound = JamKitAudioSetup.Cue("Atis_Taramali");
+                RecordedReload(w, "Taramali");
                 break;
             case "WPN_Sniper":
                 w.displayName = "Keskin Nişancı";
@@ -175,6 +177,19 @@ public static class JamKitWeaponAssets
                 w.fireSound = null;
                 break;
         }
+    }
+
+    /// <summary>
+    /// A recorded reload from the sound team (Cue_Doldur_X) already holds both mag clicks, so it
+    /// replaces the kit's two-part placeholder; an optional Cue_Surgu_X racks the bolt after an empty reload.
+    /// </summary>
+    private static void RecordedReload(WeaponData w, string weapon)
+    {
+        SoundCue reload = JamKitAudioSetup.Cue("Doldur_" + weapon);
+        if (reload == null) return;
+        w.reloadSound = reload;
+        w.reloadInsertSound = null;
+        w.readySound = JamKitAudioSetup.Cue("Surgu_" + weapon) ?? w.readySound;
     }
 
     // ---- Tuning: how each weapon feels ----
