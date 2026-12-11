@@ -96,6 +96,8 @@ public static class JamKitWeaponAssets
         w.reloadSound = JamKitAudioSetup.Cue("Sarjor_Cikar") ?? JamKitAudioSetup.Cue("Silah_Doldur");
         w.reloadInsertSound = JamKitAudioSetup.Cue("Sarjor_Tak");
         w.readySound = JamKitAudioSetup.Cue("Silah_Hazir");
+        // Switching weapons gets a short click, not the reload's bolt rack (some ready sounds are long).
+        w.equipSound = name == "WPN_Bicak" ? null : JamKitAudioSetup.Cue("Silah_Hazir");
         // Crosshair glyphs from the AssetPack UI set: a dot for handguns, a spread ring for the shotgun.
         w.crosshairGlyph = null;
         w.glyphFollowsSpread = false;
