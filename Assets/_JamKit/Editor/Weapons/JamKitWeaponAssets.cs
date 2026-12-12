@@ -89,10 +89,15 @@ public static class JamKitWeaponAssets
             w.accentColor = palette.Has("Metal") ? palette.Get("Metal") : w.accentColor;
             w.tracerColor = palette.uiAccent;
         }
+        // A model the team dropped in (outside the kit) keeps its own model and points.
+        bool teamModel = w.model != null && !AssetDatabase.GetAssetPath(w.model).StartsWith("Assets/_JamKit/");
+        var team = (w.displayName, w.model, w.hipPosition, w.aimPosition, w.muzzlePoint, w.ejectPoint);
         w.emptySound = JamKitAudioSetup.Cue("Silah_Bos");
         w.reloadSound = JamKitAudioSetup.Cue("Sarjor_Cikar") ?? JamKitAudioSetup.Cue("Silah_Doldur");
         w.reloadInsertSound = JamKitAudioSetup.Cue("Sarjor_Tak");
         w.readySound = JamKitAudioSetup.Cue("Silah_Hazir");
+        // Switching weapons gets a short click, not the reload's bolt rack (some ready sounds are long).
+        w.equipSound = name == "WPN_Bicak" ? null : JamKitAudioSetup.Cue("Silah_Hazir");
         // Crosshair glyphs from the AssetPack UI set: a dot for handguns, a spread ring for the shotgun.
         w.crosshairGlyph = null;
         w.glyphFollowsSpread = false;
@@ -177,6 +182,7 @@ public static class JamKitWeaponAssets
                 w.fireSound = null;
                 break;
         }
+        if (teamModel) (w.displayName, w.model, w.hipPosition, w.aimPosition, w.muzzlePoint, w.ejectPoint) = team;
     }
 
     /// <summary>

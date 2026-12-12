@@ -204,6 +204,7 @@ public sealed class JamDesignStudioWindow : EditorWindow
         w.emptySound = JamKitAudioSetup.Cue("Silah_Bos");
         w.reloadSound = JamKitAudioSetup.Cue("Silah_Doldur");
         w.readySound = JamKitAudioSetup.Cue("Silah_Hazir");
+        w.equipSound = JamKitAudioSetup.Cue("Silah_Hazir");
 
         switch (newWeaponTemplate)
         {

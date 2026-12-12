@@ -148,6 +148,7 @@ public sealed class WeaponData : ScriptableObject
     [DisplayLabel("Şarjör çıkarma sesi")] [Tooltip("Doldurmaya başlarken (şarjör çıkar).")] public SoundCue reloadSound;
     [DisplayLabel("Şarjör takma sesi")] [Tooltip("Şarjör takılınca ya da her fişekte.")] public SoundCue reloadInsertSound;
     [DisplayLabel("Hazır sesi")] [Tooltip("Doldurma bitince (sürgü / pompa).")] public SoundCue readySound;
+    [DisplayLabel("Çekme sesi")] [Tooltip("Silah değiştirince, silah ele alınırken. Boşsa sessiz.")] public SoundCue equipSound;
     [DisplayLabel("Pompa / sürgü sesi")] [Tooltip("Atıştan sonra pompa ya da sürgü.")] public SoundCue actionSound;
     [DisplayLabel("Savurma sesi")] [Tooltip("Bıçak savurma.")] public SoundCue swingSound;
     [DisplayLabel("Bıçak isabet sesi")] [Tooltip("Bıçak isabeti.")] public SoundCue meleeHitSound;

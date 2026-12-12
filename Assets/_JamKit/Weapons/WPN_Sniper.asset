@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3200d5ef3704584db8a39a17756f975, type: 3}
   m_Name: WPN_Sniper
   m_EditorClassIdentifier: JamKit::WeaponData
-  displayName: "Keskin Ni\u015Fanc\u0131"
+  displayName: UAR-10
   melee: 0
   damage: 140
   pellets: 1
@@ -84,11 +84,11 @@ MonoBehaviour:
   reloadRoundSeconds: 0.45
   emptyReloadExtra: 0.6
   infiniteAmmo: 0
-  model: {fileID: 5735472419857472140, guid: 1d0ed7dd177bd7445967bc2af5572c57, type: 3}
+  model: {fileID: 1354912975354591700, guid: c9854071153340440b96d56e54e04dec, type: 3}
   hipPosition: {x: 0.16, y: -0.2, z: 0.22}
-  aimPosition: {x: 0, y: -0.148, z: 0.1}
+  aimPosition: {x: 0, y: -0.165, z: 0.1}
   muzzlePoint: {x: 0, y: 0.056, z: 1.11}
-  ejectPoint: {x: 0.04, y: 0.07, z: 0}
+  ejectPoint: {x: 0.049, y: 0.037, z: 0.223}
   shellEject: 1
   kickBack: 0.16
   kickRotation: 18
@@ -130,6 +130,7 @@ MonoBehaviour:
   reloadSound: {fileID: 11400000, guid: 102f4ad2be0d0b94b96fd6e66e9a6ad3, type: 2}
   reloadInsertSound: {fileID: 11400000, guid: 26e0a572840682d4892dceba0da67037, type: 2}
   readySound: {fileID: 11400000, guid: a4066fb06a36496458b7b4e3c0c37460, type: 2}
+  equipSound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
   actionSound: {fileID: 11400000, guid: a4066fb06a36496458b7b4e3c0c37460, type: 2}
   swingSound: {fileID: 0}
   meleeHitSound: {fileID: 0}

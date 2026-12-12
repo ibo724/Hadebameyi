@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3200d5ef3704584db8a39a17756f975, type: 3}
   m_Name: WPN_Taramali
   m_EditorClassIdentifier: JamKit::WeaponData
-  displayName: "Taramal\u0131"
+  displayName: M4A1
   melee: 0
   damage: 21
   pellets: 1
@@ -120,11 +120,11 @@ MonoBehaviour:
   reloadRoundSeconds: 0.45
   emptyReloadExtra: 0.4
   infiniteAmmo: 0
-  model: {fileID: 92127507972633398, guid: 39b7f5c10e7ff6149b8230b08953646b, type: 3}
+  model: {fileID: 5930290845794060017, guid: acf68c232268a7942accbd307df23c15, type: 3}
   hipPosition: {x: 0.17, y: -0.2, z: 0.28}
-  aimPosition: {x: 0, y: -0.19, z: 0.24}
-  muzzlePoint: {x: 0, y: 0.062, z: 0.7}
-  ejectPoint: {x: 0.03, y: 0.07, z: 0.1}
+  aimPosition: {x: 0.0023, y: -0.1466, z: 0.24}
+  muzzlePoint: {x: 0, y: 0.062, z: 0.693}
+  ejectPoint: {x: 0.028, y: 0.044, z: 0.13}
   shellEject: 1
   kickBack: 0.045
   kickRotation: 5
@@ -166,6 +166,7 @@ MonoBehaviour:
   reloadSound: {fileID: 11400000, guid: f59a01282682c324da915e5f33cb77e4, type: 2}
   reloadInsertSound: {fileID: 0}
   readySound: {fileID: 11400000, guid: da39852551f1bd3438844d7afc401423, type: 2}
+  equipSound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
   actionSound: {fileID: 0}
   swingSound: {fileID: 0}
   meleeHitSound: {fileID: 0}

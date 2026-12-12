@@ -291,7 +291,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         bloom = 0f;
         switchUntil = Time.time + 0.35f;
         view?.SetWeapon(slots[index].data, knife);
-        AudioService.Play2D(slots[index].data.readySound);
+        AudioService.Play2D(slots[index].data.equipSound);
         RefreshHud();
     }
 
