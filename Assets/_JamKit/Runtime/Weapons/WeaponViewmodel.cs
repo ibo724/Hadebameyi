@@ -167,7 +167,7 @@ public sealed class WeaponViewmodel
         Vector3 pos = Vector3.Lerp(data.hipPosition, data.aimPosition, aim);
         pos += new Vector3(Mathf.Sin(bobTime) * 0.012f, -Mathf.Abs(Mathf.Cos(bobTime)) * 0.012f, 0f) * bob * (1f - aim * 0.75f);
         pos += new Vector3(sway.x, sway.y, 0f) * (1f - aim * 0.7f);
-        pos += kickPos * (1f - aim * 0.4f);
+        pos += kickPos * (1f - aim * 0.6f);
         float reloadArc = Mathf.Sin(s.Reload * Mathf.PI);
         float actionArc = Mathf.Sin(s.Action * Mathf.PI);
         float knifeOut = s.Knife > 0f ? Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(s.Knife * 1.2f) * Mathf.PI) * 2f) : 0f;
@@ -175,7 +175,8 @@ public sealed class WeaponViewmodel
         if (s.ActionKind == WeaponAction.Pump) pos += new Vector3(0f, -0.01f, -0.05f) * actionArc;
         if (s.ReloadOneByOne) pos += new Vector3(-0.02f, 0.01f, 0.03f) * s.RoundPush;
 
-        Vector3 euler = kickRot;
+        // Aiming, the kick barely lifts the sights (it would hide the target) and stays a small shiver.
+        Vector3 euler = new Vector3(kickRot.x * (1f - aim * 0.8f), kickRot.y, kickRot.z);
         euler += new Vector3(sway.y * 300f, -sway.x * 300f, -sway.x * 200f) * (1f - aim * 0.7f);
         euler += s.ReloadOneByOne ? new Vector3(-10f, 0f, 35f) * reloadArc : new Vector3(25f, 0f, 15f) * reloadArc;
         if (s.ActionKind == WeaponAction.Bolt) euler += new Vector3(-6f, 8f, 25f) * actionArc;

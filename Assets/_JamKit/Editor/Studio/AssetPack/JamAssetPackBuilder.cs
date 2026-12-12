@@ -100,7 +100,7 @@ public static class JamAssetPackBuilder
             Spec("02_Siper_Endustriyel", "SM_RAF_Depo_3m_Y3.5", "AP_RAF_Depo_3m_Y3.5", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshExact),
             Spec("02_Siper_Endustriyel", "SM_MKN_Jenerator", "AP_MKN_Jenerator", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("02_Siper_Endustriyel", "SM_TNK_Yatay_Tank", "AP_TNK_Yatay_Tank", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
-            Spec("02_Siper_Endustriyel", "SM_FRK_Forklift", "AP_FRK_Forklift", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("02_Siper_Endustriyel", "SM_FRK_Forklift", "AP_FRK_Forklift", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshExact),
             Spec("02_Siper_Endustriyel", "SM_ARC_Kamyonet", "AP_ARC_Kamyonet", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.Van),
             Spec("02_Siper_Endustriyel", "SM_BRU_Boru_4m", "AP_BRU_Boru_4m", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
 

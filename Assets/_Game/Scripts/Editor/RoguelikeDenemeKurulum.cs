@@ -164,9 +164,10 @@ public static class RoguelikeDenemeKurulum
         sb.AppendLine("bank " + bank.position.ToString("F1")); Object.DestroyImmediate(bank.gameObject);
 
         // Playtest fixes (Documents/Jam/Hata_Listesi.md, 5-15).
-        // A lone column stood in the way in front of the hall's inner shutter (twice: two copies in one place).
+        // Lone columns stood in the hall's east wing (each twice: two copies in one place; list 5 and 21).
         foreach (var sutun in GameObject.Find("Sutunlar").transform.Cast<Transform>()
-                     .Where(t => t.name.StartsWith("AP_SUT_Kare") && Flat(t.GetComponentInChildren<Renderer>().bounds.center, 41.6f, -1.7f) < 1f).ToList())
+                     .Where(t => t.name.StartsWith("AP_SUT_Kare") && (Flat(t.GetComponentInChildren<Renderer>().bounds.center, 41.6f, -1.7f) < 1f
+                         || Flat(t.GetComponentInChildren<Renderer>().bounds.center, 41.6f, -6.1f) < 1f)).ToList())
         {
             sb.AppendLine("sutun silindi " + sutun.name);
             Object.DestroyImmediate(sutun.gameObject);
@@ -199,6 +200,10 @@ public static class RoguelikeDenemeKurulum
         silah.transform.position = new Vector3(crate.center.x, crate.max.y - 0.35f, crate.center.z);
         silah.AddComponent<RoguelikeWeaponDrop>();
         sb.AppendLine("silah sandigi " + crate.center.ToString("F1"));
+
+        // Shelves: all 11 were the same model with the same boxes. Each keeps its frame and gets its own
+        // random load (seeded, so a rebuild gives the same level); bullets pass through the gaps.
+        sb.AppendLine("raf=" + VaryShelves(scene));
 
         // Holes in the floor (the sky showed through beside the warehouse and under the vans): every gap
         // enclosed by floor or walls gets a tile just under the floor's level, so it never fights the others.
@@ -253,6 +258,73 @@ public static class RoguelikeDenemeKurulum
     }
 
     private static float Flat(Vector3 p, float x, float z) => new Vector2(p.x - x, p.z - z).sqrMagnitude;
+
+    /// <summary>
+    /// Every AP_RAF_Depo shelf loses its baked-in boxes (the frame mesh keeps the first three sub-meshes:
+    /// posts, boards) and is loaded with boxes of random size, colour and spacing, some slots empty.
+    /// </summary>
+    private static int VaryShelves(UnityEngine.SceneManagement.Scene scene)
+    {
+        const string shelfPath = "Assets/_JamKit/AssetPack/Prefabs/02_Siper_Endustriyel/AP_RAF_Depo_3m_Y3.5.prefab";
+        const string framePath = "Assets/_Game/Art/Models/SM_RAF_Depo_Cerceve.asset";
+        var shelfPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(shelfPath);
+        var frame = AssetDatabase.LoadAssetAtPath<Mesh>(framePath);
+        if (frame == null)
+        {
+            Mesh src = shelfPrefab.GetComponent<MeshFilter>().sharedMesh;
+            frame = new Mesh { name = "SM_RAF_Depo_Cerceve" };
+            frame.vertices = src.vertices;
+            frame.normals = src.normals;
+            frame.uv = src.uv;
+            frame.subMeshCount = 3;
+            for (int i = 0; i < 3; i++) frame.SetTriangles(src.GetTriangles(i), i);
+            frame.RecalculateBounds();
+            AssetDatabase.CreateAsset(frame, framePath);
+        }
+        Material[] boxMaterials = shelfPrefab.GetComponent<MeshRenderer>().sharedMaterials.Skip(3).ToArray(); // green, red, white
+        // Board tops (measured on the frame) and the room above each one.
+        var levels = new[] { (top: 0.24f, room: 1.02f), (top: 1.49f, room: 0.98f), (top: 2.69f, room: 0.72f) };
+        var shelves = Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None)
+            .Where(f => PrefabUtility.GetCorrespondingObjectFromSource(f.gameObject) == shelfPrefab)
+            .OrderBy(f => f.transform.position.x).ThenBy(f => f.transform.position.z).ToList();
+        int index = 0;
+        foreach (MeshFilter f in shelves)
+        {
+            var rng = new System.Random(1000 + index++);
+            System.Func<float, float, float> R = (a, b) => a + (float)rng.NextDouble() * (b - a);
+            f.sharedMesh = frame;
+            var mr = f.GetComponent<MeshRenderer>();
+            mr.sharedMaterials = mr.sharedMaterials.Take(3).ToArray();
+            var mc = f.GetComponent<MeshCollider>();
+            if (mc != null) mc.sharedMesh = frame;
+            var load = new GameObject("Raf_Yuku").transform;
+            load.SetParent(f.transform, false);
+            float fill = R(0.6f, 1f); // some shelves are nearly full, some half empty
+            foreach (var level in levels)
+            {
+                float x = -1.42f + R(0f, 0.3f);
+                while (true)
+                {
+                    float w = R(0.42f, 0.95f);
+                    if (x + w > 1.42f) break;
+                    if (rng.NextDouble() < fill)
+                    {
+                        float h = R(0.35f, level.room), d = R(0.5f, 0.95f);
+                        var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        box.name = "Kutu";
+                        box.transform.SetParent(load, false);
+                        box.transform.localPosition = new Vector3(x + w * 0.5f, level.top + h * 0.5f, R(-1f, 1f) * (0.95f - d) * 0.5f);
+                        box.transform.localRotation = Quaternion.Euler(0f, R(-6f, 6f), 0f);
+                        box.transform.localScale = new Vector3(w, h, d);
+                        box.GetComponent<MeshRenderer>().sharedMaterial = boxMaterials[rng.Next(boxMaterials.Length)];
+                    }
+                    x += w + R(0.03f, 0.25f);
+                }
+            }
+        }
+        Physics.SyncTransforms();
+        return shelves.Count;
+    }
 
     /// <summary>
     /// Finds floor cells (0.5 m) with nothing under them that the open outside cannot reach (so they are
