@@ -2,8 +2,9 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// One room of a roguelike level: a set of fights (kit Encounters) whose size grows with the run level.
-/// The level director starts the room, opens its gates, and waits for <see cref="Cleared"/>.
+/// One room of a roguelike level: a set of fights (kit Encounters) sized by a per-level table
+/// (1 Kolay, 2 Orta, 3 Zor, 4+ Çok zor). The level director starts the room, opens its gates, and waits
+/// for <see cref="Cleared"/>.
 /// </summary>
 [AddComponentMenu("Hadebameyi/Roguelike/Oda")]
 public sealed class RoguelikeRoom : MonoBehaviour
@@ -14,10 +15,11 @@ public sealed class RoguelikeRoom : MonoBehaviour
         [Tooltip("Çatışma (LVL_Catisma). Doğma noktaları sırayla kullanılır: önemli noktalar başa.")]
         public Encounter encounter;
         [Tooltip("Asıl düşman türü.")] public EnemyBrain enemy;
-        [Min(0), Tooltip("1. bölümde kaç düşman.")] public int countAtLevel1 = 2;
-        [Min(0f), Tooltip("Her bölümde eklenen düşman (0.5 = iki bölümde bir).")] public float extraPerLevel = 0.5f;
-        [Tooltip("Zor tür (boşsa yok). Bu bölümden sonra her bölüm bir düşman daha bu türe döner; grubun sonuncusu asıl türde kalır.")] public EnemyBrain elite;
-        [Min(1)] public int eliteFromLevel = 3;
+        [Tooltip("Bölüm başına düşman sayısı (1. bölüm, 2. bölüm...). Tablo bitince son değer sürer.")]
+        public int[] counts = { 2 };
+        [Tooltip("Zor tür (boşsa yok).")] public EnemyBrain elite;
+        [Tooltip("Bölüm başına kaç düşmanın zor türe döndüğü. Grubun sonuncusu hep asıl türde kalır.")]
+        public int[] elites = { 0 };
     }
 
     [Tooltip("HUD'da görünen ad.")] public string displayName = "Oda";
@@ -54,18 +56,24 @@ public sealed class RoguelikeRoom : MonoBehaviour
         return n;
     }
 
+    /// <summary>The table's value for the level (1-based); past its end the last value holds.</summary>
+    public static int Pick(int[] table, int level)
+    {
+        if (table == null || table.Length == 0) return 0;
+        return table[Mathf.Clamp(level - 1, 0, table.Length - 1)];
+    }
+
     public static int Count(Group g, int level)
     {
         int points = g.encounter != null ? g.encounter.spawnPoints.Length : 0;
-        int wanted = g.countAtLevel1 + Mathf.FloorToInt(g.extraPerLevel * (level - 1));
-        return Mathf.Clamp(wanted, 0, Mathf.Max(points, 1));
+        return Mathf.Clamp(Pick(g.counts, level), 0, points);
     }
 
     public static int EliteCount(Group g, int level, int count)
     {
-        if (g.elite == null || level < g.eliteFromLevel) return 0;
+        if (g.elite == null) return 0;
         // The last one of the group keeps its type: a squad never loses its commander or its riflemen entirely.
-        return Mathf.Clamp(level - g.eliteFromLevel + 1, 0, count - 1);
+        return Mathf.Clamp(Pick(g.elites, level), 0, count - 1);
     }
 
     /// <summary>Sizes the fights for the level and spawns them; enemies hold their posts until they notice the player.</summary>

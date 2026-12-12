@@ -18,6 +18,10 @@ public sealed class RoguelikeLevel : MonoBehaviour
     [Min(0f), Tooltip("Her bölümde düşman canına eklenen pay (0.1 = %10).")] public float healthPerLevel = 0.1f;
     [Min(2)] public int cardsShown = 3;
     [Tooltip("Sonraki bölüm sahnesi. Boşsa aynı sahne bir kademe zor açılır.")] public string nextScene = "";
+    [Tooltip("Bölüm başına zorluk adı (son değer sürer).")] public string[] tierNames = { "Kolay", "Orta", "Zor", "Çok zor" };
+    [Tooltip("Bölüm boyunca çalan müzik seti (boşsa sahnedekiler).")] public MusicSet music;
+
+    public string TierName => tierNames == null || tierNames.Length == 0 ? "" : tierNames[Mathf.Clamp(Level - 1, 0, tierNames.Length - 1)];
 
     private readonly HashSet<EnemyBrain> scaled = new HashSet<EnemyBrain>();
     private int current = -1;
@@ -34,7 +38,8 @@ public sealed class RoguelikeLevel : MonoBehaviour
         if (exit != null) exit.Reached += OnExit;
         yield return null;   // the player spawns and takes its loadout first
         RestorePlayer();
-        HudController.Toast("BÖLÜM " + Level, 3f);
+        if (music != null) MusicDirector.SetMusic(music);
+        HudController.Toast("BÖLÜM " + Level + " · " + TierName.ToUpperInvariant(), 3.5f);
         NextRoom();
     }
 

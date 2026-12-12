@@ -21,9 +21,13 @@ public static class RoguelikeDenemeKurulum
         const string src = "Assets/_Game/Scenes/BatuhanSahne1.unity";
         const string dst = "Assets/_Game/Scenes/Sandbox/Roguelike_Deneme.unity";
         var sb = new System.Text.StringBuilder();
-        AssetDatabase.DeleteAsset(dst);
-        AssetDatabase.DeleteAsset("Assets/_Game/Scenes/Sandbox/Roguelike_Deneme_NavMesh.asset");
-        if (!AssetDatabase.CopyAsset(src, dst)) return "kopyalanamadi";
+        // Overwrite the file in place so the scene keeps its GUID (and its .meta) between rebuilds.
+        if (System.IO.File.Exists(dst))
+        {
+            System.IO.File.Copy(src, dst, true);
+            AssetDatabase.ImportAsset(dst, ImportAssetOptions.ForceUpdate);
+        }
+        else if (!AssetDatabase.CopyAsset(src, dst)) return "kopyalanamadi";
         var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(dst);
         System.Func<string, GameObject> P = p => AssetDatabase.LoadAssetAtPath<GameObject>(p);
         System.Func<string, EnemyBrain> E = n => P("Assets/_JamKit/Prefabs/Enemies/Enemy_" + n + ".prefab").GetComponent<EnemyBrain>();
@@ -59,23 +63,28 @@ public static class RoguelikeDenemeKurulum
             return enc; };
         System.Func<string, Transform> roomGo = n => { var t = new GameObject(n).transform; t.SetParent(root, false); return t; };
 
+        // Tables are per level: 1 Kolay, 2 Orta, 3 Zor, 4 and 5 Çok zor (the last value holds after that).
+        // Points are used in order, so the first ones are the fair ones: nothing within ~12 m of where the
+        // player comes in, the first contact is a guard behind cover at 13-25 m. Batu's mannequins at the
+        // warehouse door and at the hall's entrance gap (z 17) are left out on purpose.
+
         // Room 1: the warehouse building, close quarters.
         var r1t = roomGo("Oda1_Bina"); var r1 = r1t.gameObject.AddComponent<RoguelikeRoom>(); r1.displayName = "Depo binası";
-        var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-6f,-19f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-12f,9f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f} });
-        var hBina = fight(r1t, "Bina_Hucumcu", new[] { new[]{9f,-25f}, new[]{-15f,3f}, new[]{-21f,-28f}, new[]{-6f,-28f}, new[]{-16f,6f}, new[]{-10f,13f} });
+        var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-12f,9f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f}, new[]{-6f,-19f} });
+        var hBina = fight(r1t, "Bina_Hucumcu", new[] { new[]{-10f,13f}, new[]{-16f,6f}, new[]{-21f,-28f}, new[]{-15f,3f}, new[]{-6f,-28f} });
         r1.groups = new[] {
-            new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), countAtLevel1 = 4, extraPerLevel = 1f, elite = E("Kalkanli"), eliteFromLevel = 3 },
-            new RoguelikeRoom.Group { encounter = hBina, enemy = E("Hucumcu"), countAtLevel1 = 2, extraPerLevel = 0.5f, elite = E("Kosucu"), eliteFromLevel = 4 } };
+            new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
+            new RoguelikeRoom.Group { encounter = hBina, enemy = E("Hucumcu"), counts = new[] { 1, 2, 2, 3, 3 }, elite = E("Kosucu"), elites = new[] { 0, 0, 0, 1, 1 } } };
 
         // Room 2: the hall, snipers on the balconies, the commander at the stage.
         var r2t = roomGo("Oda2_Salon"); var r2 = r2t.gameObject.AddComponent<RoguelikeRoom>(); r2.displayName = "Salon";
         var kSalon = fight(r2t, "Salon_KeskinNisanci", new[] { new[]{43f,36f}, new[]{29f,36f} });
-        var aSalon = fight(r2t, "Salon_Asker", new[] { new[]{36f,17f}, new[]{32f,26f}, new[]{41f,37f}, new[]{28f,37f}, new[]{39f,26f}, new[]{31f,17f}, new[]{41f,17f}, new[]{34f,37f}, new[]{42f,32f} });
+        var aSalon = fight(r2t, "Salon_Asker", new[] { new[]{32f,26f}, new[]{39f,26f}, new[]{34f,37f}, new[]{41f,37f}, new[]{42f,32f}, new[]{28f,37f} });
         var cSalon = fight(r2t, "Salon_Komutan", new[] { new[]{39f,47f}, new[]{34f,47f}, new[]{41f,47f} });
         r2.groups = new[] {
-            new RoguelikeRoom.Group { encounter = kSalon, enemy = E("KeskinNisanci"), countAtLevel1 = 1, extraPerLevel = 0.34f },
-            new RoguelikeRoom.Group { encounter = aSalon, enemy = E("Asker"), countAtLevel1 = 4, extraPerLevel = 1f, elite = E("Kalkanli"), eliteFromLevel = 2 },
-            new RoguelikeRoom.Group { encounter = cSalon, enemy = E("Komutan"), countAtLevel1 = 1, extraPerLevel = 0.5f, elite = E("Agir"), eliteFromLevel = 3 } };
+            new RoguelikeRoom.Group { encounter = kSalon, enemy = E("KeskinNisanci"), counts = new[] { 1, 1, 2, 2, 2 } },
+            new RoguelikeRoom.Group { encounter = aSalon, enemy = E("Asker"), counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 1, 1, 2, 2 } },
+            new RoguelikeRoom.Group { encounter = cSalon, enemy = E("Komutan"), counts = new[] { 0, 1, 2, 2, 3 }, elite = E("Agir"), elites = new[] { 0, 0, 1, 1, 2 } } };
 
         // Remaining mannequins (stage row, trap bridge) go; the stage stays as the commander's backdrop.
         sb.AppendLine("manken=" + mankens.Count + " nokta=" + used.Count);
@@ -100,6 +109,24 @@ public static class RoguelikeDenemeKurulum
         for (int row = 0; row < 2; row++) for (int k = 0; k < 10; k++) {
             var w = (GameObject)PrefabUtility.InstantiatePrefab(duvar, scene); w.transform.SetParent(kuzey, false);
             w.transform.position = new Vector3(26f + 2f * k, 0.25f + 3.5f * row, 61.13f); w.name = "AP_DVR_Ic_Duz_2m"; }
+        // Supplies: ammo by the warehouse door, a medkit deeper in, both again in the lobby before the hall.
+        var supplies = new GameObject("Malzemeler").transform; supplies.SetParent(root, false);
+        var ammoPrefab = P("Assets/_JamKit/LevelKutuphanesi/12_Etkilesimli/Pref_AP_Cephane_Sandigi.prefab");
+        var medPrefab = P("Assets/_JamKit/LevelKutuphanesi/12_Etkilesimli/Pref_AP_Ilkyardim_Cantasi.prefab");
+        foreach (var (prefab, x, z) in new[] { (ammoPrefab, 7.5f, -27f), (medPrefab, -28f, -12f), (ammoPrefab, -14f, 17f),
+                                               (ammoPrefab, 21f, -6f), (medPrefab, 21f, -2f), (medPrefab, 28f, 9f) }) {
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene); g.transform.SetParent(supplies, false);
+            var pos = new Vector3(x, 0.25f, z);
+            if (Physics.Raycast(pos + Vector3.up * 2f, Vector3.down, out var gh, 4f, ~0, QueryTriggerInteraction.Ignore)) pos.y = gh.point.y;
+            g.transform.position = pos; }
+
+        // Sound: a layered music set (calm, tension, combat) and a warehouse hum over the whole level.
+        level.music = AssetDatabase.LoadAssetAtPath<MusicSet>("Assets/_Game/Audio/Music/MSET_Depo.asset");
+        var akis = Object.FindAnyObjectByType<MusicDirector>(); if (akis != null) akis.set = level.music;
+        var zone = new GameObject("Ortam_Sesi"); zone.transform.SetParent(root, false); zone.transform.position = new Vector3(10f, 5f, 10f);
+        var zb = zone.AddComponent<BoxCollider>(); zb.isTrigger = true; zb.size = new Vector3(140f, 30f, 140f);
+        zone.AddComponent<AudioZone>().ambience = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/_Game/Audio/SFX/Cue_Ortam_DepoUgultu.asset");
+
         // Exit in front of the stage.
         var exitGo = new GameObject("Cikis"); exitGo.transform.SetParent(root, false); exitGo.transform.position = new Vector3(36.5f, 0.25f, 48.5f);
         var box = exitGo.AddComponent<BoxCollider>(); box.size = new Vector3(4f, 3f, 3f); box.center = new Vector3(0f, 1.5f, 0f); box.isTrigger = true;
