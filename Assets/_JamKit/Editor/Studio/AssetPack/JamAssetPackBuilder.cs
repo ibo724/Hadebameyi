@@ -82,7 +82,7 @@ public static class JamAssetPackBuilder
             Spec("01_Mimari", "SM_KPI_Surgulu_1.5x2.5", "AP_KPI_Surgulu_1.5x2.5", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("01_Mimari", "SM_MRD_Duz_G2_Y2", "AP_MRD_Duz_G2_Y2", LDRoleType.Merdiven, SurfaceType.Concrete, ColliderMode.StairRamp2m),
             Spec("01_Mimari", "SM_MRD_Duz_G2_Y4", "AP_MRD_Duz_G2_Y4", LDRoleType.Merdiven, SurfaceType.Concrete, ColliderMode.StairRamp4m),
-            Spec("01_Mimari", "SM_KRK_Korkuluk_2m", "AP_KRK_Korkuluk_2m", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("01_Mimari", "SM_KRK_Korkuluk_2m", "AP_KRK_Korkuluk_2m", null, SurfaceType.Metal, ColliderMode.MeshExact),
             Spec("01_Mimari", "SM_HVL_Kanal_Duz_3m", "AP_HVL_Kanal_Duz_3m", null, SurfaceType.Metal, ColliderMode.VentDuctHollow3m),
             Spec("01_Mimari", "SM_TVN_Kiris_4m", "AP_TVN_Kiris_4m", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
 

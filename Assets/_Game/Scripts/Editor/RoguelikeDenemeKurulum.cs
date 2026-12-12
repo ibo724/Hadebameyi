@@ -331,7 +331,7 @@ public static class RoguelikeDenemeKurulum
 
         // Performance: the level is ~1500 separate pieces. Fixed geometry is marked for static batching
         // (fewer draw calls), and floor tiles lying on the ground stop casting shadows nobody can see.
-        // Moving or picked-up things (shutters, traps, supplies, the exit, the start kit) stay dynamic.
+        // Moving or picked-up things (shutters, doors, traps, supplies, the exit, the start kit) stay dynamic.
         int batched = 0, unshadowed = 0;
         foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
@@ -339,7 +339,7 @@ public static class RoguelikeDenemeKurulum
             Transform t = r.transform;
             if (t.IsChildOf(root) || t.root.name == "LVL_Level_Baslangici" || r.GetComponentInParent<Animator>(true) != null
                 || r.GetComponentInParent<Pickup>(true) != null || r.GetComponentInParent<Rigidbody>(true) != null
-                || r.GetComponentInParent<ExplosiveProp>(true) != null) continue;
+                || r.GetComponentInParent<ExplosiveProp>(true) != null || r.GetComponentInParent<Door>(true) != null) continue;
             var flags = GameObjectUtility.GetStaticEditorFlags(r.gameObject);
             GameObjectUtility.SetStaticEditorFlags(r.gameObject, flags | StaticEditorFlags.BatchingStatic);
             batched++;

@@ -235,6 +235,9 @@ public static class KrokiLevelKurulum
         m.transform.localPosition = at;
         foreach (Transform t in new List<Transform>(m.GetComponentsInChildren<Transform>()))
             if (t != null && t != m.transform && t.name.StartsWith("AP_ZMN")) Object.DestroyImmediate(t.gameObject);
+        // The corridor's wall alarm went off with a siren when the fight began; the base has no use for it.
+        foreach (AlarmLight alarm in m.GetComponentsInChildren<AlarmLight>(true))
+            if (alarm != null) Object.DestroyImmediate(PrefabUtility.GetOutermostPrefabInstanceRoot(alarm.gameObject) ?? alarm.gameObject);
     }
 
     private static void WallLineLow(Vector3 a, Vector3 b, string group)
@@ -479,7 +482,9 @@ public static class KrokiLevelKurulum
     {
         foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
         {
-            if (r.GetComponentInParent<Animator>(true) != null || r.GetComponentInParent<Pickup>(true) != null) continue;
+            // Moving things stay dynamic: a batched door leaf stays put while its collider swings open.
+            if (r.GetComponentInParent<Animator>(true) != null || r.GetComponentInParent<Pickup>(true) != null
+                || r.GetComponentInParent<Door>(true) != null || r.GetComponentInParent<Rigidbody>(true) != null) continue;
             GameObjectUtility.SetStaticEditorFlags(r.gameObject, GameObjectUtility.GetStaticEditorFlags(r.gameObject) | StaticEditorFlags.BatchingStatic);
             Mesh mesh = r.GetComponent<MeshFilter>()?.sharedMesh;
             if (mesh != null && mesh.name.StartsWith("SM_ZMN_") && r.bounds.max.y < 0.6f)

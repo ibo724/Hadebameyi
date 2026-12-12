@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4914479317945153772}
   - component: {fileID: 4825721579575761213}
   - component: {fileID: 3315088743915112978}
-  - component: {fileID: 201733555512465356}
+  - component: {fileID: 239187320844122370}
   m_Layer: 0
   m_Name: AP_KRK_Korkuluk_2m
   m_TagString: Untagged
@@ -107,8 +107,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JamKit::Surface
   type: 1
---- !u!65 &201733555512465356
-BoxCollider:
+--- !u!64 &239187320844122370
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -125,6 +125,7 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.040004, y: 1.0500039, z: 0.12000396}
-  m_Center: {x: 1, y: 0.525, z: 0}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -613489149046133717, guid: 6d97da85c0d7b5a4d87d2cd2c7301173, type: 3}
