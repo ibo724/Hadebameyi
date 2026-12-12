@@ -162,6 +162,28 @@ public static class RoguelikeDenemeKurulum
             .OrderBy(t => (new Vector2(t.position.x - 4.8f, t.position.z + 28.4f)).sqrMagnitude).First();
         sb.AppendLine("bank " + bank.position.ToString("F1")); Object.DestroyImmediate(bank.gameObject);
 
+        // Performance: the level is ~1500 separate pieces. Fixed geometry is marked for static batching
+        // (fewer draw calls), and floor tiles lying on the ground stop casting shadows nobody can see.
+        // Moving or picked-up things (shutters, traps, supplies, the exit, the start kit) stay dynamic.
+        int batched = 0, unshadowed = 0;
+        foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (r.gameObject.scene != scene) continue;
+            Transform t = r.transform;
+            if (t.IsChildOf(root) || t.root.name == "LVL_Level_Baslangici" || r.GetComponentInParent<Animator>(true) != null
+                || r.GetComponentInParent<Pickup>(true) != null || r.GetComponentInParent<Rigidbody>(true) != null) continue;
+            var flags = GameObjectUtility.GetStaticEditorFlags(r.gameObject);
+            GameObjectUtility.SetStaticEditorFlags(r.gameObject, flags | StaticEditorFlags.BatchingStatic);
+            batched++;
+            var mesh = r.GetComponent<MeshFilter>()?.sharedMesh;
+            if (mesh != null && mesh.name.StartsWith("SM_ZMN_") && r.bounds.max.y < 0.6f)
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                unshadowed++;
+            }
+        }
+        sb.AppendLine("statik=" + batched + " golgesiz zemin=" + unshadowed);
+
         UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
         LevelQuickTools.BakeNavMesh();
         // Spawn points that landed beside the walkable area move onto it (enemies need the NavMesh).
