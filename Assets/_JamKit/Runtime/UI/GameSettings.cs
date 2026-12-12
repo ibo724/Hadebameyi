@@ -16,6 +16,23 @@ public static class GameSettings
     public static bool Fullscreen { get; private set; } = true;
     /// <summary>0 Kolay, 1 Normal, 2 Zor (DifficultyProfile).</summary>
     public static int Difficulty { get; private set; } = 1;
+    /// <summary>All sound off without losing the volume levels.</summary>
+    public static bool Muted { get; private set; }
+    /// <summary>Index into <see cref="CrosshairStyleNames"/>.</summary>
+    public static int CrosshairStyle { get; private set; }
+    /// <summary>Index into <see cref="CrosshairColorNames"/> (0 = the HUD's own colour).</summary>
+    public static int CrosshairColor { get; private set; }
+    public static float CrosshairSize { get; private set; } = 1f;
+
+    public static readonly string[] CrosshairStyleNames = { "Dinamik", "Nokta", "Sabit artı", "Kapalı" };
+    public static readonly string[] CrosshairColorNames = { "Krem", "Yeşil", "Sarı", "Kırmızı", "Camgöbeği", "Mor" };
+    /// <summary>Colours for CrosshairColor 1..; entry 0 is unused (the HUD keeps its palette colour).</summary>
+    public static readonly Color[] CrosshairColors =
+    {
+        Color.white, new Color(0.35f, 1f, 0.45f), new Color(1f, 0.9f, 0.25f), new Color(1f, 0.32f, 0.3f),
+        new Color(0.3f, 0.95f, 1f), new Color(0.9f, 0.45f, 1f),
+    };
+    public const int StyleDynamic = 0, StyleDot = 1, StyleStatic = 2, StyleOff = 3;
 
     public static event Action Changed;
     private static bool loaded;
@@ -32,6 +49,10 @@ public static class GameSettings
         CameraShakeOn = PlayerPrefs.GetInt(Prefix + "Shake", 1) == 1;
         Fullscreen = PlayerPrefs.GetInt(Prefix + "Fullscreen", 1) == 1;
         Difficulty = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Difficulty", 1), 0, 2);
+        Muted = PlayerPrefs.GetInt(Prefix + "Muted", 0) == 1;
+        CrosshairStyle = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "CrosshairStyle", 0), 0, CrosshairStyleNames.Length - 1);
+        CrosshairColor = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "CrosshairColor", 0), 0, CrosshairColorNames.Length - 1);
+        CrosshairSize = Clamp(PlayerPrefs.GetFloat(Prefix + "CrosshairSize", 1f), 0.6f, 1.8f, 1f);
         loaded = true;
         Apply();
     }
@@ -45,10 +66,15 @@ public static class GameSettings
     public static void SetCameraShake(bool v) { CameraShakeOn = v; Save(); }
     public static void SetFullscreen(bool v) { Fullscreen = v; Save(); }
     public static void SetDifficulty(int v) { Difficulty = Mathf.Clamp(v, 0, 2); Save(); }
+    public static void SetMuted(bool v) { Muted = v; Save(); }
+    public static void SetCrosshairStyle(int v) { CrosshairStyle = Mathf.Clamp(v, 0, CrosshairStyleNames.Length - 1); Save(); }
+    public static void SetCrosshairColor(int v) { CrosshairColor = Mathf.Clamp(v, 0, CrosshairColorNames.Length - 1); Save(); }
+    public static void SetCrosshairSize(float v) { CrosshairSize = Clamp(v, 0.6f, 1.8f, 1f); Save(); }
 
     public static void ResetToDefaults()
     {
-        foreach (string key in new[] { "Sensitivity", "InvertY", "Fov", "Master", "Music", "Sfx", "Shake", "Fullscreen", "Difficulty" })
+        foreach (string key in new[] { "Sensitivity", "InvertY", "Fov", "Master", "Music", "Sfx", "Shake", "Fullscreen", "Difficulty",
+                     "Muted", "CrosshairStyle", "CrosshairColor", "CrosshairSize" })
             PlayerPrefs.DeleteKey(Prefix + key);
         Load();
     }
@@ -59,7 +85,7 @@ public static class GameSettings
         GameInput.MouseSensitivity = MouseSensitivity;
         GameInput.InvertY = InvertY;
         CameraShake.Enabled = CameraShakeOn;
-        AudioService.SetVolume(null, MasterVolume);
+        AudioService.SetVolume(null, Muted ? 0f : MasterVolume);
         AudioService.SetVolume(AudioBus.Music, MusicVolume);
         AudioService.SetVolume(AudioBus.Sfx, SfxVolume);
         AudioService.SetVolume(AudioBus.Ambient, SfxVolume);
@@ -80,6 +106,10 @@ public static class GameSettings
         PlayerPrefs.SetInt(Prefix + "Shake", CameraShakeOn ? 1 : 0);
         PlayerPrefs.SetInt(Prefix + "Fullscreen", Fullscreen ? 1 : 0);
         PlayerPrefs.SetInt(Prefix + "Difficulty", Difficulty);
+        PlayerPrefs.SetInt(Prefix + "Muted", Muted ? 1 : 0);
+        PlayerPrefs.SetInt(Prefix + "CrosshairStyle", CrosshairStyle);
+        PlayerPrefs.SetInt(Prefix + "CrosshairColor", CrosshairColor);
+        PlayerPrefs.SetFloat(Prefix + "CrosshairSize", CrosshairSize);
         PlayerPrefs.Save();
         Apply();
     }

@@ -84,19 +84,30 @@ public static class JamKitMenuBuilder
         // Settings.
         menu.settingsPanel = Panel(t, "Ayarlar", true);
         Heading(menu.settingsPanel.transform, "AYARLAR", text);
-        RectTransform rows = Column(menu.settingsPanel.transform, new Vector2(0.5f, 0.69f), 620f, 10f);
+        // Two columns: game and controls on the left, sound and crosshair on the right.
+        RectTransform rows = Column(menu.settingsPanel.transform, new Vector2(0.31f, 0.66f), 600f, 10f);
+        SectionTitle(rows, "OYUN VE KONTROL");
         menu.sensitivity = Slider(rows, "Fare hassasiyeti", 0.02f, 0.4f);
         menu.settingsFirst = menu.sensitivity;
         menu.fieldOfView = Slider(rows, "Görüş açısı", 60f, 100f);
-        menu.masterVolume = Slider(rows, "Ana ses", 0f, 1f);
-        menu.musicVolume = Slider(rows, "Müzik", 0f, 1f);
-        menu.sfxVolume = Slider(rows, "Efektler", 0f, 1f);
         menu.difficulty = Slider(rows, "Zorluk", 0f, 2f);
         menu.difficulty.wholeNumbers = true;
         menu.invertY = Toggle(rows, "Fareyi ters çevir (Y)");
         menu.cameraShake = Toggle(rows, "Kamera sarsıntısı");
         menu.fullscreen = Toggle(rows, "Tam ekran");
-        RectTransform settingsButtons = Column(menu.settingsPanel.transform, new Vector2(0.5f, 0.2f));
+        RectTransform right = Column(menu.settingsPanel.transform, new Vector2(0.69f, 0.66f), 600f, 10f);
+        SectionTitle(right, "SES");
+        menu.masterVolume = Slider(right, "Ana ses", 0f, 1f);
+        menu.musicVolume = Slider(right, "Müzik", 0f, 1f);
+        menu.sfxVolume = Slider(right, "Efektler", 0f, 1f);
+        menu.mute = Toggle(right, "Sesi kapat");
+        SectionTitle(right, "NİŞANGAH");
+        menu.crosshairStyle = Slider(right, "Nişangah", 0f, GameSettings.CrosshairStyleNames.Length - 1);
+        menu.crosshairStyle.wholeNumbers = true;
+        menu.crosshairColor = Slider(right, "Renk", 0f, GameSettings.CrosshairColorNames.Length - 1);
+        menu.crosshairColor.wholeNumbers = true;
+        menu.crosshairSize = Slider(right, "Boyut", 0.6f, 1.8f);
+        RectTransform settingsButtons = Column(menu.settingsPanel.transform, new Vector2(0.5f, 0.17f));
         Button(settingsButtons, "VARSAYILANLAR", menu.OnDefaults);
         Button(settingsButtons, "GERİ", menu.OnBack);
 
@@ -164,6 +175,12 @@ public static class JamKitMenuBuilder
         return button;
     }
 
+    private static void SectionTitle(RectTransform column, string label)
+    {
+        RectTransform rect = UiBuild.Rect(column, "Bolum_" + label, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0f, 34f));
+        UiBuild.Text(UiBuild.Stretch(rect, "Yazi"), font, label, 20f, accent, TextAlignmentOptions.BottomLeft);
+    }
+
     private static Slider Slider(RectTransform column, string label, float min, float max)
     {
         RectTransform row = Row(column, label);
@@ -188,7 +205,7 @@ public static class JamKitMenuBuilder
     {
         RectTransform row = Row(column, label);
         RectTransform box = UiBuild.Rect(row, "Kutu", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(30f, 30f));
-        Image background = UiBuild.Image(box, white, UiBuild.Darken(text, 0.3f), true);
+        Image background = UiBuild.Image(box, white, UiBuild.WithAlpha(text, 0.35f), true);   // light enough to read when unchecked
         RectTransform check = UiBuild.Rect(box, "Isaret", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(18f, 18f));
         Image checkImage = UiBuild.Image(check, white, accent);
         var toggle = box.gameObject.AddComponent<Toggle>();

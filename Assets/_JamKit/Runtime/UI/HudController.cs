@@ -64,8 +64,17 @@ public sealed class HudController : MonoBehaviour
     private Transform markerTarget;
     private string interactKey = "F";
 
-    private void OnEnable() => Current = this;
-    private void OnDisable() { if (Current == this) Current = null; }
+    private void OnEnable()
+    {
+        Current = this;
+        GameSettings.Changed += ApplyCrosshairSettings;
+    }
+
+    private void OnDisable()
+    {
+        GameSettings.Changed -= ApplyCrosshairSettings;
+        if (Current == this) Current = null;
+    }
 
     private void Start()
     {
@@ -90,6 +99,9 @@ public sealed class HudController : MonoBehaviour
             ticks = list.ToArray();
             tickBase = new Vector2[ticks.Length];
             for (int i = 0; i < ticks.Length; i++) tickBase[i] = ticks[i].anchoredPosition;
+            foreach (Image image in crosshair.GetComponentsInChildren<Image>(true))
+                if (image.name == "Nokta" || image.name == "Cizgi") { crosshairDefault = image.color; break; }
+            ApplyCrosshairSettings();
         }
         if (ammoRoot != null) ammoRoot.SetActive(false);
         if (objectiveRoot != null) objectiveRoot.SetActive(false);
@@ -335,11 +347,34 @@ public sealed class HudController : MonoBehaviour
         foreach (Image i in Current.hitMarker.GetComponentsInChildren<Image>()) i.color = c;
     }
 
+    private Color crosshairDefault = Color.white;
+
+    /// <summary>The player's crosshair options (Settings): style, colour and size.</summary>
+    private void ApplyCrosshairSettings()
+    {
+        if (crosshair == null) return;
+        int style = GameSettings.CrosshairStyle;
+        bool showTicks = style == GameSettings.StyleDynamic || style == GameSettings.StyleStatic;
+        foreach (RectTransform r in crosshair.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (r == crosshair) continue;   // the weapon glyph (Simge) shows or hides itself through its Image
+            bool tick = r.name.StartsWith("Cizgi");
+            r.gameObject.SetActive(style != GameSettings.StyleOff && (!tick || showTicks));
+        }
+        if (style == GameSettings.StyleStatic && ticks != null)
+            for (int i = 0; i < ticks.Length; i++) ticks[i].anchoredPosition = tickBase[i];
+        Color color = GameSettings.CrosshairColor == 0 ? crosshairDefault : GameSettings.CrosshairColors[GameSettings.CrosshairColor];
+        foreach (Image image in crosshair.GetComponentsInChildren<Image>(true))
+            if (image.name == "Nokta" || image.name == "Cizgi") image.color = UiBuild.WithAlpha(color, crosshairDefault.a);
+        crosshair.localScale = Vector3.one * GameSettings.CrosshairSize;
+    }
+
     /// <summary>Opens the crosshair ticks to show the current spread (degrees) at the camera's vertical FOV.</summary>
     public static void SetSpread(float degrees, float verticalFov)
     {
         HudController h = Current;
         if (h == null || h.ticks.Length == 0) return;
+        if (GameSettings.CrosshairStyle == GameSettings.StyleStatic) return;
         float px = Mathf.Tan(degrees * Mathf.Deg2Rad) / Mathf.Tan(Mathf.Max(1f, verticalFov) * 0.5f * Mathf.Deg2Rad) * 540f;
         h.spreadShown = Mathf.Lerp(h.spreadShown, px, 1f - Mathf.Exp(-25f * Time.unscaledDeltaTime));
         if (h.crosshairGlyph != null && h.glyphFollowsSpread)
@@ -383,7 +418,7 @@ public sealed class HudController : MonoBehaviour
         HudController h = Current;
         if (h == null) return;
         if (h.scopeRoot != null) h.scopeRoot.alpha = on ? 1f : 0f;
-        if (h.crosshair != null) h.crosshair.gameObject.SetActive(!on);
+        if (h.crosshair != null) h.crosshair.gameObject.SetActive(!on && GameSettings.CrosshairStyle != GameSettings.StyleOff);
     }
 
     public static void SetSlots(string text)

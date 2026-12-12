@@ -24,7 +24,8 @@ public sealed class MenuController : MonoBehaviour
     public TextMeshProUGUI titleName, titlePrompt, endTitle, endReason, endStats;
     public Selectable titleFirst, pauseFirst, settingsFirst, endFirst;
     public Slider sensitivity, fieldOfView, masterVolume, musicVolume, sfxVolume;
-    public Toggle invertY, cameraShake, fullscreen;
+    public Toggle invertY, cameraShake, fullscreen, mute;
+    [Tooltip("Nişangah stili / rengi (tam sayı kaydırıcı) ve boyutu.")] public Slider crosshairStyle, crosshairColor, crosshairSize;
     [Tooltip("Zorluk: 0 Kolay, 1 Normal, 2 Zor.")] public Slider difficulty;
     public SoundCue clickSound;
     public Color winColor = new Color(0.84f, 0.7f, 0.35f);
@@ -177,6 +178,28 @@ public sealed class MenuController : MonoBehaviour
             NameDifficulty();
         });
         NameDifficulty();
+        Bind(mute, GameSettings.Muted, GameSettings.SetMuted);
+        Bind(crosshairStyle, GameSettings.CrosshairStyle, v =>
+        {
+            GameSettings.SetCrosshairStyle(Mathf.RoundToInt(v));
+            NameRow(crosshairStyle, "Nişangah: " + GameSettings.CrosshairStyleNames[GameSettings.CrosshairStyle]);
+        });
+        NameRow(crosshairStyle, "Nişangah: " + GameSettings.CrosshairStyleNames[GameSettings.CrosshairStyle]);
+        Bind(crosshairColor, GameSettings.CrosshairColor, v =>
+        {
+            GameSettings.SetCrosshairColor(Mathf.RoundToInt(v));
+            NameRow(crosshairColor, "Renk: " + GameSettings.CrosshairColorNames[GameSettings.CrosshairColor]);
+        });
+        NameRow(crosshairColor, "Renk: " + GameSettings.CrosshairColorNames[GameSettings.CrosshairColor]);
+        Bind(crosshairSize, GameSettings.CrosshairSize, GameSettings.SetCrosshairSize);
+    }
+
+    /// <summary>A whole-number row names its choice: "Nişangah: Nokta".</summary>
+    private static void NameRow(Slider slider, string label)
+    {
+        if (slider == null) return;
+        var text = slider.transform.parent.GetComponentInChildren<TMPro.TMP_Text>();
+        if (text != null) text.text = label;
     }
 
     /// <summary>The difficulty row says the level by name: "Zorluk: Normal".</summary>
