@@ -233,7 +233,7 @@ public static class JamKitWeaponAssets
                 Recoil(w, 1.6f, 0.5f, 0.7f, 0.8f, 14f, 2.5f);
                 Aim(w, -12f, 0.8f, 0.12f);
                 Ammo(w, 12, 60, 120, 1.25f, 0.3f);
-                Feel(w, 0.05f, 10f, 0.05f, 0f, 0.04f, 0.8f, 28f, 0.25f, 0.15f);
+                Feel(w, 0.05f, 10f, 0.05f, 0f, 0.04f, 0.8f, 14f, 0.25f, 0.15f);
                 w.tracerEvery = 2;
                 break;
             case "WPN_Magnum":
@@ -245,7 +245,7 @@ public static class JamKitWeaponAssets
                 w.fovPunch = 3f;
                 Aim(w, -15f, 0.7f, 0.16f);
                 Ammo(w, 6, 24, 36, 2.3f, 0f);
-                Feel(w, 0.12f, 28f, 0.28f, 0.03f, 0.08f, 1.6f, 45f, 1f, 0.75f);
+                Feel(w, 0.12f, 28f, 0.28f, 0.03f, 0.08f, 1.6f, 22f, 1f, 0.75f);
                 w.shellEject = false;
                 w.tracerLife = 0.06f;
                 break;
@@ -262,7 +262,7 @@ public static class JamKitWeaponAssets
                 Ammo(w, 6, 24, 36, 0.35f, 0.5f);
                 w.reloadStyle = ReloadStyle.OneByOne;
                 w.reloadRoundSeconds = 0.48f;
-                Feel(w, 0.14f, 22f, 0.35f, 0.02f, 0.07f, 1.8f, 45f, 0.85f, 0.95f);
+                Feel(w, 0.14f, 22f, 0.35f, 0.02f, 0.07f, 1.8f, 22f, 0.85f, 0.95f);
                 break;
             case "WPN_Taramali":
                 Fire(w, FireMode.Auto, 11f, 21f, 100f, 30f, 70f, 0.65f, 2.5f);
@@ -277,7 +277,7 @@ public static class JamKitWeaponAssets
                     new Keyframe(0.55f, -0.6f), new Keyframe(0.8f, -1f), new Keyframe(1f, 0.5f));
                 Aim(w, -20f, 0.65f, 0.2f);
                 Ammo(w, 30, 120, 240, 2.1f, 0.4f);
-                Feel(w, 0.045f, 5f, 0.05f, 0f, 0.04f, 1f, 35f, 0.18f, 0.3f);
+                Feel(w, 0.045f, 5f, 0.05f, 0f, 0.04f, 1f, 18f, 0.18f, 0.3f);
                 w.tracerEvery = 2;
                 break;
             case "WPN_Sniper":
@@ -294,7 +294,7 @@ public static class JamKitWeaponAssets
                 w.scopeSway = 0.7f;
                 w.holdBreathSeconds = 3.5f;
                 Ammo(w, 5, 20, 30, 2.8f, 0.6f);
-                Feel(w, 0.16f, 18f, 0.25f, 0.04f, 0.12f, 1.4f, 70f, 1f, 1f);
+                Feel(w, 0.16f, 18f, 0.25f, 0.04f, 0.12f, 1.4f, 30f, 1f, 1f);
                 w.tracerLife = 0.9f;
                 break;
             case "WPN_Roketatar":
@@ -308,7 +308,7 @@ public static class JamKitWeaponAssets
                 w.fovPunch = 2f;
                 Aim(w, -12f, 0.6f, 0.25f);
                 Ammo(w, 1, 5, 10, 1.7f, 0f);
-                Feel(w, 0.2f, 12f, 0.3f, 0f, 0.06f, 2f, 60f, 1f, 1f);
+                Feel(w, 0.2f, 12f, 0.3f, 0f, 0.06f, 2f, 30f, 1f, 1f);
                 w.shellEject = false;
                 w.tracerEvery = 0;
                 break;

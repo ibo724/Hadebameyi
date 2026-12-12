@@ -242,11 +242,15 @@ public static class EnemySquad
         foreach (EnemyBrain e in members) e.Rethink();
     }
 
-    /// <summary>A squad member died: nearby allies react (shout, flinch, rethink).</summary>
-    public static void MemberDied(EnemyBrain dead)
+    /// <summary>
+    /// A squad member died: nearby allies react (shout, flinch, rethink). A silent kill (a knife) tells
+    /// nobody: only an ally who sees the player afterwards finds out.
+    /// </summary>
+    public static void MemberDied(EnemyBrain dead, bool silent = false)
     {
         roles.Remove(dead);
         nextAssign = 0f;
+        if (silent) return;
         bool shouted = false;
         foreach (EnemyBrain e in EnemyBrain.All)
         {

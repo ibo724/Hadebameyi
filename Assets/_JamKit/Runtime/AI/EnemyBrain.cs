@@ -371,7 +371,11 @@ public sealed class EnemyBrain : MonoBehaviour
     {
         if (State == EnemyState.Dead || State == EnemyState.Combat || State == EnemyState.Alert || D.hearing <= 0f || dormant || D.passive) return;
         if (source != null && source.transform.IsChildOf(transform)) return;
-        if (Vector3.Distance(position, transform.position) > radius * D.hearing) return;
+        float distance = Vector3.Distance(position, transform.position);
+        if (distance > radius * D.hearing) return;
+        // Walls muffle: through one, a sound carries half as far.
+        if (distance > radius * D.hearing * 0.5f
+            && Physics.Linecast(position + Vector3.up * 1.2f, eye.position, GameLayers.SightMask, QueryTriggerInteraction.Ignore)) return;
         investigatePoint = position;
         State = EnemyState.Investigate;
         searchUntil = Time.time + D.searchSeconds;
@@ -1438,7 +1442,7 @@ public sealed class EnemyBrain : MonoBehaviour
         All.Remove(this);
         ReleaseCover();
         AttackTokens.Release(this);
-        EnemySquad.MemberDied(this);
+        EnemySquad.MemberDied(this, info.Type == DamageType.Melee);
         StopAllCoroutines();
         burstRoutine = null;
         // A hit flash cut short by the death would leave the corpse glowing white.
