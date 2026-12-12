@@ -30,19 +30,32 @@ public static class JamKitInputSetup
             root.AddComponent<EventSystem>();
             var module = root.AddComponent<InputSystemUIInputModule>();
             module.actionsAsset = actions;
-            module.point = InputActionReference.Create(actions.FindAction("UI/Point"));
-            module.leftClick = InputActionReference.Create(actions.FindAction("UI/Click"));
-            module.rightClick = InputActionReference.Create(actions.FindAction("UI/RightClick"));
-            module.middleClick = InputActionReference.Create(actions.FindAction("UI/MiddleClick"));
-            module.scrollWheel = InputActionReference.Create(actions.FindAction("UI/ScrollWheel"));
-            module.move = InputActionReference.Create(actions.FindAction("UI/Navigate"));
-            module.submit = InputActionReference.Create(actions.FindAction("UI/Submit"));
-            module.cancel = InputActionReference.Create(actions.FindAction("UI/Cancel"));
+            // The importer keeps one InputActionReference sub-asset per action; only those survive in a prefab
+            // (InputActionReference.Create makes an unsaved object that serializes as null: no mouse in menus).
+            // The module's own setters swap in fresh unsaved references, so the fields are written directly.
+            var so = new SerializedObject(module);
+            foreach (var (field, action) in new[]
+            {
+                ("m_PointAction", "UI/Point"), ("m_LeftClickAction", "UI/Click"), ("m_RightClickAction", "UI/RightClick"),
+                ("m_MiddleClickAction", "UI/MiddleClick"), ("m_ScrollWheelAction", "UI/ScrollWheel"), ("m_MoveAction", "UI/Navigate"),
+                ("m_SubmitAction", "UI/Submit"), ("m_CancelAction", "UI/Cancel"),
+            })
+                so.FindProperty(field).objectReferenceValue = Ref(actions, action);
+            so.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, EventSystemPath);
         }
         finally
         {
             UnityEngine.Object.DestroyImmediate(root);
         }
+    }
+
+    private static InputActionReference Ref(InputActionAsset actions, string path)
+    {
+        InputAction action = actions.FindAction(path);
+        if (action == null) return null;
+        foreach (UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(actions)))
+            if (o is InputActionReference r && r.action != null && r.action.id == action.id) return r;
+        return null;
     }
 }
