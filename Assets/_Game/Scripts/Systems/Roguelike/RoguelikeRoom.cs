@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 /// <summary>
 /// One room of a roguelike level: a set of fights (kit Encounters) sized by a per-level table
@@ -15,6 +17,8 @@ public sealed class RoguelikeRoom : MonoBehaviour
         [Tooltip("Çatışma (LVL_Catisma). Doğma noktaları sırayla kullanılır: önemli noktalar başa.")]
         public Encounter encounter;
         [Tooltip("Asıl düşman türü.")] public EnemyBrain enemy;
+        [Tooltip("Asıl türün yerine karışabilen türler (her bölümde rastgele).")] public EnemyBrain[] mix = new EnemyBrain[0];
+        [Range(0f, 1f), Tooltip("Asıl türden her birinin karışık türlerden biriyle değişme olasılığı.")] public float mixShare = 0.35f;
         [Tooltip("Bölüm başına düşman sayısı (1. bölüm, 2. bölüm...). Tablo bitince son değer sürer.")]
         public int[] counts = { 2 };
         [Tooltip("Zor tür (boşsa yok).")] public EnemyBrain elite;
@@ -90,13 +94,21 @@ public sealed class RoguelikeRoom : MonoBehaviour
             g.encounter.avoidPlayerView = false;
             g.encounter.engageOnSpawn = false;
             g.encounter.spawnInterval = 0.05f;
-            g.encounter.waves = new[]
+            // The main type keeps the first (fair) points; mixed-in types and elites take the rest.
+            var waves = new List<Encounter.Wave>();
+            var tally = new Dictionary<EnemyBrain, int>();
+            int main = 0;
+            for (int i = 0; i < count - elites; i++)
             {
-                new Encounter.Wave { prefab = g.enemy, count = Mathf.Max(1, count - elites), delay = 0f, waitForClear = false },
-                new Encounter.Wave { prefab = g.elite, count = Mathf.Max(1, elites), delay = 0f, waitForClear = false },
-            };
-            if (count - elites <= 0) g.encounter.waves[0].prefab = null;
-            if (elites <= 0) g.encounter.waves[1].prefab = null;
+                bool mixed = g.mix != null && g.mix.Length > 0 && Random.value < g.mixShare && main > 0;
+                EnemyBrain type = mixed ? g.mix[Random.Range(0, g.mix.Length)] : null;
+                if (type == null) { main++; continue; }
+                tally[type] = tally.TryGetValue(type, out int n) ? n + 1 : 1;
+            }
+            if (main > 0) waves.Add(new Encounter.Wave { prefab = g.enemy, count = main, delay = 0f, waitForClear = false });
+            foreach (var kv in tally) waves.Add(new Encounter.Wave { prefab = kv.Key, count = kv.Value, delay = 0f, waitForClear = false });
+            if (elites > 0 && g.elite != null) waves.Add(new Encounter.Wave { prefab = g.elite, count = elites, delay = 0f, waitForClear = false });
+            g.encounter.waves = waves.ToArray();
             g.encounter.StartEncounter();
         }
         foreach (GameObject gate in gates) OpenGate(gate);

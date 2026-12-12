@@ -51,6 +51,8 @@ public sealed class EnemyData : ScriptableObject
     [Header("Saldırı")]
     [DisplayLabel("Silahı")] [Tooltip("Elindeki silah (oyuncunun silahlarından): elinde onun modeli görünür, ölünce yere düşer. Atış değerleri yine aşağıdakiler. Boşsa kitin kendi modeli.")]
     public WeaponData weapon;
+    [DisplayLabel("Silah seçenekleri")] [Tooltip("Her düşman doğarken silahını bunlarla yukarıdaki arasından rastgele seçer (aynı sınıftan silahlar: tüfekçiye tüfekler).")]
+    public WeaponData[] weaponChoices = new WeaponData[0];
     [DisplayLabel("Silahı düşürür")] [Tooltip("Ölünce silahı yere düşer: şarjörü dolu, yedek mermisi yok.")] public bool dropsWeapon = true;
     [DisplayLabel("Saldırı türü")] public EnemyAttack attack = EnemyAttack.Hitscan;
     [DisplayLabel("Saldırı menzili")] [Min(1f)] public float attackRange = 16f;

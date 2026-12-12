@@ -126,29 +126,40 @@ public sealed class EnemyBrain : MonoBehaviour
     /// </summary>
     private void HoldWeapon()
     {
-        if (D.weapon == null || D.weapon.model == null || muzzle == null || muzzle == eye || muzzle.parent == null) return;
+        Carried = PickWeapon();
+        if (Carried == null || Carried.model == null || muzzle == null || muzzle == eye || muzzle.parent == null) return;
         Transform hand = muzzle.parent;
         Transform standIn = hand.Find("Model");
         if (standIn != null) standIn.gameObject.SetActive(false);
-        GameObject gun = Instantiate(D.weapon.model, hand, false);
-        gun.name = "Silah_" + D.weapon.name;
+        GameObject gun = Instantiate(Carried.model, hand, false);
+        gun.name = "Silah_" + Carried.name;
         foreach (Collider c in gun.GetComponentsInChildren<Collider>(true)) Destroy(c);
         foreach (MonoBehaviour b in gun.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(b);
         foreach (Transform t in gun.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = hand.gameObject.layer;
-        muzzle.localPosition = D.weapon.muzzlePoint;
+        muzzle.localPosition = Carried.muzzlePoint;
         heldGun = gun;
     }
 
     /// <summary>The weapon falls where the hand was: a full magazine, no spare rounds.</summary>
     private void DropWeapon()
     {
-        if (D.weapon == null || !D.dropsWeapon || D.weapon.melee) return;
+        if (Carried == null || !D.dropsWeapon || Carried.melee) return;
         Vector3 at = muzzle != null && muzzle != eye && muzzle.parent != null ? muzzle.parent.position : transform.position + Vector3.up;
         if (Physics.Raycast(at + Vector3.up * 0.2f, Vector3.down, out RaycastHit ground, 4f, GameLayers.SightMask, QueryTriggerInteraction.Ignore))
             at = ground.point;
         if (heldGun != null) heldGun.SetActive(false);
         else if (muzzle != null && muzzle.parent != null && muzzle.parent.Find("Model") is Transform standIn) standIn.gameObject.SetActive(false);
-        Pickup.SpawnWeapon(D.weapon, at, D.weapon.magazine, 0);
+        Pickup.SpawnWeapon(Carried, at, Carried.magazine, 0);
+    }
+
+    /// <summary>The weapon this one carries (and drops): its data's weapon or one of the choices, at random.</summary>
+    public WeaponData Carried { get; private set; }
+
+    private WeaponData PickWeapon()
+    {
+        int choices = D.weaponChoices != null ? D.weaponChoices.Length : 0;
+        int pick = Random.Range(D.weapon != null ? -1 : 0, choices);
+        return pick < 0 || choices == 0 ? D.weapon : D.weaponChoices[pick] != null ? D.weaponChoices[pick] : D.weapon;
     }
 
     private LineRenderer Line(string name, float width, Color color)

@@ -68,13 +68,16 @@ public static class RoguelikeDenemeKurulum
         // player comes in, the first contact is a guard behind cover at 13-25 m. Batu's mannequins at the
         // warehouse door and at the hall's entrance gap (z 17) are left out on purpose.
 
+        // Riflemen groups mix in jumpers (Sıçrayan) and grenadiers (Topçu): about a third of the riflemen,
+        // never the first one (who stands at the fairest point).
+
         // Room 1: the warehouse building, close quarters.
         var r1t = roomGo("Oda1_Bina"); var r1 = r1t.gameObject.AddComponent<RoguelikeRoom>(); r1.displayName = "Depo binası";
         // (Batu's mannequin at -12, 9 is left out: it stands in a walled-off yard the player cannot enter.)
         var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f}, new[]{-6f,-19f} });
         var hBina = fight(r1t, "Bina_Hucumcu", new[] { new[]{-10f,13f}, new[]{-16f,6f}, new[]{-21f,-28f}, new[]{-15f,3f}, new[]{-6f,-28f} });
         r1.groups = new[] {
-            new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
+            new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), mix = new[] { E("Sicrayan"), E("Bombaci") }, counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
             new RoguelikeRoom.Group { encounter = hBina, enemy = E("Hucumcu"), counts = new[] { 1, 2, 2, 3, 3 }, elite = E("Kosucu"), elites = new[] { 0, 0, 0, 1, 1 } } };
 
         // Room 2: the hall, snipers on the balconies, the commander at the stage.
@@ -84,7 +87,7 @@ public static class RoguelikeDenemeKurulum
         var cSalon = fight(r2t, "Salon_Komutan", new[] { new[]{39f,47f}, new[]{34f,47f}, new[]{41f,47f} });
         r2.groups = new[] {
             new RoguelikeRoom.Group { encounter = kSalon, enemy = E("KeskinNisanci"), counts = new[] { 1, 1, 2, 2, 2 } },
-            new RoguelikeRoom.Group { encounter = aSalon, enemy = E("Asker"), counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 1, 1, 2, 2 } },
+            new RoguelikeRoom.Group { encounter = aSalon, enemy = E("Asker"), mix = new[] { E("Sicrayan"), E("Bombaci") }, counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 1, 1, 2, 2 } },
             new RoguelikeRoom.Group { encounter = cSalon, enemy = E("Komutan"), counts = new[] { 0, 1, 2, 2, 3 }, elite = E("Agir"), elites = new[] { 0, 0, 1, 1, 2 } } };
 
         // Remaining mannequins (stage row, trap bridge) go; the stage stays as the commander's backdrop.
