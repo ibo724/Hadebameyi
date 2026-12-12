@@ -34,9 +34,11 @@ public sealed class MenuController : MonoBehaviour
     /// <summary>Set before reloading a level to show its title screen instead of starting at once.</summary>
     public static bool ShowTitleNextLoad;
     public static MenuController Current { get; private set; }
+    /// <summary>Extra lines under the end screen's time (a game mode's run summary); null for none.</summary>
+    public static System.Func<string> EndSummary;
 
     private CanvasGroup settingsReturn;
-    private bool loading;
+    private bool loading, endShown;
 
     private void Awake()
     {
@@ -71,6 +73,8 @@ public sealed class MenuController : MonoBehaviour
         if (titlePrompt != null && titlePanel != null && titlePanel.alpha > 0f)
             titlePrompt.alpha = 0.5f + 0.5f * Mathf.PingPong(Time.unscaledTime / 0.8f, 1f);
         if (settingsPanel != null && settingsPanel.alpha > 0.5f && GameInput.PausePressed) OnBack();
+        // R on the end screen: straight into the next attempt.
+        if (endShown && !loading && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame) OnRestart();
     }
 
     private void OnStateChanged(RunState previous, RunState next)
@@ -104,8 +108,11 @@ public sealed class MenuController : MonoBehaviour
         {
             int seconds = Mathf.FloorToInt(loop.RunTime);
             endStats.text = $"SÜRE  {seconds / 60}:{seconds % 60:00}";
+            string summary = EndSummary?.Invoke();
+            if (!string.IsNullOrEmpty(summary)) endStats.text += "\n\n" + summary;
         }
         Open(endPanel, endFirst);
+        endShown = true;
     }
 
     // ---- Buttons (wired by the prefab builder) ----
@@ -264,5 +271,6 @@ public sealed class MenuController : MonoBehaviour
     {
         Current = null;
         ShowTitleNextLoad = false;
+        EndSummary = null;
     }
 }

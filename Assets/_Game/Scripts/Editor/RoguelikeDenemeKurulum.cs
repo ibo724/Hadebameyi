@@ -171,6 +171,9 @@ public static class RoguelikeDenemeKurulum
         level.exit = exit;
         level.weaponPool = new[] { W("Assets/_JamKit/Weapons/WPN_Taramali.asset"), W("Assets/_Game/Data/Weapons/WPN_Bren.asset"),
             W("Assets/_JamKit/Weapons/WPN_Pompali.asset"), W("Assets/_JamKit/Weapons/WPN_Sniper.asset"), W("Assets/_JamKit/Weapons/WPN_Magnum.asset") };
+        level.medkitDrop = AssetDatabase.LoadAssetAtPath<GameObject>(DropFolder + "Pref_AP_Ilkyardim_Cantasi.prefab");
+        level.ammoDrop = AssetDatabase.LoadAssetAtPath<GameObject>(DropFolder + "Pref_AP_Cephane_Sandigi.prefab");
+        level.blastSound = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/_JamKit/Audio/Cues/Cue_Patlama.asset");
 
         // Player starts outside the warehouse's south door.
         var startRoot = GameObject.Find("LVL_Level_Baslangici").transform;
@@ -385,6 +388,8 @@ public static class RoguelikeDenemeKurulum
     /// hall, the wing and the opened yard get shelves, pallets, crates and a container for cover, and the
     /// pieces that floated in the air go. Run before VaryShelves so the new shelves get their own loads.
     /// </summary>
+    private const string DropFolder = "Assets/_JamKit/AssetPack/Prefabs/05_Etkilesimli_Hazir/";
+
     internal static string DressWarehouse(UnityEngine.SceneManagement.Scene scene)
     {
         var sb = new System.Text.StringBuilder();

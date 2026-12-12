@@ -177,6 +177,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Reflex",
+                    "type": "Button",
+                    "id": "095c1fad-8dbf-435f-a5d2-67f6a896227d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Pause",
                     "type": "Button",
                     "id": "07394a7d-b2f6-4f4d-8aef-856122698acc",
@@ -673,6 +682,17 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Heal",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "65cfd1b5-47e4-4e9e-92d5-ecb7c854bc22",
+                    "path": "<Keyboard>/x",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Reflex",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

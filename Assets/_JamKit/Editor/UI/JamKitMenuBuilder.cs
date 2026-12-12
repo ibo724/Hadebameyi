@@ -115,9 +115,10 @@ public static class JamKitMenuBuilder
         menu.endPanel = Panel(t, "Bitis", true);
         menu.endTitle = Heading(menu.endPanel.transform, "GÖREV TAMAMLANDI", accent);
         menu.endReason = UiBuild.Text(UiBuild.Rect(menu.endPanel.transform, "Sebep", new Vector2(0.5f, 0.66f), new Vector2(0.5f, 0.66f), c, Vector2.zero, new Vector2(1000f, 44f)), font, "", 30f, text, TextAlignmentOptions.Center, false);
-        menu.endStats = UiBuild.Text(UiBuild.Rect(menu.endPanel.transform, "Istatistik", new Vector2(0.5f, 0.59f), new Vector2(0.5f, 0.59f), c, Vector2.zero, new Vector2(1000f, 40f)), font, "", 26f, UiBuild.WithAlpha(text, 0.75f), TextAlignmentOptions.Center);
-        RectTransform endButtons = Column(menu.endPanel.transform, new Vector2(0.5f, 0.38f));
-        menu.endFirst = Button(endButtons, "YENİDEN DENE", menu.OnRestart);
+        // Time on the first line; a game mode may add a few summary lines under it (MenuController.EndSummary).
+        menu.endStats = UiBuild.Text(UiBuild.Rect(menu.endPanel.transform, "Istatistik", new Vector2(0.5f, 0.61f), new Vector2(0.5f, 0.61f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, 300f)), font, "", 26f, UiBuild.WithAlpha(text, 0.75f), TextAlignmentOptions.Top);
+        RectTransform endButtons = Column(menu.endPanel.transform, new Vector2(0.5f, 0.3f));
+        menu.endFirst = Button(endButtons, "YENİDEN DENE  [R]", menu.OnRestart);
         Button(endButtons, "ANA MENÜ", menu.OnMainMenu);
         Button(endButtons, "OYUNDAN ÇIK", menu.OnQuit);
 

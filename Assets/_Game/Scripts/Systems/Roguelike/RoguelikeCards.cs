@@ -6,8 +6,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// The end-of-level card screen: shows a few upgrade cards, freezes play, and hands back the one
-/// the player clicks (or picks with 1-2-3). Built in code so a level needs no UI prefab.
+/// The end-of-level card screen: shows a few upgrade cards (each with its rarity), freezes play, and
+/// hands back the one the player clicks (or picks with 1-2-3-4). Built in code so a level needs no UI prefab.
 /// </summary>
 public sealed class RoguelikeCards : MonoBehaviour
 {
@@ -15,6 +15,8 @@ public sealed class RoguelikeCards : MonoBehaviour
     {
         public string title;
         public string description;
+        /// <summary>Rarity line above the title (SIRADAN, NADİR...); empty for none.</summary>
+        public string rarity = "";
         public Color color = new Color(0.85f, 0.62f, 0.3f);
         public Action apply;
     }
@@ -26,17 +28,17 @@ public sealed class RoguelikeCards : MonoBehaviour
     private Action<Card> picked;
     private bool done;
 
-    public static RoguelikeCards Show(string heading, List<Card> cards, Action<Card> picked)
+    public static RoguelikeCards Show(string heading, List<Card> cards, Action<Card> picked, string footer = "")
     {
         var go = new GameObject("UI_RoguelikeKartlar");
         var screen = go.AddComponent<RoguelikeCards>();
         screen.cards = cards;
         screen.picked = picked;
-        screen.Build(heading);
+        screen.Build(heading, footer);
         return screen;
     }
 
-    private void Build(string heading)
+    private void Build(string heading, string footer)
     {
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -53,10 +55,13 @@ public sealed class RoguelikeCards : MonoBehaviour
         UiBuild.Text(UiBuild.Rect(root, "Baslik", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
             new Vector2(0f, -150f), new Vector2(1600f, 90f)), font, heading, 54f, Ink, TextAlignmentOptions.Center);
         UiBuild.Text(UiBuild.Rect(root, "Ipucu", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0f, 120f), new Vector2(1600f, 50f)), font, "Tıkla ya da 1 - 2 - 3 tuşuna bas", 26f,
+            new Vector2(0f, 120f), new Vector2(1600f, 50f)), font, "Tıkla ya da " + KeyList() + " tuşuna bas", 26f,
             UiBuild.WithAlpha(Ink, 0.6f), TextAlignmentOptions.Center, false);
+        if (!string.IsNullOrEmpty(footer))
+            UiBuild.Text(UiBuild.Rect(root, "Kartlarin", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 60f), new Vector2(1700f, 50f)), font, footer, 22f, UiBuild.WithAlpha(Ink, 0.45f), TextAlignmentOptions.Center, false);
 
-        const float width = 400f, height = 480f, gap = 60f;
+        float width = cards.Count > 3 ? 360f : 400f, height = 480f, gap = cards.Count > 3 ? 36f : 60f;
         float start = -(cards.Count - 1) * (width + gap) * 0.5f;
         for (int i = 0; i < cards.Count; i++)
         {
@@ -77,8 +82,11 @@ public sealed class RoguelikeCards : MonoBehaviour
                 Vector2.zero, new Vector2(0f, 14f)), null, card.color);
             UiBuild.Text(UiBuild.Rect(box, "Tus", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -40f), new Vector2(width, 40f)), font, (i + 1).ToString(), 30f, card.color, TextAlignmentOptions.Center);
+            if (!string.IsNullOrEmpty(card.rarity))
+                UiBuild.Text(UiBuild.Rect(box, "Nadirlik", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -76f), new Vector2(width, 30f)), font, card.rarity, 20f, card.color, TextAlignmentOptions.Center);
             UiBuild.Text(UiBuild.Rect(box, "Ad", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -100f), new Vector2(width - 40f, 120f)), font, card.title, 40f, Ink, TextAlignmentOptions.Center);
+                new Vector2(0f, -112f), new Vector2(width - 40f, 120f)), font, card.title, 40f, Ink, TextAlignmentOptions.Center);
             UiBuild.Text(UiBuild.Rect(box, "Aciklama", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 40f), new Vector2(width - 60f, 180f)), font, card.description, 28f,
                 UiBuild.WithAlpha(Ink, 0.8f), TextAlignmentOptions.Top, false);
@@ -104,6 +112,14 @@ public sealed class RoguelikeCards : MonoBehaviour
         if (keys.digit1Key.wasPressedThisFrame) Pick(0);
         else if (keys.digit2Key.wasPressedThisFrame) Pick(1);
         else if (keys.digit3Key.wasPressedThisFrame) Pick(2);
+        else if (keys.digit4Key.wasPressedThisFrame) Pick(3);
+    }
+
+    private string KeyList()
+    {
+        var keys = new List<string>();
+        for (int i = 1; i <= cards.Count; i++) keys.Add(i.ToString());
+        return string.Join(" - ", keys);
     }
 
     public void Pick(int index)

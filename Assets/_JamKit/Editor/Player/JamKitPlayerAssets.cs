@@ -33,6 +33,9 @@ public static class JamKitPlayerAssets
         weapons.killSound = JamKitAudioSetup.Cue("Oldurme");
         motor.GetComponent<Flashlight>().toggleSound = JamKitAudioSetup.Cue("Fener_Dugme");
         motor.GetComponent<PlayerMedkits>().useSound = JamKitAudioSetup.Cue("Toplama");
+        var reflex = motor.GetComponent<PlayerReflex>();
+        reflex.startSound = JamKitAudioSetup.Cue("Kalp_Atisi");
+        reflex.endSound = JamKitAudioSetup.Cue("Silah_Hazir");
         try
         {
             PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);

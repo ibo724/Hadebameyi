@@ -322,7 +322,7 @@ public sealed class PlayerWeapons : MonoBehaviour
             }
             return;
         }
-        nextShot = Time.time + d.ShotInterval;
+        nextShot = Time.time + d.ShotInterval / Mathf.Max(0.1f, PlayerModifiers.FireRate);
         if (burstLeft > 0) burstLeft--;
         if (!d.infiniteAmmo) slot.magazine--;
         Shoot(d);
@@ -349,7 +349,7 @@ public sealed class PlayerWeapons : MonoBehaviour
                 FireProjectile(d, eye, dir);
                 continue;
             }
-            ShotResult r = WeaponBallistics.Fire(d, gameObject, eye.position, dir);
+            ShotResult r = WeaponBallistics.Fire(d, gameObject, eye.position, dir, PlayerModifiers.Damage, PlayerModifiers.Headshot);
             if (p == 0) end = r.End;
             if (r.Hits > 0)
             {
@@ -453,7 +453,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         projectile.speed = d.projectileSpeed;
         projectile.gravity = d.projectileGravity;
         projectile.explosionRadius = d.explosionRadius;
-        projectile.damage = d.damage;
+        projectile.damage = d.damage * PlayerModifiers.Damage;
         projectile.force = d.force;
         projectile.radius = d.projectileSize * 0.5f;
         projectile.fuse = 0f;
@@ -544,7 +544,7 @@ public sealed class PlayerWeapons : MonoBehaviour
             if (!d.infiniteAmmo) slot.reserve--;
             roundPush = 1f;
             AudioService.Play2D(d.reloadInsertSound);
-            nextRoundAt = Time.time + d.reloadRoundSeconds;
+            nextRoundAt = Time.time + d.reloadRoundSeconds / ReloadSpeed;
             RefreshHud();
         }
         if (slot.magazine >= d.magazine || (slot.reserve <= 0 && !d.infiniteAmmo))
@@ -559,6 +559,8 @@ public sealed class PlayerWeapons : MonoBehaviour
         }
     }
 
+    private static float ReloadSpeed => Mathf.Max(0.1f, PlayerModifiers.ReloadSpeed);
+
     private void StartReload(Slot slot)
     {
         WeaponData d = slot.data;
@@ -567,11 +569,11 @@ public sealed class PlayerWeapons : MonoBehaviour
         burstLeft = 0;
         reloadWasEmpty = slot.magazine == 0;
         reloadStart = Time.time;
-        float duration = d.reloadSeconds + (reloadWasEmpty && d.reloadStyle == ReloadStyle.Magazine ? d.emptyReloadExtra : 0f);
+        float duration = (d.reloadSeconds + (reloadWasEmpty && d.reloadStyle == ReloadStyle.Magazine ? d.emptyReloadExtra : 0f)) / ReloadSpeed;
         reloadEnd = Time.time + duration;
-        insertAt = Time.time + d.reloadSeconds * 0.62f;
+        insertAt = Time.time + d.reloadSeconds * 0.62f / ReloadSpeed;
         insertPlayed = false;
-        nextRoundAt = Time.time + d.reloadSeconds;
+        nextRoundAt = Time.time + d.reloadSeconds / ReloadSpeed;
         AudioService.Play2D(d.reloadSound);
         HudController.SetAmmo(slot.magazine, slot.reserve, "DOLDURULUYOR");
     }
@@ -646,6 +648,7 @@ public sealed class PlayerWeapons : MonoBehaviour
             return;
         }
         float damage = knife != null ? (knifeHeavy ? knife.meleeHeavyDamage : knife.meleeDamage * (comboStep % 3 == 0 ? 1.4f : 1f)) : 35f;
+        damage *= PlayerModifiers.Knife * PlayerModifiers.Damage;
         var enemy = hit.collider.GetComponentInParent<EnemyBrain>();
         bool backstab = enemy != null && IsBackstab(enemy);
         if (backstab && knife != null) damage *= knife.backstabMultiplier;
@@ -714,7 +717,7 @@ public sealed class PlayerWeapons : MonoBehaviour
         g.speed = throwSpeed;
         g.gravity = -15f;
         g.explosionRadius = grenadeRadius;
-        g.damage = grenadeDamage;
+        g.damage = grenadeDamage * PlayerModifiers.Damage;
         g.force = 10f;
         g.radius = 0.09f;
         g.fuse = grenadeFuse;

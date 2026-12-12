@@ -35,6 +35,7 @@ public static class PlayerFactory
         root.AddComponent<Health>();
         root.AddComponent<PlayerVitals>();
         root.AddComponent<PlayerMedkits>();
+        root.AddComponent<PlayerReflex>();
         root.AddComponent<Interactor>().eye = camera.transform;
         root.AddComponent<PlayerAudio>();
         root.AddComponent<PlayerInventory>();

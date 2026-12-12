@@ -25,6 +25,9 @@ public sealed class HudController : MonoBehaviour
     public TextMeshProUGUI medkitText;
     [Tooltip("Fener pili göstergesi (fener pil kullanıyorsa görünür).")] public GameObject batteryRoot;
     public Image batteryFill;
+    [Tooltip("Refleks (yavaş çekim) göstergesi (oyuncuda refleks varsa görünür).")] public GameObject reflexRoot;
+    public Image reflexFill;
+    public TextMeshProUGUI reflexLabel;
     public GameObject ammoRoot;
     public TextMeshProUGUI ammoText;
     public GameObject objectiveRoot;
@@ -65,7 +68,8 @@ public sealed class HudController : MonoBehaviour
     private float damageAngle, pain, nextHeartbeat;
     private Transform markerTarget;
     private string interactKey = "F", healKey = "5";
-    private int medkitsShown = -1;
+    private int medkitsShown = -1, medkitMaxShown = -1;
+    private string reflexKey = "X";
 
     private void OnEnable()
     {
@@ -94,6 +98,14 @@ public sealed class HudController : MonoBehaviour
             if (!string.IsNullOrEmpty(display)) healKey = display.Split('|')[0].Trim();
         }
         if (medkitRoot != null) medkitRoot.SetActive(PlayerMedkits.Current != null);
+        if (reflexRoot != null) reflexRoot.SetActive(false);
+        InputAction reflex = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Reflex") : null;
+        if (reflex != null)
+        {
+            string display = reflex.GetBindingDisplayString();
+            if (!string.IsNullOrEmpty(display)) reflexKey = display.Split('|')[0].Trim();
+        }
+        if (reflexLabel != null) reflexLabel.text = $"REFLEKS <size=80%><color=#{ColorUtility.ToHtmlStringRGB(mutedColor)}>[{reflexKey}]</color></size>";
         if (toastGroup != null) toastGroup.alpha = 0f;
         if (subtitleGroup != null) subtitleGroup.alpha = 0f;
         if (damageArc != null) damageArc.color = UiBuild.WithAlpha(dangerColor, 0f);
@@ -435,12 +447,24 @@ public sealed class HudController : MonoBehaviour
     public static void SetMedkits(int count, int max)
     {
         HudController h = Current;
-        if (h == null || h.medkitText == null || count == h.medkitsShown) return;
+        if (h == null || h.medkitText == null || (count == h.medkitsShown && max == h.medkitMaxShown)) return;
         h.medkitsShown = count;
+        h.medkitMaxShown = max;
         if (h.medkitRoot != null) h.medkitRoot.SetActive(true);
         string key = $"<size=60%><color=#{ColorUtility.ToHtmlStringRGB(h.mutedColor)}>[{h.healKey}]</color></size>";
         string number = count > 0 ? count.ToString() : $"<color=#{ColorUtility.ToHtmlStringRGB(h.mutedColor)}>0</color>";
         h.medkitText.text = $"{key} {number}<size=60%>/{max}</size>";
+    }
+
+    /// <summary>The reflex meter (0..1) above the health bar; bright while reflex time runs.</summary>
+    public static void SetReflex(float charge, bool active)
+    {
+        HudController h = Current;
+        if (h == null || h.reflexFill == null) return;
+        if (h.reflexRoot != null && !h.reflexRoot.activeSelf) h.reflexRoot.SetActive(true);
+        if (Mathf.Abs(h.reflexFill.fillAmount - charge) > 0.004f) h.reflexFill.fillAmount = charge;
+        Color tint = active ? Color.Lerp(h.accentColor, Color.white, 0.35f) : charge >= 0.999f ? h.accentColor : UiBuild.Darken(h.accentColor, 0.6f);
+        if (h.reflexFill.color != tint) h.reflexFill.color = tint;
     }
 
     public static void SetSlots(string text)

@@ -33,6 +33,8 @@ public sealed class Health : MonoBehaviour, IDamageable
     /// <summary>(current, maximum) after any change.</summary>
     public event Action<float, float> Changed;
     public event Action<DamageInfo> Died;
+    /// <summary>A blow that would have killed was survived by spending an extra life.</summary>
+    public event Action Revived;
 
     public float Current { get { EnsureInit(); return current; } }
     public bool Alive => Current > 0f;
@@ -40,6 +42,10 @@ public sealed class Health : MonoBehaviour, IDamageable
     public DamageInfo LastDamage { get; private set; }
     /// <summary>When true, damage is ignored (cheats, cutscenes).</summary>
     public bool Invincible { get; set; }
+    /// <summary>Multiplies all damage taken (the player's run upgrades set it; 1 = normal).</summary>
+    public float IncomingScale { get; set; } = 1f;
+    /// <summary>Times a killing blow is survived (back up at half health instead).</summary>
+    public int ExtraLives { get; set; }
 
     private float current;
     private bool initialized;
@@ -66,7 +72,7 @@ public sealed class Health : MonoBehaviour, IDamageable
         EnsureInit();
         if (!Alive || Invincible || !(info.Amount > 0f) || float.IsInfinity(info.Amount)) return 0f;
         if (invulnerability > 0f && Time.time - lastDamageTime < invulnerability) return 0f;
-        float applied = Mathf.Min(current, info.Amount * MultiplierFor(info.Type));
+        float applied = Mathf.Min(current, info.Amount * MultiplierFor(info.Type) * IncomingScale);
         if (applied <= 0f) return 0f;
 
         current -= applied;
@@ -76,6 +82,14 @@ public sealed class Health : MonoBehaviour, IDamageable
         Damaged?.Invoke(info);
         onDamaged.Invoke();
         Changed?.Invoke(current, maximum);
+        if (current <= 0f && ExtraLives > 0)
+        {
+            ExtraLives--;
+            current = maximum * 0.5f;
+            Changed?.Invoke(current, maximum);
+            Revived?.Invoke();
+            return applied;
+        }
         if (current <= 0f)
         {
             current = 0f;
@@ -113,10 +127,13 @@ public sealed class Health : MonoBehaviour, IDamageable
         Invincible = false;
         float savedInvulnerability = invulnerability;
         invulnerability = 0f;
-        ApplyDamage(new DamageInfo(current / Mathf.Max(0.0001f, MultiplierFor(DamageType.Generic)) + 1f,
+        int lives = ExtraLives;
+        ExtraLives = 0;
+        ApplyDamage(new DamageInfo(current / Mathf.Max(0.0001f, MultiplierFor(DamageType.Generic) * IncomingScale) + 1f,
             DamageType.Generic, source, transform.position, Vector3.zero));
         invulnerability = savedInvulnerability;
         Invincible = wasInvincible;
+        ExtraLives = lives;
     }
 
     public float MultiplierFor(DamageType type)

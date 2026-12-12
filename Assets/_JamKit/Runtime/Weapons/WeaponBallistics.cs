@@ -23,7 +23,7 @@ public static class WeaponBallistics
     private static readonly RaycastHit[] buffer = new RaycastHit[24];
     private static readonly HashSet<object> damaged = new HashSet<object>();
 
-    public static ShotResult Fire(WeaponData d, GameObject shooter, Vector3 origin, Vector3 direction, float damageScale = 1f)
+    public static ShotResult Fire(WeaponData d, GameObject shooter, Vector3 origin, Vector3 direction, float damageScale = 1f, float headshotScale = 1f)
     {
         var result = new ShotResult { End = origin + direction * d.range };
         damaged.Clear();
@@ -55,7 +55,7 @@ public static class WeaponBallistics
             if (target != null)
             {
                 bool weak = hit.collider.TryGetComponent(out Hitbox box) && box.weakPoint;
-                var info = new DamageInfo(damage * d.FalloffAt(distance) * (weak ? d.headshotMultiplier : 1f), DamageType.Bullet,
+                var info = new DamageInfo(damage * d.FalloffAt(distance) * (weak ? d.headshotMultiplier * headshotScale : 1f), DamageType.Bullet,
                     shooter, hit.point, direction, d.force)
                 {
                     Stagger = d.stagger,

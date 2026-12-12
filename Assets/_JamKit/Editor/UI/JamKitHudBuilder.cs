@@ -161,8 +161,17 @@ public static class JamKitHudBuilder
         Icon(medkitRoot, "UI_Ikon_Can", accent);
         hud.medkitText = UiBuild.Text(UiBuild.Rect(medkitRoot, "Sayi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-24f, 0f)), font, "[5] 0/3", 30f, text, TextAlignmentOptions.Center);
 
-        // Flashlight battery (above health, only while the player has a battery flashlight).
-        RectTransform batteryRoot = UiBuild.Rect(t, "Fener", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 116f), new Vector2(380f, 36f));
+        // Reflex meter (above health, only when the player has reflex time).
+        RectTransform reflexRoot = UiBuild.Rect(t, "Refleks", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 116f), new Vector2(380f, 36f));
+        hud.reflexRoot = reflexRoot.gameObject;
+        UiBuild.Image(reflexRoot, white, panel);
+        hud.reflexLabel = UiBuild.Text(UiBuild.Rect(reflexRoot, "Etiket", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(140f, 30f)), font, "REFLEKS [X]", 18f, UiBuild.WithAlpha(text, 0.8f), TextAlignmentOptions.Left);
+        RectTransform reflexBack = UiBuild.Rect(reflexRoot, "CubukArka", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(156f, 0f), new Vector2(208f, 8f));
+        UiBuild.Image(reflexBack, white, UiBuild.Darken(text, 0.25f));
+        hud.reflexFill = UiBuild.Filled(UiBuild.Stretch(reflexBack, "Cubuk"), white, accent, Image.FillMethod.Horizontal);
+
+        // Flashlight battery (above the reflex meter, only while the player has a battery flashlight).
+        RectTransform batteryRoot = UiBuild.Rect(t, "Fener", Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(48f, 158f), new Vector2(380f, 36f));
         hud.batteryRoot = batteryRoot.gameObject;
         UiBuild.Image(batteryRoot, white, panel);
         Icon(batteryRoot, "UI_Ikon_Fener", text);

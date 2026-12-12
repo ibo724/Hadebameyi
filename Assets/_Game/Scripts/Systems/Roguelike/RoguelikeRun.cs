@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 
 /// <summary>
-/// What a roguelike run carries from one level to the next: the level number, the picked upgrades
-/// and the weapons with their ammo. Lives in statics so it survives scene loads; a lost run resets it.
+/// What a roguelike run carries from one level to the next: the level number, the picked upgrades,
+/// the weapons with their ammo, the carried medkits and the run's tally (kills, time). Lives in statics
+/// so it survives scene loads; a lost run resets it.
 /// </summary>
 public static class RoguelikeRun
 {
@@ -24,6 +25,21 @@ public static class RoguelikeRun
     public static int Grenades { get; set; } = -1;
     /// <summary>Names of the picked cards, for the summary line.</summary>
     public static readonly List<string> Picked = new List<string>();
+    /// <summary>How many times each perk (RoguelikePerks id) was picked.</summary>
+    public static readonly Dictionary<string, int> Stacks = new Dictionary<string, int>();
+    /// <summary>Killing blows still to survive (the "İkinci şans" card).</summary>
+    public static int ExtraLives { get; set; }
+    /// <summary>Medkits at the end of the last level; -1 on a fresh run.</summary>
+    public static int Medkits { get; set; } = -1;
+    /// <summary>Medkits a card gave, put in the pocket at the next level's start.</summary>
+    public static int FreeMedkits { get; set; }
+
+    // The run's tally, for the end screen.
+    public static int Kills { get; set; }
+    public static int Headshots { get; set; }
+    public static int Elites { get; set; }
+    /// <summary>Play time of the finished levels (the current one is GameLoop.RunTime).</summary>
+    public static float Seconds { get; set; }
 
     public static void Reset()
     {
@@ -33,6 +49,13 @@ public static class RoguelikeRun
         Weapons.Clear();
         Grenades = -1;
         Picked.Clear();
+        Stacks.Clear();
+        ExtraLives = 0;
+        Medkits = -1;
+        FreeMedkits = 0;
+        Kills = Headshots = Elites = 0;
+        Seconds = 0f;
+        PlayerModifiers.Reset();
     }
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -207,6 +207,7 @@ GameObject:
   - component: {fileID: 8586848764617318970}
   - component: {fileID: 9059937694330591404}
   - component: {fileID: 1267544978727306700}
+  - component: {fileID: 9131033145569034868}
   m_Layer: 12
   m_Name: Player_FPS
   m_TagString: Untagged
@@ -467,3 +468,23 @@ MonoBehaviour:
   startCount: 0
   useCooldown: 0.5
   useSound: {fileID: 11400000, guid: eed860be798275f43820d67600baa320, type: 2}
+--- !u!114 &9131033145569034868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c70698db49e32fa449a267996500db2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerReflex
+  timeScale: 0.35
+  duration: 5
+  rechargeSeconds: 45
+  killCharge: 0.12
+  minimumToStart: 0.2
+  playerSpeed: 1.6
+  startSound: {fileID: 11400000, guid: 3102136ef0e07eb41ad7e406276fe548, type: 2}
+  endSound: {fileID: 11400000, guid: fc4cd24cbfe73e742a33009d68ed0c62, type: 2}
