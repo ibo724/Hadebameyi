@@ -14,3 +14,5 @@ Sahne oluşturuldukça bu tabloyu güncelle.
 |---|---|---|
 | (örnek) `MainMenu.unity` | Takım lideri | |
 | (örnek) `Level01.unity` | Level designer | |
+| `BatuhanSahne1.unity` | Batuhan (level designer) | Roguelike levelinin kaynağı |
+| `Sandbox/Roguelike_Deneme.unity` | Takım lideri | Üretilir: **Tools → Hadebameyi → Roguelike → Deneme sahnesini Batu'nun levelinden kur**. Elle düzenleme; BatuhanSahne1 değişince yeniden kur. |
