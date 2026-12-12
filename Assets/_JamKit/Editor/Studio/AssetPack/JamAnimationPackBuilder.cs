@@ -1786,8 +1786,8 @@ public static class JamAnimationPackBuilder
         JamKitEditorUtil.EnsureFolder(LandmarkPrefabsFolder);
         var specs = new (string model, string prefab, LDRoleType? role, SurfaceType surf, string colMode)[]
         {
-            ("SM_YIS_SuKulesi", "AP_YIS_SuKulesi", LDRoleType.YerIsareti, SurfaceType.Metal, "box"),
-            ("SM_YIS_AntenKulesi", "AP_YIS_AntenKulesi", LDRoleType.YerIsareti, SurfaceType.Metal, "box"),
+            ("SM_YIS_SuKulesi", "AP_YIS_SuKulesi", LDRoleType.YerIsareti, SurfaceType.Metal, "mesh"),
+            ("SM_YIS_AntenKulesi", "AP_YIS_AntenKulesi", LDRoleType.YerIsareti, SurfaceType.Metal, "mesh"),
             ("SM_YIS_HeykelKaide", "AP_YIS_HeykelKaide", LDRoleType.YerIsareti, SurfaceType.Concrete, "box"),
             ("SM_YIS_TabelaKemeri_4m", "AP_YIS_TabelaKemeri_4m", LDRoleType.YerIsareti, SurfaceType.Metal, "arch4m"),
             ("SM_ARC_TirmanmaMerdiveni_4m", "AP_ARC_TirmanmaMerdiveni_4m", null, SurfaceType.Metal, "box"),
@@ -1842,6 +1842,11 @@ public static class JamAnimationPackBuilder
                     var bx = ramp.AddComponent<BoxCollider>();
                     bx.center = new Vector3(0f, -0.10f, 0f);
                     bx.size = new Vector3(2.0f, 0.20f, len);
+                }
+                else if (sp.colMode == "mesh")
+                {
+                    // Open frames (towers on legs): bullets and sight pass between the legs and struts.
+                    root.AddComponent<MeshCollider>().sharedMesh = d.mesh;
                 }
                 else if (sp.colMode == "capsule")
                 {
