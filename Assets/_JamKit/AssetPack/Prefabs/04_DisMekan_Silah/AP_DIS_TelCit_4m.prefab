@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6221349924603375615}
   - component: {fileID: 7713750748489473639}
   - component: {fileID: 2471775168383372554}
-  - component: {fileID: 7090477953887790956}
+  - component: {fileID: 7591047341717825083}
   m_Layer: 0
   m_Name: AP_DIS_TelCit_4m
   m_TagString: Untagged
@@ -122,8 +122,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: JamKit::Surface
   type: 1
---- !u!65 &7090477953887790956
-BoxCollider:
+--- !u!64 &7591047341717825083
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -140,6 +140,7 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 4.0000076, y: 2.5922353, z: 0.34015673}
-  m_Center: {x: 2, y: 1.2961137, z: 0.070074454}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -1442464111395946676, guid: 32dbdbf48850d384cb4c8e3d36c7b260, type: 3}

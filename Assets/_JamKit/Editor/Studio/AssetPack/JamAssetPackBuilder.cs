@@ -129,7 +129,7 @@ public static class JamAssetPackBuilder
             Spec("04_DisMekan_Silah", "SM_DIS_Kaya_Kucuk", "AP_DIS_Kaya_Kucuk", null, SurfaceType.Concrete, ColliderMode.MeshBoundsBox),
             Spec("04_DisMekan_Silah", "SM_DIS_Bank", "AP_DIS_Bank", null, SurfaceType.Wood, ColliderMode.MeshBoundsBox),
             Spec("04_DisMekan_Silah", "SM_DIS_CopKonteyneri", "AP_DIS_CopKonteyneri", LDRoleType.AlcakSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
-            Spec("04_DisMekan_Silah", "SM_DIS_TelCit_4m", "AP_DIS_TelCit_4m", LDRoleType.Duvar, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("04_DisMekan_Silah", "SM_DIS_TelCit_4m", "AP_DIS_TelCit_4m", LDRoleType.Duvar, SurfaceType.Metal, ColliderMode.MeshExact),
             Spec("04_DisMekan_Silah", "SM_DIS_Kulube", "AP_DIS_Kulube", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.GuardBooth),
             Spec("04_DisMekan_Silah", "SM_WPN_Tabanca", "AP_WPN_Tabanca", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("04_DisMekan_Silah", "SM_WPN_Tufek", "AP_WPN_Tufek", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
@@ -1326,7 +1326,7 @@ public static class JamAssetPackBuilder
                 AddVanColliders(root, b);
                 return;
             case ColliderMode.MeshExact:
-                // Open shelves: bullets and sight pass through the gaps between the boards.
+                // Open shelves, railings and bar fences: bullets and sight pass through the gaps.
                 root.AddComponent<MeshCollider>().sharedMesh = root.GetComponent<MeshFilter>().sharedMesh;
                 return;
         }
