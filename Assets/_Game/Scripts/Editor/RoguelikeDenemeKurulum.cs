@@ -96,7 +96,7 @@ public static class RoguelikeDenemeKurulum
         var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f}, new[]{-6f,-19f} });
         var hBina = fight(r1t, "Bina_Hucumcu", new[] { new[]{-10f,13f}, new[]{-16f,6f}, new[]{-21f,-28f}, new[]{-15f,3f}, new[]{-6f,-28f} });
         // Batu's walled-off yard (x -11..1, z 2..12) is opened from the east (below) and holds a squad of its own.
-        var yAvlu = fightAt(r1t, "Bina_Avlu", new[] { new Vector3(-8f, 0.25f, 6f), new Vector3(-4f, 0.25f, 9.5f), new Vector3(-9f, 0.25f, 10f), new Vector3(-3f, 0.25f, 4.5f), new Vector3(-6f, 0.25f, 3.5f) }, new Vector3(4f, 0.25f, 8f));
+        var yAvlu = fightAt(r1t, "Bina_Avlu", new[] { new Vector3(-8f, 0.25f, 5.5f), new Vector3(-3.5f, 0.25f, 8.2f), new Vector3(-9.6f, 0.25f, 9.6f), new Vector3(-2.5f, 0.25f, 4.2f), new Vector3(-6f, 0.25f, 3.5f) }, new Vector3(4f, 0.25f, 8f));
         r1.groups = new[] {
             new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), mix = new[] { E("Sicrayan"), E("Bombaci") }, counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
             new RoguelikeRoom.Group { encounter = hBina, enemy = E("Hucumcu"), counts = new[] { 1, 2, 2, 3, 3 }, elite = E("Kosucu"), elites = new[] { 0, 0, 0, 1, 1 } },
@@ -322,6 +322,9 @@ public static class RoguelikeDenemeKurulum
         }
         Physics.SyncTransforms();
 
+        // The warehouse building gets a roof, lights and cover (it was bare yards under the sky).
+        sb.Append(DressWarehouse(scene));
+
         // Shelves: all 11 were the same model with the same boxes. Each keeps its frame and gets its own
         // random load (seeded, so a rebuild gives the same level); bullets pass through the gaps.
         sb.AppendLine("raf=" + VaryShelves(scene));
@@ -375,6 +378,132 @@ public static class RoguelikeDenemeKurulum
     }
 
     private static float Flat(Vector3 p, float x, float z) => new Vector2(p.x - x, p.z - z).sqrMagnitude;
+
+    /// <summary>
+    /// Batu's warehouse building read as bare walled yards under the open sky. Its hall (x -24..10,
+    /// z -29..-8) and west wing (x -32..-23, z -16..9) get a grated roof on beams with strip lights, the
+    /// hall, the wing and the opened yard get shelves, pallets, crates and a container for cover, and the
+    /// pieces that floated in the air go. Run before VaryShelves so the new shelves get their own loads.
+    /// </summary>
+    internal static string DressWarehouse(UnityEngine.SceneManagement.Scene scene)
+    {
+        var sb = new System.Text.StringBuilder();
+        var root = new GameObject("Depo_Duzeni").transform;
+        System.Func<string, Transform, Vector3, float, GameObject> put = (path, parent, pos, yaw) =>
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_JamKit/AssetPack/Prefabs/" + path + ".prefab");
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            g.transform.SetParent(parent, false);
+            g.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            return g;
+        };
+        System.Func<string, Transform> group = n => { var t = new GameObject(n).transform; t.SetParent(root, false); return t; };
+
+        // Floating leftovers: four low covers 1 m above their twins, a wall piece standing on nothing.
+        int removed = 0;
+        foreach (var t in GameObject.Find("Siperler_Esyalar").transform.Cast<Transform>()
+                     .Where(t => t.name.StartsWith("AP_SPR_Alcak_L") && t.GetComponentInChildren<Renderer>().bounds.min.y > 2f).ToList())
+        { Object.DestroyImmediate(t.gameObject); removed++; }
+        foreach (var w in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)
+                     .Where(c => c.name.StartsWith("AP_DVR_Ic_Duz_2m") && c.bounds.min.y > 3f && Flat(c.bounds.center, 0f, -10f) < 1f).Select(c => c.gameObject).ToList())
+        { Object.DestroyImmediate(w); removed++; }
+        sb.AppendLine("havada duran parca silindi=" + removed);
+
+        // Roof: grating tiles on the wall tops, beams under every seam across the short side.
+        const float top = 3.75f, beamDepth = 0.55f;
+        var roof = group("Cati_Izgara");
+        int tiles = 0, beams = 0;
+        foreach (var (x0, z0, x1, z1) in new[] { (-24f, -29f, 10f, -8f), (-32f, -16f, -23f, 9.2f) })
+        {
+            for (float x = x0; x < x1 - 0.01f; x += 4f)
+                for (float z = z0; z < z1 - 0.01f; z += 4f)
+                {
+                    var g = put("10_YerIsareti_Detay/AP_ARC_TavanIzgara_4x4", roof, new Vector3(x, top, z), 0f);
+                    g.transform.localScale = new Vector3(Mathf.Min(4f, x1 - x) / 4f, 1f, Mathf.Min(4f, z1 - z) / 4f);
+                    tiles++;
+                }
+            bool alongZ = x1 - x0 > z1 - z0;
+            float a0 = alongZ ? x0 : z0, a1 = alongZ ? x1 : z1, b0 = alongZ ? z0 : x0, b1 = alongZ ? z1 : x1;
+            for (float a = a0 + 4f; a < a1 - 0.5f; a += 4f)
+                for (float b = b0; b < b1 - 0.01f; b += 4f)
+                {
+                    var at = alongZ ? new Vector3(a, top, b) : new Vector3(b, top, a);
+                    var g = put("01_Mimari/AP_TVN_Kiris_4m", roof, at, alongZ ? -90f : 0f);
+                    g.transform.localScale = new Vector3(Mathf.Min(4f, b1 - b) / 4f, 1f, 1f);
+                    beams++;
+                }
+        }
+        sb.AppendLine("cati izgara=" + tiles + " kiris=" + beams);
+
+        // Strip lights hang from the beams (hall beams run along z at x = -20, -16, ..., 8; the wing's
+        // along x at z = -12, -8, ..., 8); none over the shelves. One in the wing flickers.
+        var lamps = group("Tavan_Lambalari");
+        foreach (var (x, z, alongZ) in new[] { (-20f, -27f, true), (-12f, -20.5f, true), (-4f, -27f, true), (4f, -18f, true),
+                                               (-16f, -12f, true), (0f, -11.5f, true), (-27.5f, -12f, false), (-27.5f, -4f, false) })
+        {
+            var g = put("03_Ofis_Etkilesim/AP_ISK_TavanFloresan", lamps, new Vector3(x, top - beamDepth, z), alongZ ? 90f : 0f);
+            var li = new GameObject("Isik").AddComponent<Light>();
+            li.transform.SetParent(g.transform, false);
+            li.transform.localPosition = new Vector3(0f, -0.3f, 0f);
+            li.type = LightType.Point;
+            li.range = 9f;
+            li.intensity = 2.5f;
+            li.color = new Color(1f, 0.95f, 0.85f);
+            li.shadows = LightShadows.None;
+        }
+        put("05_Etkilesimli_Hazir/Pref_AP_TavanLambasi_Arizali", lamps, new Vector3(-27.5f, top - beamDepth, 4f), 0f);
+
+        // Cover and clutter (floor at 0.25). Clear of every spawn point and at least 1.5 m lanes.
+        const float y = 0.25f;
+        var hall = group("Salon_Esyalari");
+        // South lane along the south wall: pallets two high, a big crate, a hand truck.
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", hall, new Vector3(-16f, y, -28.1f), 0f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", hall, new Vector3(-16f, y + 1.09f, -28.1f), 8f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", hall, new Vector3(-14.6f, y, -28.1f), -4f);
+        put("13_Istek_Kutuphane/AP_KSA_Kasa_2", hall, new Vector3(-10.5f, y, -27.6f), 10f);
+        put("10_YerIsareti_Detay/AP_DTL_ElArabasi", hall, new Vector3(-12.6f, y, -27.2f), 30f);
+        // By the south door: a forklift beside the container, so the first steps in have cover.
+        put("02_Siper_Endustriyel/AP_FRK_Forklift", hall, new Vector3(1.2f, y, -24.6f), 90f);
+        // North lane: a crate stack at its west end.
+        put("13_Istek_Kutuphane/AP_KSA_Yigin_2Kat", hall, new Vector3(-21.5f, y, -21.3f), 0f);
+        put("02_Siper_Endustriyel/AP_KSA_Uzun_2x1x1", hall, new Vector3(-17.5f, y, -20.4f), 90f);
+        // West floor: an island of two shelves and a crate pair.
+        put("02_Siper_Endustriyel/AP_RAF_Depo_3m_Y3.5", hall, new Vector3(-19f, y, -12f), 0f);
+        put("02_Siper_Endustriyel/AP_RAF_Depo_3m_Y3.5", hall, new Vector3(-15.9f, y, -12f), 0f);
+        put("13_Istek_Kutuphane/AP_KSA_Kasa_2", hall, new Vector3(-16.5f, y, -16f), -12f);
+        put("02_Siper_Endustriyel/AP_KSA_Kasa_1m", hall, new Vector3(-15f, y, -15.2f), 20f);
+        put("10_YerIsareti_Detay/AP_DTL_KabloMakarasi", hall, new Vector3(-2f, y, -22f), 70f);
+
+        var wing = group("BatiKanat_Esyalari");
+        // Shelves along the west wall, a container in the middle of the north half, pallets and crates.
+        foreach (float z in new[] { -9f, -5.9f, 3f, 6.1f })
+            put("02_Siper_Endustriyel/AP_RAF_Depo_3m_Y3.5", wing, new Vector3(-31.1f, y, z), 90f);
+        put("02_Siper_Endustriyel/AP_KNT_Konteyner_6m", wing, new Vector3(-26.5f, y, 4f), 90f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", wing, new Vector3(-30.8f, y, -14.8f), 0f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", wing, new Vector3(-29.5f, y, -14.8f), 6f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", wing, new Vector3(-30.1f, y + 1.09f, -14.8f), -5f);
+        put("13_Istek_Kutuphane/AP_KSA_Yigin_2Kat", wing, new Vector3(-27f, y, -7.5f), 15f);
+        put("02_Siper_Endustriyel/AP_KSA_Kasa_1m", wing, new Vector3(-25.8f, y, -6.9f), -10f);
+        put("13_Istek_Kutuphane/AP_VRL_Grup_3", wing, new Vector3(-30.9f, y, -1.5f), 90f);
+        put("10_YerIsareti_Detay/AP_DTL_AletArabasi", wing, new Vector3(-24.4f, y, 7.8f), 180f);
+
+        var yard = group("Avlu_Esyalari");
+        // The opened yard is a loading yard: a container along its north wall, pallets, sandbags facing
+        // the way in from the east, barrels and a crate stack in the corners.
+        put("02_Siper_Endustriyel/AP_KNT_Konteyner_6m", yard, new Vector3(-5.5f, y, 10.45f), 0f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", yard, new Vector3(-6.5f, y, 7.2f), 0f);
+        put("02_Siper_Endustriyel/AP_PLT_Palet_Yuklu", yard, new Vector3(-6.5f, y + 1.09f, 7.2f), 7f);
+        put("02_Siper_Endustriyel/AP_SPR_KumTorbasi_2m", yard, new Vector3(-3.5f, y, 6.2f), 90f);
+        put("13_Istek_Kutuphane/AP_VRL_Grup_3", yard, new Vector3(-10.2f, y, 3f), 0f);
+        put("13_Istek_Kutuphane/AP_KSA_Yigin_2Kat", yard, new Vector3(-1.2f, y, 11f), 0f);
+        put("02_Siper_Endustriyel/AP_KSA_Kasa_1m", yard, new Vector3(-9.8f, y, 6.8f), 25f);
+
+        // Fire extinguishers by the doors and corners: small, but they say "building".
+        foreach (var (x, z, yaw) in new[] { (-23.6f, -28.6f, 0f), (9.6f, -28.4f, 0f), (-31.6f, -15.6f, 90f), (-31.6f, 8.8f, 90f) })
+            put("10_YerIsareti_Detay/AP_DTL_YanginTupu", hall, new Vector3(x, y, z), yaw);
+        Physics.SyncTransforms();
+        return sb.ToString();
+    }
 
     /// <summary>
     /// Every AP_RAF_Depo shelf loses its baked-in boxes (the frame mesh keeps the first three sub-meshes:
