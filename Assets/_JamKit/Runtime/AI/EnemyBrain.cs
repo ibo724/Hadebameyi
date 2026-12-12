@@ -77,7 +77,7 @@ public sealed class EnemyBrain : MonoBehaviour
     private LDCoverPoint cover;
     private Projectile threat;
     private LineRenderer tracer, laser;
-    private GameObject flash;
+    private GameObject flash, heldGun;
     private float tracerUntil, flashUntil, nextWhiz;
     private Coroutine burstRoutine;
     private EnemyAbility[] abilities = new EnemyAbility[0];
@@ -116,7 +116,39 @@ public sealed class EnemyBrain : MonoBehaviour
         }
         tracer = Line("Iz", 0.025f, new Color(1f, 0.45f, 0.3f));
         if (D.aimTime > 0f) laser = Line("Lazer", 0.03f, D.laserColor * 4f); // HDR: glows under bloom
+        HoldWeapon();
         if (D.attack == EnemyAttack.Hitscan) flash = MuzzleFlash();
+    }
+
+    /// <summary>
+    /// Carries a player weapon's model (WeaponData.model) in place of the kit's stand-in gun. Both share
+    /// the grip at the origin and the barrel along +Z, so the model drops into the same hand.
+    /// </summary>
+    private void HoldWeapon()
+    {
+        if (D.weapon == null || D.weapon.model == null || muzzle == null || muzzle == eye || muzzle.parent == null) return;
+        Transform hand = muzzle.parent;
+        Transform standIn = hand.Find("Model");
+        if (standIn != null) standIn.gameObject.SetActive(false);
+        GameObject gun = Instantiate(D.weapon.model, hand, false);
+        gun.name = "Silah_" + D.weapon.name;
+        foreach (Collider c in gun.GetComponentsInChildren<Collider>(true)) Destroy(c);
+        foreach (MonoBehaviour b in gun.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(b);
+        foreach (Transform t in gun.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = hand.gameObject.layer;
+        muzzle.localPosition = D.weapon.muzzlePoint;
+        heldGun = gun;
+    }
+
+    /// <summary>The weapon falls where the hand was: a full magazine, no spare rounds.</summary>
+    private void DropWeapon()
+    {
+        if (D.weapon == null || !D.dropsWeapon || D.weapon.melee) return;
+        Vector3 at = muzzle != null && muzzle != eye && muzzle.parent != null ? muzzle.parent.position : transform.position + Vector3.up;
+        if (Physics.Raycast(at + Vector3.up * 0.2f, Vector3.down, out RaycastHit ground, 4f, GameLayers.SightMask, QueryTriggerInteraction.Ignore))
+            at = ground.point;
+        if (heldGun != null) heldGun.SetActive(false);
+        else if (muzzle != null && muzzle.parent != null && muzzle.parent.Find("Model") is Transform standIn) standIn.gameObject.SetActive(false);
+        Pickup.SpawnWeapon(D.weapon, at, D.weapon.magazine, 0);
     }
 
     private LineRenderer Line(string name, float width, Color color)
@@ -1470,6 +1502,7 @@ public sealed class EnemyBrain : MonoBehaviour
             NoiseSystem.Emit(transform.position, 30f, gameObject);
         }
         if (dropOnDeath != null) Instantiate(dropOnDeath, transform.position + Vector3.up * 0.5f, Quaternion.identity);
+        DropWeapon();
         onDeath.Invoke();
         if (body != null)
         {

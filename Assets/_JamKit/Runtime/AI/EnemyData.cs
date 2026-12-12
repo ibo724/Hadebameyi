@@ -49,6 +49,9 @@ public sealed class EnemyData : ScriptableObject
     [DisplayLabel("Haykırış: dipçik")] public string barkBash = "Çekil!";
 
     [Header("Saldırı")]
+    [DisplayLabel("Silahı")] [Tooltip("Elindeki silah (oyuncunun silahlarından): elinde onun modeli görünür, ölünce yere düşer. Atış değerleri yine aşağıdakiler. Boşsa kitin kendi modeli.")]
+    public WeaponData weapon;
+    [DisplayLabel("Silahı düşürür")] [Tooltip("Ölünce silahı yere düşer: şarjörü dolu, yedek mermisi yok.")] public bool dropsWeapon = true;
     [DisplayLabel("Saldırı türü")] public EnemyAttack attack = EnemyAttack.Hitscan;
     [DisplayLabel("Saldırı menzili")] [Min(1f)] public float attackRange = 16f;
     [DisplayLabel("Tercih edilen mesafe")] [Min(0f), Tooltip("Durmayı tercih ettiği uzaklık (m).")] public float preferredRange = 9f;

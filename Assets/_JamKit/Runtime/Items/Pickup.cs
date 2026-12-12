@@ -46,6 +46,32 @@ public sealed class Pickup : MonoBehaviour, IInteractable
 
     public float HoldSeconds => 0f;
 
+    /// <summary>
+    /// A weapon lying on the ground (an enemy's, when it dies): walk over it to take it with the given
+    /// magazine and spare rounds; already carried, it gives that many rounds instead.
+    /// </summary>
+    public static Pickup SpawnWeapon(WeaponData weapon, Vector3 ground, int magazine, int reserve)
+    {
+        if (weapon == null) return null;
+        var root = new GameObject("Yerdeki_" + weapon.name) { layer = GameLayers.Pickup };
+        root.transform.position = ground;
+        var shown = new GameObject("Gorsel") { layer = GameLayers.Pickup }.transform;
+        shown.SetParent(root.transform, false);
+        shown.localPosition = new Vector3(0f, 0.45f, 0f);
+        var trigger = root.AddComponent<SphereCollider>();
+        trigger.center = shown.localPosition;
+        trigger.radius = 0.6f;
+        trigger.isTrigger = true;
+        var pickup = root.AddComponent<Pickup>();
+        pickup.kind = PickupKind.Weapon;
+        pickup.weapon = weapon;
+        pickup.weaponMagazine = magazine;
+        pickup.weaponReserve = reserve;
+        pickup.visual = shown;
+        pickup.sound = weapon.equipSound;
+        return pickup;
+    }
+
     private void Awake()
     {
         if (visual == null && transform.childCount > 0) visual = transform.GetChild(0);
