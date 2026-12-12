@@ -387,17 +387,11 @@ public sealed class RoguelikeLevel : MonoBehaviour
         if (kits != null && RoguelikeRun.Medkits > 0) kits.Add(RoguelikeRun.Medkits);
         PlayerWeapons weapons = PlayerWeapons.Current;
         if (weapons == null) return;
+        // The carried guns replace the starting loadout, in their order: a swapped-out starting gun stays gone.
+        var carried = new List<PlayerWeapons.Slot>();
         foreach (RoguelikeRun.SavedWeapon saved in RoguelikeRun.Weapons)
-        {
-            if (saved.data == null) continue;
-            if (!weapons.Owns(saved.data) && !weapons.Give(saved.data)) weapons.Swap(saved.data);
-            foreach (PlayerWeapons.Slot slot in weapons.Slots)
-            {
-                if (slot.data != saved.data) continue;
-                slot.magazine = saved.magazine;
-                slot.reserve = saved.reserve;
-            }
-        }
+            if (saved.data != null) carried.Add(new PlayerWeapons.Slot { data = saved.data, magazine = saved.magazine, reserve = saved.reserve });
+        if (carried.Count > 0) weapons.SetSlots(carried, RoguelikeRun.ActiveWeapon);
         if (RoguelikeRun.Grenades >= 0) weapons.grenades = RoguelikeRun.Grenades;
         if (RoguelikeRun.StartGrenades > 0) weapons.grenades = Mathf.Min(weapons.maxGrenades, weapons.grenades + RoguelikeRun.StartGrenades);
         RoguelikeRun.StartGrenades = 0;
@@ -420,8 +414,12 @@ public sealed class RoguelikeLevel : MonoBehaviour
         RoguelikeRun.Weapons.Clear();
         PlayerWeapons weapons = PlayerWeapons.Current;
         if (weapons == null) return;
-        foreach (PlayerWeapons.Slot slot in weapons.Slots)
+        for (int i = 0; i < weapons.Slots.Count; i++)
+        {
+            PlayerWeapons.Slot slot = weapons.Slots[i];
             RoguelikeRun.Weapons.Add(new RoguelikeRun.SavedWeapon { data = slot.data, magazine = slot.magazine, reserve = slot.reserve });
+            if (slot == weapons.Active) RoguelikeRun.ActiveWeapon = i;
+        }
         RoguelikeRun.Grenades = weapons.grenades;
     }
 

@@ -175,6 +175,29 @@ public sealed class PlayerWeapons : MonoBehaviour
         return dropped;
     }
 
+    /// <summary>
+    /// Replaces every carried gun, in order, with its ammo (a new level that carries the last one's weapons over;
+    /// the starting loadout does not come back). 'active' is the slot in hand.
+    /// </summary>
+    public void SetSlots(IEnumerable<Slot> carried, int active = 0)
+    {
+        slots.Clear();
+        foreach (Slot s in carried)
+        {
+            if (s == null || s.data == null || s.data.melee || Owns(s.data) || IsFull) continue;
+            slots.Add(new Slot { data = s.data, magazine = Mathf.Max(0, s.magazine), reserve = Mathf.Max(0, s.reserve) });
+        }
+        int at = slots.Count == 0 ? -1 : Mathf.Clamp(active, 0, slots.Count - 1);
+        if (at >= 0 && view != null && view.Ready)
+        {
+            Equip(at);
+            return;
+        }
+        index = at;
+        if (at < 0 && view != null && view.Ready) view.SetWeapon(null, knife);
+        RefreshHud();
+    }
+
     public bool AddAmmo(WeaponData data, int amount)
     {
         foreach (Slot s in slots)

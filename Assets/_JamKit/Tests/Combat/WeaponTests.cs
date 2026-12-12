@@ -145,6 +145,32 @@ public sealed class WeaponTests
     }
 
     [Test]
+    public void SetSlots_ReplacesTheLoadout_KeepsOrderAmmoAndHand()
+    {
+        var player = new GameObject("Player");
+        made.Add(player);
+        player.AddComponent<CharacterController>();
+        var weapons = player.AddComponent<PlayerWeapons>();
+        WeaponData start = Gun(), a = Gun(), b = Gun(), c = Gun();
+        Assert.IsTrue(weapons.Give(start));
+
+        weapons.SetSlots(new[]
+        {
+            new PlayerWeapons.Slot { data = a, magazine = 5, reserve = 30 },
+            new PlayerWeapons.Slot { data = b, magazine = 7, reserve = 40 },
+            new PlayerWeapons.Slot { data = c, magazine = 9, reserve = 50 },
+        }, 1);
+
+        Assert.AreEqual(3, weapons.Slots.Count);
+        Assert.IsFalse(weapons.Owns(start), "the starting gun does not come back");
+        Assert.AreSame(a, weapons.Slots[0].data, "the order is kept");
+        Assert.AreSame(c, weapons.Slots[2].data);
+        Assert.AreEqual(5, weapons.Slots[0].magazine);
+        Assert.AreEqual(30, weapons.Slots[0].reserve);
+        Assert.AreSame(b, weapons.Active.data, "the gun that was in hand");
+    }
+
+    [Test]
     public void Recoil_FirstShotKicksHarder_AimAndCrouchSoften()
     {
         WeaponData d = Gun();

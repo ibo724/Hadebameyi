@@ -21,6 +21,8 @@ public static class RoguelikeRun
     public static float BonusHealth { get; set; }
     /// <summary>Weapons at the end of the last level; empty on a fresh run.</summary>
     public static readonly List<SavedWeapon> Weapons = new List<SavedWeapon>();
+    /// <summary>Which of the saved weapons was in hand.</summary>
+    public static int ActiveWeapon { get; set; }
     /// <summary>Grenades at the end of the last level; -1 on a fresh run.</summary>
     public static int Grenades { get; set; } = -1;
     /// <summary>Names of the picked cards, for the summary line.</summary>
@@ -55,6 +57,7 @@ public static class RoguelikeRun
         DamageBonus = 0f;
         BonusHealth = 0f;
         Weapons.Clear();
+        ActiveWeapon = 0;
         Grenades = -1;
         Picked.Clear();
         Stacks.Clear();
