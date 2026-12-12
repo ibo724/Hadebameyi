@@ -227,7 +227,7 @@ public static class JamKitWeaponAssets
         switch (name)
         {
             case "WPN_Tabanca":
-                Fire(w, FireMode.Semi, 7f, 28f, 120f, 15f, 40f, 0.6f, 2.5f);
+                Fire(w, FireMode.Semi, 7f, 28f, 120f, 25f, 45f, 0.6f, 2.5f);
                 w.headshotMultiplier = 1.25f;
                 Spread(w, 1.4f, 0.2f, 0.7f, 3f, 8f);
                 Recoil(w, 1.6f, 0.5f, 0.7f, 0.8f, 14f, 2.5f);
@@ -266,7 +266,7 @@ public static class JamKitWeaponAssets
                 break;
             case "WPN_Taramali":
                 Fire(w, FireMode.Auto, 11f, 21f, 100f, 30f, 70f, 0.65f, 2.5f);
-                w.headshotMultiplier = 1.1f;
+                w.headshotMultiplier = 1.25f;
                 Pierce(w, 1, 0.5f, 0.12f);
                 Spread(w, 2.6f, 0.35f, 0.32f, 3.2f, 7f);
                 w.moveSpread = 1.8f;
