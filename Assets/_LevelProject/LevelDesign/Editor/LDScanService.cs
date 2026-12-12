@@ -29,7 +29,16 @@ public static class LDScanService
         RequestScan();
     }
 
-    public static void RequestScan() => scanAt = EditorApplication.timeSinceStartup + Delay;
+    /// <summary>
+    /// Asks for a scan shortly. Ignored in Play mode: spawned bullets, effects and enemies change the
+    /// hierarchy every few frames there, and each full scan of a large level froze the game for ~300 ms.
+    /// Leaving Play mode scans once (playModeStateChanged), and ScanNow still works on demand.
+    /// </summary>
+    public static void RequestScan()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        scanAt = EditorApplication.timeSinceStartup + Delay;
+    }
 
     public static void ScanNow()
     {
@@ -42,6 +51,7 @@ public static class LDScanService
 
     private static void Update()
     {
+        if (EditorApplication.isPlaying) return;   // a scan asked for just before Play waits until after it
         if (scanAt >= 0 && EditorApplication.timeSinceStartup >= scanAt) ScanNow();
     }
 }
