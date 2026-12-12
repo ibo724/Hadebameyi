@@ -57,7 +57,8 @@ public static class Damage
         {
             Collider c = overlap[i];
             Health health = c.GetComponentInParent<Health>();
-            Vector3 closest = c.ClosestPoint(center);
+            // ClosestPoint only works on primitive and convex colliders; a concave mesh (railing, shelf) uses its bounds.
+            Vector3 closest = c is MeshCollider mesh && !mesh.convex ? c.bounds.ClosestPoint(center) : c.ClosestPoint(center);
             float distance = Vector3.Distance(center, closest);
             if (health != null && !seen.Add(health)) continue;
             if (needsLineOfSight && Blocked(center, closest, c, source)) continue;
