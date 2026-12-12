@@ -36,6 +36,7 @@ public static class JamKitPlayerAssets
         var reflex = motor.GetComponent<PlayerReflex>();
         reflex.startSound = JamKitAudioSetup.Cue("Kalp_Atisi");
         reflex.endSound = JamKitAudioSetup.Cue("Silah_Hazir");
+        motor.GetComponent<PlayerSlideKick>().hitSound = JamKitAudioSetup.Cue("Dipcik");
         try
         {
             PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);

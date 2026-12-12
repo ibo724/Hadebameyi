@@ -22,6 +22,11 @@ public sealed class RoguelikeLevel : MonoBehaviour
     [Tooltip("Bölüm başına zorluk adı (son değer sürer).")] public string[] tierNames = { "Kolay", "Orta", "Zor", "Çok zor" };
     [Tooltip("Bölüm boyunca çalan müzik seti (boşsa sahnedekiler).")] public MusicSet music;
 
+    private static readonly System.Globalization.CultureInfo Turkish = new System.Globalization.CultureInfo("tr-TR");
+
+    /// <summary>Upper case the Turkish way (i -> İ).</summary>
+    public static string Upper(string text) => text.ToUpper(Turkish);
+
     public string TierName => tierNames == null || tierNames.Length == 0 ? "" : tierNames[Mathf.Clamp(Level - 1, 0, tierNames.Length - 1)];
 
     [Min(0f), Tooltip("Odada tek düşman kalınca bu kadar saniye sonra yeri işaretlenir.")] public float lastEnemyMarkDelay = 20f;
@@ -45,6 +50,14 @@ public sealed class RoguelikeLevel : MonoBehaviour
     private bool anyDeath;
     private string summary = "";
 
+    /// <summary>A twist rolled for some levels from level 2: a danger with a reward.</summary>
+    public enum LevelEvent { None, Reinforcements, Blitz, Bloodbath }
+    [Range(0f, 1f), Tooltip("2. bölümden sonra bir bölümün olaylı olma olasılığı (takviye, yıldırım baskını, kan banyosu).")]
+    public float eventChance = 0.5f;
+    public LevelEvent Event { get; private set; }
+    [Min(30f), Tooltip("Yıldırım baskını: bölümü bu kadar saniyede bitirene efsane kart.")] public float blitzSeconds = 240f;
+    private float blitzLeft;
+
     public int Level => RoguelikeRun.Level;
 
     private void OnEnable()
@@ -63,9 +76,19 @@ public sealed class RoguelikeLevel : MonoBehaviour
     {
         if (exit != null) exit.Reached += OnExit;
         yield return null;   // the player spawns and takes its loadout first
+        string rank = "";
+        if (!RoguelikeRun.Started)
+        {
+            RoguelikeRun.Started = true;
+            rank = RoguelikeRank.StartRun();
+        }
         RestorePlayer();
+        RoguelikeRoom.Reinforcements = false;
+        Event = Level >= 2 && Random.value < eventChance ? (LevelEvent)Random.Range(1, 4) : LevelEvent.None;
+        StartEvent();
         if (music != null) MusicDirector.SetMusic(music);
-        HudController.Toast("BÖLÜM " + Level + " · " + TierName.ToUpperInvariant(), 3.5f);
+        string extra = Event != LevelEvent.None ? Upper(EventName(Event)) + ": " + EventText(Event) : rank;
+        HudController.Toast("BÖLÜM " + Level + " · " + Upper(TierName) + (extra.Length > 0 ? "\n<size=60%>" + extra + "</size>" : ""), Event != LevelEvent.None ? 6f : 3.5f);
         NextRoom();
     }
 
@@ -73,6 +96,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
     {
         ScaleNewEnemies();
         UpdateAdrenaline();
+        UpdateBlitz();
         if (ending) return;
         if (current >= 0 && current < rooms.Length && rooms[current].Cleared) NextRoom();
         if (Time.unscaledTime >= nextHud)
@@ -112,7 +136,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
         if (current < 0) return;
         if (current >= rooms.Length)
         {
-            HudController.SetObjective("Bölüm " + Level + " · Çıkışa git");
+            HudController.SetObjective("Bölüm " + Level + EventTag + " · Çıkışa git");
             return;
         }
         RoguelikeRoom room = rooms[current];
@@ -130,7 +154,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
             HudController.SetObjectiveMarker(last != null ? last.transform : null);
             if (last != null) HudController.Toast("Son düşmanın yeri işaretlendi.", 3f);
         }
-        HudController.SetObjective("Bölüm " + Level + " · " + room.displayName + " · " + alive + " düşman");
+        HudController.SetObjective("Bölüm " + Level + EventTag + " · " + room.displayName + " · " + alive + " düşman");
     }
 
     private static EnemyBrain LastEnemy()
@@ -166,10 +190,58 @@ public sealed class RoguelikeLevel : MonoBehaviour
                 enemy.Health.maximum *= factor;
                 enemy.Health.Restore();
             }
-            if (Random.value < EliteChance)
+            if (Event == LevelEvent.Bloodbath) enemy.SetBoost(this, new EnemyBrain.Boost { speed = 1f, spread = 1f, fireInterval = 1f, reaction = 1f, damage = 1.25f });
+            if (Random.value < EliteChance * (Event == LevelEvent.Reinforcements ? 1.5f : 1f))
                 RoguelikeElite.Make(enemy, (RoguelikeElite.Trait)Random.Range(0, 4));
         }
         scaled.RemoveWhere(e => e == null);
+    }
+
+    // ---- Level events ----
+
+    public static string EventName(LevelEvent e) => e switch
+    {
+        LevelEvent.Reinforcements => "Takviye",
+        LevelEvent.Blitz => "Yıldırım baskını",
+        LevelEvent.Bloodbath => "Kan banyosu",
+        _ => "",
+    };
+
+    public static string EventText(LevelEvent e) => e switch
+    {
+        LevelEvent.Reinforcements => "her odaya kısa süre sonra ikinci dalga gelir, elitler sık. Bölüm sonunda bir kart fazla.",
+        LevelEvent.Blitz => "bölümü süre bitmeden temizlersen efsane bir kart ve bir kart fazla.",
+        LevelEvent.Bloodbath => "düşmanlar %25 daha çok vurur. Her öldürme 5 can verir.",
+        _ => "",
+    };
+
+    private string EventTag
+    {
+        get
+        {
+            if (Event == LevelEvent.None) return "";
+            if (Event != LevelEvent.Blitz) return " · " + EventName(Event);
+            if (blitzLeft <= 0f) return " · Süre doldu";
+            int s = Mathf.CeilToInt(blitzLeft);
+            return " · <color=#E8B04A>" + s / 60 + ":" + (s % 60).ToString("00") + "</color>";
+        }
+    }
+
+    /// <summary>The blitz was beaten: time was left when the exit was reached.</summary>
+    private bool BlitzWon => Event == LevelEvent.Blitz && blitzLeft > 0f;
+
+    private void StartEvent()
+    {
+        RoguelikeRoom.Reinforcements = Event == LevelEvent.Reinforcements;
+        blitzLeft = Event == LevelEvent.Blitz ? blitzSeconds : 0f;
+    }
+
+    private void UpdateBlitz()
+    {
+        if (Event != LevelEvent.Blitz || blitzLeft <= 0f || ending) return;
+        if (GameLoop.Current != null && !GameLoop.Current.IsRunning) return;
+        blitzLeft -= Time.deltaTime;
+        if (blitzLeft <= 0f) HudController.Toast("SÜRE DOLDU · Efsane kart kaçtı", 3f);
     }
 
     // ---- Kills ----
@@ -187,12 +259,13 @@ public sealed class RoguelikeLevel : MonoBehaviour
         {
             RoguelikeRun.Elites++;
             elite.OnDied(blastSound);
-            HudController.Toast(RoguelikeElite.Name(elite.trait).ToUpperInvariant() + " ELİT ÖLDÜRÜLDÜ", 2f);
+            HudController.Toast(Upper(RoguelikeElite.Name(elite.trait)) + " ELİT ÖLDÜRÜLDÜ", 2f);
             Drop(Random.value < eliteMedkitShare ? medkitDrop : ammoDrop, at);
         }
         PlayerMotor player = PlayerMotor.Current;
         if (player == null) return;
-        int leech = RoguelikePerks.Stack(RoguelikePerks.Leech) * 6 + RoguelikePerks.Stack(RoguelikePerks.Bloodlust) * 10;
+        int leech = RoguelikePerks.Stack(RoguelikePerks.Leech) * 6 + RoguelikePerks.Stack(RoguelikePerks.Bloodlust) * 10
+            + (Event == LevelEvent.Bloodbath ? 5 : 0);
         if (leech > 0 && player.TryGetComponent(out Health health)) health.Heal(leech);
         if (RoguelikePerks.Stack(RoguelikePerks.Scavenger) > 0 && PlayerWeapons.Current != null && PlayerWeapons.Current.Active != null)
         {
@@ -270,6 +343,8 @@ public sealed class RoguelikeLevel : MonoBehaviour
             }
         }
         if (RoguelikeRun.Grenades >= 0) weapons.grenades = RoguelikeRun.Grenades;
+        if (RoguelikeRun.StartGrenades > 0) weapons.grenades = Mathf.Min(weapons.maxGrenades, weapons.grenades + RoguelikeRun.StartGrenades);
+        RoguelikeRun.StartGrenades = 0;
         weapons.ShowOnHud();
     }
 
@@ -327,9 +402,10 @@ public sealed class RoguelikeLevel : MonoBehaviour
     private List<RoguelikeCards.Card> DealCards()
     {
         // No weapon card: weapons come from the enemies (they drop theirs) and from the crate in the lobby.
-        int count = cardsShown + (RoguelikePerks.Stack(RoguelikePerks.Greed) > 0 ? 1 : 0);
+        int count = Mathf.Min(4, cardsShown + (RoguelikePerks.Stack(RoguelikePerks.Greed) > 0 ? 1 : 0) + RoguelikeRun.ExtraCards
+            + (Event == LevelEvent.Reinforcements || BlitzWon ? 1 : 0));
         var dealt = new List<RoguelikeCards.Card>();
-        foreach (RoguelikePerks.Perk perk in RoguelikePerks.Deal(count, Level))
+        foreach (RoguelikePerks.Perk perk in RoguelikePerks.Deal(count, Level, BlitzWon))
         {
             RoguelikePerks.Perk p = perk;
             string tier = RoguelikePerks.Tier(p);
@@ -366,12 +442,13 @@ public sealed class RoguelikeLevel : MonoBehaviour
         }
         int seconds = Mathf.FloorToInt(RoguelikeRun.Seconds + (GameLoop.Current != null ? GameLoop.Current.RunTime : 0f));
         var sb = new System.Text.StringBuilder();
-        sb.Append("<size=120%>BÖLÜM ").Append(Level).Append(" · ").Append(TierName.ToUpperInvariant()).Append("</size>\n");
+        sb.Append("<size=120%>BÖLÜM ").Append(Level).Append(" · ").Append(Upper(TierName)).Append("</size>\n");
         sb.Append(RoguelikeRun.Kills).Append(" öldürme  ·  ").Append(RoguelikeRun.Headshots).Append(" kafadan  ·  ")
             .Append(RoguelikeRun.Elites).Append(" elit  ·  koşu ").Append(seconds / 60).Append(':').Append((seconds % 60).ToString("00")).Append('\n');
         string cards = PickedLine();
         if (cards.Length > 0) sb.Append("<size=85%>").Append(cards).Append("</size>\n");
         sb.Append(record ? "<color=#E8B04A>YENİ REKOR!</color>" : "En iyi: Bölüm " + bestLevel + " · " + bestKills + " öldürme");
+        sb.Append("\n\n").Append(RoguelikeRank.Award(RoguelikeRank.Score(Level, RoguelikeRun.Kills, RoguelikeRun.Headshots, RoguelikeRun.Elites)));
         return sb.ToString();
     }
 }

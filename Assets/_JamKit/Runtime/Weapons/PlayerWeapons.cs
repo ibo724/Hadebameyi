@@ -733,6 +733,9 @@ public sealed class PlayerWeapons : MonoBehaviour
     /// <summary>Fills the HUD's ammo panel, slots and crosshair again (a HUD that starts late calls this).</summary>
     public void ShowOnHud() => RefreshHud();
 
+    /// <summary>A kill made some other way (a slide kick) counts as the player's own: reflex, kill effects.</summary>
+    public void ReportKill(Health victim) => Killed?.Invoke(victim);
+
     private void RefreshHud()
     {
         Slot slot = Active;

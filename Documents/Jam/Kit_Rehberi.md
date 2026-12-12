@@ -61,7 +61,7 @@ Görev Zinciri'nde toplama adımının yazısına `{0}` koyarsan eldeki sayı g�
 | Yürü / bak | WASD, oklar / fare | sol çubuk / sağ çubuk |
 | Koş | Sol Shift | sol çubuğa bas |
 | Zıpla | Space | A |
-| Çömel (koşarken basınca kayar) | C ya da Sol Ctrl | B |
+| Çömel (koşarken basınca kayar; kayarak düşmana çarpmak tekme atar) | C ya da Sol Ctrl | B |
 | Kullan (etkileşim) | F | Y |
 | Ateş / nişan | Sol / sağ fare | sağ / sol tetik |
 | Şarjör | R | X |

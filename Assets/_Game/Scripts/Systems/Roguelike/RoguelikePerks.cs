@@ -128,14 +128,14 @@ public static class RoguelikePerks
         return p.available == null || p.available();
     }
 
-    /// <summary>Draws distinct cards: rarer ones grow likelier level by level, and from level 2 a curse may take one slot.</summary>
-    public static List<Perk> Deal(int count, int level)
+    /// <summary>Draws distinct cards: rarer ones grow likelier level by level, from level 2 a curse may take one slot, and a won blitz makes the first legendary.</summary>
+    public static List<Perk> Deal(int count, int level, bool legendary = false)
     {
         var dealt = new List<Perk>();
         bool curse = level >= 2 && Random.value < 0.3f;
         for (int i = 0; i < count; i++)
         {
-            Rarity want = curse && i == count - 1 ? Rarity.Curse : RollRarity(level);
+            Rarity want = curse && i == count - 1 ? Rarity.Curse : legendary && i == 0 ? Rarity.Legendary : RollRarity(level);
             Perk p = Draw(want, dealt) ?? Draw(Rarity.Common, dealt) ?? Draw(Rarity.Rare, dealt);
             if (p != null) dealt.Add(p);
         }
@@ -200,7 +200,7 @@ public static class RoguelikePerks
         var reflex = motor.GetComponent<PlayerReflex>();
         if (reflex != null)
         {
-            reflex.DurationScale = 1f + 0.4f * Stack(LongReflex);
+            reflex.DurationScale = 1f + 0.4f * Stack(LongReflex) + RoguelikeRun.ReflexBonus;
             reflex.killCharge *= 1f + 0.5f * Stack(LongReflex);
         }
         var kits = motor.GetComponent<PlayerMedkits>();

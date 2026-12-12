@@ -33,6 +33,14 @@ public static class RoguelikeRun
     public static int Medkits { get; set; } = -1;
     /// <summary>Medkits a card gave, put in the pocket at the next level's start.</summary>
     public static int FreeMedkits { get; set; }
+    /// <summary>Grenades the rank adds at the start of a run.</summary>
+    public static int StartGrenades { get; set; }
+    /// <summary>Extra reflex duration from the rank (0.25 = +25%).</summary>
+    public static float ReflexBonus { get; set; }
+    /// <summary>Extra cards on every card screen (the rank).</summary>
+    public static int ExtraCards { get; set; }
+    /// <summary>The rank's head start has been given to this run.</summary>
+    public static bool Started { get; set; }
 
     // The run's tally, for the end screen.
     public static int Kills { get; set; }
@@ -53,6 +61,10 @@ public static class RoguelikeRun
         ExtraLives = 0;
         Medkits = -1;
         FreeMedkits = 0;
+        StartGrenades = 0;
+        ReflexBonus = 0f;
+        ExtraCards = 0;
+        Started = false;
         Kills = Headshots = Elites = 0;
         Seconds = 0f;
         PlayerModifiers.Reset();

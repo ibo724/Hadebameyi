@@ -31,6 +31,9 @@ public sealed class RoguelikeRoom : MonoBehaviour
     [Tooltip("Oda başlayınca açılan engeller: kepenk (ANM_AP_KepenkKapi) yukarı kalkar, başka nesne kaybolur.")] public GameObject[] gates = new GameObject[0];
 
     public bool Started { get; private set; }
+    /// <summary>Reinforcements (a level event): a second wave joins every group a little after the room starts.</summary>
+    public static bool Reinforcements { get; set; }
+    [Min(1f), Tooltip("Takviye olayında ikinci dalganın gelme süresi (sn).")] public float reinforcementDelay = 12f;
 
     public bool Cleared
     {
@@ -108,10 +111,19 @@ public sealed class RoguelikeRoom : MonoBehaviour
             if (main > 0) waves.Add(new Encounter.Wave { prefab = g.enemy, count = main, delay = 0f, waitForClear = false });
             foreach (var kv in tally) waves.Add(new Encounter.Wave { prefab = kv.Key, count = kv.Value, delay = 0f, waitForClear = false });
             if (elites > 0 && g.elite != null) waves.Add(new Encounter.Wave { prefab = g.elite, count = elites, delay = 0f, waitForClear = false });
+            if (Reinforcements && count > 0)
+                waves.Add(new Encounter.Wave { prefab = g.enemy, count = Mathf.Max(1, Mathf.RoundToInt(count * 0.4f)), delay = reinforcementDelay, waitForClear = false });
             g.encounter.waves = waves.ToArray();
             g.encounter.StartEncounter();
         }
         foreach (GameObject gate in gates) OpenGate(gate);
+        if (Reinforcements) StartCoroutine(Announce());
+    }
+
+    private System.Collections.IEnumerator Announce()
+    {
+        yield return new WaitForSeconds(reinforcementDelay);
+        HudController.Toast("TAKVİYE GELDİ", 2.5f);
     }
 
     /// <summary>A shutter (Animator with an "Acik" bool) rolls up; anything else just disappears.</summary>
