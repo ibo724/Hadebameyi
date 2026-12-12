@@ -31,16 +31,7 @@ public static class KrokiLevelKurulum
             if (g.GetComponent<Camera>() != null) Object.DestroyImmediate(g);
             else if (g.TryGetComponent(out Light sun)) g.transform.rotation = Quaternion.Euler(50f, 330f, 0f);
         }
-        root = new GameObject("Kroki_Us").transform;
-
-        Ground();
-        Buildings();
-        Warehouse();
-        Helipad();
-        YardProps();
-        QuarryArea();
-        River();
-        Bounds();
+        BuildInto(null, Vector3.zero, 0f);
         Gameplay();
 
         StaticAndShadows();
@@ -49,6 +40,33 @@ public static class KrokiLevelKurulum
         EditorSceneManager.SaveScene(scene, ScenePath);
         return "Kroki_Us kuruldu: " + root.GetComponentsInChildren<Transform>().Length + " nesne";
     }
+
+    /// <summary>The shutter in the quarry's east wall (closed until the level opens it).</summary>
+    public static GameObject ExitGate { get; private set; }
+
+    /// <summary>The base as one object, placed and turned (yaw, degrees) in the open scene. Everything inside uses its own (local) coordinates.</summary>
+    public static Transform BuildInto(Transform parent, Vector3 position, float yaw)
+    {
+        cache.Clear();
+        root = new GameObject("Kroki_Us").transform;
+        root.SetParent(parent, false);
+        root.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+        Ground();
+        Buildings();
+        Warehouse();
+        Helipad();
+        YardProps();
+        QuarryArea();
+        River();
+        Bounds();
+        return root;
+    }
+
+    /// <summary>A point of the base (its own coordinates) in the scene.</summary>
+    public static Vector3 World(Vector3 local) => root.TransformPoint(local);
+
+    /// <summary>Marks the base's fixed pieces for static batching (call after placing it).</summary>
+    public static void MakeStatic() => StaticAndShadows();
 
     // ---- Pieces ----
 
@@ -83,7 +101,8 @@ public static class KrokiLevelKurulum
     {
         var g = (GameObject)PrefabUtility.InstantiatePrefab(P(path));
         g.transform.SetParent(Group(group), false);
-        g.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        g.transform.localPosition = at;
+        g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
         if (scale.HasValue) g.transform.localScale = scale.Value;
         return g;
     }
@@ -150,7 +169,7 @@ public static class KrokiLevelKurulum
         // Inside (the yard's tiles are its floor): a lamp, so an open door shows a room, not the dark.
         var lamp = new GameObject("Isik").AddComponent<Light>();
         lamp.transform.SetParent(Group(group), false);
-        lamp.transform.position = new Vector3((x0 + x1) * 0.5f, storeys * Storey - 0.6f, (z0 + z1) * 0.5f);
+        lamp.transform.localPosition = new Vector3((x0 + x1) * 0.5f, storeys * Storey - 0.6f, (z0 + z1) * 0.5f);
         lamp.type = LightType.Point;
         lamp.range = Mathf.Max(x1 - x0, z1 - z0);
         lamp.intensity = 2f;
@@ -213,7 +232,7 @@ public static class KrokiLevelKurulum
         var m = (GameObject)PrefabUtility.InstantiatePrefab(P(path));
         PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
         m.transform.SetParent(Group("Binalar"), false);
-        m.transform.position = at;
+        m.transform.localPosition = at;
         foreach (Transform t in new List<Transform>(m.GetComponentsInChildren<Transform>()))
             if (t != null && t != m.transform && t.name.StartsWith("AP_ZMN")) Object.DestroyImmediate(t.gameObject);
     }
@@ -257,7 +276,7 @@ public static class KrokiLevelKurulum
         {
             var lamp = new GameObject("Isik").AddComponent<Light>();
             lamp.transform.SetParent(Group(group), false);
-            lamp.transform.position = new Vector3(x, 6f, 46f);
+            lamp.transform.localPosition = new Vector3(x, 6f, 46f);
             lamp.type = LightType.Point;
             lamp.range = 14f;
             lamp.intensity = 2.5f;
@@ -323,7 +342,7 @@ public static class KrokiLevelKurulum
         Object.DestroyImmediate(d.GetComponent<Collider>());
         d.name = "Isaret";
         d.transform.SetParent(Group(group), false);
-        d.transform.position = at;
+        d.transform.localPosition = at;
         d.transform.localScale = new Vector3(diameter, 0.005f, diameter);
         d.GetComponent<MeshRenderer>().sharedMaterial = Mat(material);
     }
@@ -334,7 +353,7 @@ public static class KrokiLevelKurulum
         Object.DestroyImmediate(b.GetComponent<Collider>());
         b.name = "Isaret_H";
         b.transform.SetParent(Group(group), false);
-        b.transform.position = at;
+        b.transform.localPosition = at;
         b.transform.localScale = size;
         b.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_AP_Vurgu");
     }
@@ -378,7 +397,16 @@ public static class KrokiLevelKurulum
             Put("04_DisMekan_Silah/AP_DIS_Kaya_Buyuk", g, new Vector3(56.9f + R(0f, 0.8f), Quarry, z), R(0f, 360f), Vector3.one * R(1.4f, 2.2f));
         }
         for (float z = 1f; z < 42f; z += 3f)
-            Put("04_DisMekan_Silah/AP_DIS_Kaya_Buyuk", g, new Vector3(74f + R(-0.5f, 0.8f), Quarry, z), R(0f, 360f), new Vector3(R(2.5f, 3.5f), R(2.5f, 4f), R(2.5f, 3.5f)));
+        {
+            float big = R(2.5f, 3.5f), tall = R(2.5f, 4f), deep = R(2.5f, 3.5f), shift = R(-0.5f, 0.8f), turn = R(0f, 360f);
+            if (z > 3f && z < 13f) continue; // the way out to the east stays clear
+            Put("04_DisMekan_Silah/AP_DIS_Kaya_Buyuk", g, new Vector3(73.5f + shift, Quarry, z), turn, new Vector3(big, tall, deep));
+        }
+        // The quarry's east wall, with a shutter in it: the way on (where the sketch's quarry opens out).
+        WallLine(new Vector3(76f, 0, 0f), new Vector3(76f, 0, 6f), Quarry, g);
+        WallLine(new Vector3(76f, 0, 10f), new Vector3(76f, 0, 42f), Quarry, g);
+        ExitGate = Put("09_Hareketli_Hazir/ANM_AP_KepenkKapi", g, new Vector3(76f, Quarry, 8f), 90f);
+        ExitGate.name = "Kepenk_Ocak_Cikis";
         for (int i = 0; i < 14; i++)
             Put("04_DisMekan_Silah/AP_DIS_Kaya_Kucuk", g, new Vector3(R(58f, 71f), Quarry, R(2f, 40f)), R(0f, 360f), Vector3.one * R(0.8f, 1.6f));
 
@@ -398,7 +426,7 @@ public static class KrokiLevelKurulum
         Object.DestroyImmediate(water.GetComponent<Collider>());
         water.name = "Dere";
         water.transform.SetParent(root, false);
-        water.transform.position = new Vector3(-6f, -0.7f, 28f);
+        water.transform.localPosition = new Vector3(-6f, -0.7f, 28f);
         water.transform.localScale = new Vector3(1.2f, 1f, 6.4f);
         water.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_AP_Karakter");
         // The bank: a low wall along the river where no building stands.
@@ -412,7 +440,8 @@ public static class KrokiLevelKurulum
         var edges = new[]
         {
             (new Vector3(-0.4f, 4f, 28f), new Vector3(0.8f, 12f, 58f)),
-            (new Vector3(76.4f, 4f, 28f), new Vector3(0.8f, 12f, 58f)),
+            (new Vector3(76.4f, 4f, 2.75f), new Vector3(0.8f, 12f, 7.5f)),
+            (new Vector3(76.4f, 4f, 33.25f), new Vector3(0.8f, 12f, 45.5f)),
             (new Vector3(38f, 4f, -0.4f), new Vector3(78f, 12f, 0.8f)),
             (new Vector3(38f, 4f, 56.4f), new Vector3(78f, 12f, 0.8f)),
         };
@@ -420,12 +449,12 @@ public static class KrokiLevelKurulum
         {
             var wall = new GameObject("Sinir");
             wall.transform.SetParent(Group("Sinirlar"), false);
-            wall.transform.position = c;
+            wall.transform.localPosition = c;
             wall.AddComponent<BoxCollider>().size = s;
         }
         var kill = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_JamKit/LevelKutuphanesi/00_Level_Kurulumu/LVL_OlumHacmi.prefab"));
         kill.transform.SetParent(Group("Sinirlar"), false);
-        kill.transform.position = new Vector3(38f, -14f, 28f);
+        kill.transform.localPosition = new Vector3(38f, -14f, 28f);
         kill.transform.localScale = Vector3.one;
         if (kill.TryGetComponent(out BoxCollider box)) box.size = new Vector3(140f, 4f, 120f);
     }

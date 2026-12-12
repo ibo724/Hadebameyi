@@ -62,6 +62,25 @@ public static class RoguelikeDenemeKurulum
             go.transform.position = at; foreach (var t in list) t.SetParent(go.transform, true);
             return enc; };
         System.Func<string, Transform> roomGo = n => { var t = new GameObject(n).transform; t.SetParent(root, false); return t; };
+        // A fight at given points (for areas without mannequins): each point lands on the floor below it
+        // and faces 'look' (where the player comes from).
+        System.Func<Transform, string, Vector3[], Vector3, Encounter> fightAt = (parent, name, pts, look) => {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(catismaPrefab, scene);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = "LVL_Catisma_" + name; go.transform.SetParent(parent, false);
+            foreach (Transform c in go.transform.Cast<Transform>().ToList()) Object.DestroyImmediate(c.gameObject);
+            var enc = go.GetComponent<Encounter>(); enc.trigger = null; enc.start = EncounterStart.Manual;
+            go.transform.position = pts[0];
+            var list = new List<Transform>();
+            foreach (var p in pts) {
+                var t = new GameObject("Nokta_" + (list.Count + 1)).transform; t.SetParent(go.transform, false);
+                var pos = p; if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore)) pos.y = hit.point.y;
+                Vector3 to = look - pos; to.y = 0f;
+                t.SetPositionAndRotation(pos, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to : Vector3.forward));
+                list.Add(t);
+            }
+            enc.spawnPoints = list.ToArray();
+            return enc; };
 
         // Tables are per level: 1 Kolay, 2 Orta, 3 Zor, 4 and 5 Çok zor (the last value holds after that).
         // Points are used in order, so the first ones are the fair ones: nothing within ~12 m of where the
@@ -76,9 +95,12 @@ public static class RoguelikeDenemeKurulum
         // (Batu's mannequin at -12, 9 is left out: it stands in a walled-off yard the player cannot enter.)
         var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f}, new[]{-6f,-19f} });
         var hBina = fight(r1t, "Bina_Hucumcu", new[] { new[]{-10f,13f}, new[]{-16f,6f}, new[]{-21f,-28f}, new[]{-15f,3f}, new[]{-6f,-28f} });
+        // Batu's walled-off yard (x -11..1, z 2..12) is opened from the east (below) and holds a squad of its own.
+        var yAvlu = fightAt(r1t, "Bina_Avlu", new[] { new Vector3(-8f, 0.25f, 6f), new Vector3(-4f, 0.25f, 9.5f), new Vector3(-9f, 0.25f, 10f), new Vector3(-3f, 0.25f, 4.5f), new Vector3(-6f, 0.25f, 3.5f) }, new Vector3(4f, 0.25f, 8f));
         r1.groups = new[] {
             new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), mix = new[] { E("Sicrayan"), E("Bombaci") }, counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
-            new RoguelikeRoom.Group { encounter = hBina, enemy = E("Hucumcu"), counts = new[] { 1, 2, 2, 3, 3 }, elite = E("Kosucu"), elites = new[] { 0, 0, 0, 1, 1 } } };
+            new RoguelikeRoom.Group { encounter = hBina, enemy = E("Hucumcu"), counts = new[] { 1, 2, 2, 3, 3 }, elite = E("Kosucu"), elites = new[] { 0, 0, 0, 1, 1 } },
+            new RoguelikeRoom.Group { encounter = yAvlu, enemy = E("Asker"), mix = new[] { E("Bombaci") }, counts = new[] { 1, 2, 2, 3, 3 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 1 } } };
 
         // Room 2: the hall, snipers on the balconies, the commander at the stage.
         var r2t = roomGo("Oda2_Salon"); var r2 = r2t.gameObject.AddComponent<RoguelikeRoom>(); r2.displayName = "Salon";
@@ -127,8 +149,8 @@ public static class RoguelikeDenemeKurulum
         // Sound: Halil's background track (MSET_ArkaPlan) and a warehouse hum over the whole level.
         level.music = AssetDatabase.LoadAssetAtPath<MusicSet>("Assets/_Game/Audio/Music/MSET_ArkaPlan.asset");
         var akis = Object.FindAnyObjectByType<MusicDirector>(); if (akis != null) akis.set = level.music;
-        var zone = new GameObject("Ortam_Sesi"); zone.transform.SetParent(root, false); zone.transform.position = new Vector3(10f, 5f, 10f);
-        var zb = zone.AddComponent<BoxCollider>(); zb.isTrigger = true; zb.size = new Vector3(140f, 30f, 140f);
+        var zone = new GameObject("Ortam_Sesi"); zone.transform.SetParent(root, false); zone.transform.position = new Vector3(0f, 5f, -25f);
+        var zb = zone.AddComponent<BoxCollider>(); zb.isTrigger = true; zb.size = new Vector3(200f, 40f, 200f);
         zone.AddComponent<AudioZone>().ambience = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/_Game/Audio/SFX/Cue_Ortam_DepoUgultu.asset");
 
         // Exit in front of the stage.
@@ -145,7 +167,7 @@ public static class RoguelikeDenemeKurulum
         var li = lightGo.AddComponent<Light>(); li.type = LightType.Point; li.color = new Color(1f, 0.8f, 0.4f); li.range = 9f; li.intensity = 4f;
         exit.visual = vis;
 
-        level.rooms = new[] { r1, r2 };
+        level.rooms = new[] { r1, r2 }; // the base (Kroki_Us) is put in front further down
         level.exit = exit;
         level.weaponPool = new[] { W("Assets/_JamKit/Weapons/WPN_Taramali.asset"), W("Assets/_Game/Data/Weapons/WPN_Bren.asset"),
             W("Assets/_JamKit/Weapons/WPN_Pompali.asset"), W("Assets/_JamKit/Weapons/WPN_Sniper.asset"), W("Assets/_JamKit/Weapons/WPN_Magnum.asset") };
@@ -212,13 +234,97 @@ public static class RoguelikeDenemeKurulum
         silah.AddComponent<RoguelikeWeaponDrop>();
         sb.AppendLine("silah sandigi " + crate.center.ToString("F1"));
 
-        // Shelves: all 11 were the same model with the same boxes. Each keeps its frame and gets its own
-        // random load (seeded, so a rebuild gives the same level); bullets pass through the gaps.
-        sb.AppendLine("raf=" + VaryShelves(scene));
-
         // Holes in the floor (the sky showed through beside the warehouse and under the vans): every gap
         // enclosed by floor or walls gets a tile just under the floor's level, so it never fights the others.
         sb.AppendLine("doldurulan zemin=" + FillFloorHoles(scene, P("Assets/_JamKit/AssetPack/Prefabs/01_Mimari/AP_ZMN_4x4_Karo.prefab")));
+
+        // ---- The base (Kroki_Us) in front of the warehouse: the big first area of the level. ----
+        // Turned so its quarry's east wall faces the warehouse's south door across a small square; raised
+        // 2.25 m so the quarry floor meets Batu's floor. Batu's empty field where it stands goes.
+        int field = 0;
+        foreach (var c in GameObject.Find("Zemin").GetComponentsInChildren<Collider>().Where(c => c.name.StartsWith("AP_ZMN")).ToList())
+        {
+            Bounds b = c.bounds;
+            if (b.min.z < -38.2f || (b.max.z < -28.5f && b.min.x > 10.3f)) { Object.DestroyImmediate(c.gameObject); field++; }
+        }
+        sb.AppendLine("silinen bos zemin=" + field);
+        var us = KrokiLevelKurulum.BuildInto(null, new Vector3(13f, 2.25f, -114f), -90f);
+        System.Func<float, float, float, Vector3> K = (x, y, z) => KrokiLevelKurulum.World(new Vector3(x, y, z));
+        var usGate = KrokiLevelKurulum.ExitGate;
+        Physics.SyncTransforms();
+        // The square between the quarry gate (x 5) and the warehouse door (x 4-6): walls west and east, floor where missing.
+        var duvar2 = P("Assets/_JamKit/AssetPack/Prefabs/01_Mimari/AP_DVR_Ic_Duz_2m.prefab");
+        var tile = P("Assets/_JamKit/AssetPack/Prefabs/01_Mimari/AP_ZMN_4x4_Karo.prefab");
+        var meydan = new GameObject("Giris_Meydani").transform;
+        foreach (float x in new[] { 0f, 10f })
+            for (float z = -38f; z < -29.2f; z += 2f)
+            {
+                var w = (GameObject)PrefabUtility.InstantiatePrefab(duvar2, scene); w.transform.SetParent(meydan, false);
+                w.transform.SetPositionAndRotation(new Vector3(x, 0.25f, z), Quaternion.Euler(0f, -90f, 0f));
+                if (z > -30.1f) w.transform.localScale = new Vector3(0.55f, 1f, 1f);
+            }
+        int patched = 0;
+        for (float x = 0.5f; x < 10f; x += 1f)
+            for (float z = -37.5f; z < -29f; z += 1f)
+            {
+                if (Physics.Raycast(new Vector3(x, 0.45f, z), Vector3.down, 1f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                var t = (GameObject)PrefabUtility.InstantiatePrefab(tile, scene); t.transform.SetParent(meydan, false);
+                t.transform.position = new Vector3(x - 0.5f, 0.25f, z - 0.5f); t.transform.localScale = new Vector3(0.25f, 1f, 0.25f);
+                patched++;
+            }
+        sb.AppendLine("meydan zemini=" + patched);
+
+        // Room 0: the base. Riflemen in the yard and the buildings, a squad on the helipad, shotguns among
+        // the quarry's crates, a sniper above the quarry. The player starts at the base's south gate.
+        Vector3 usStart = K(24f, 0f, 3f);
+        var r0t = roomGo("Oda0_Us"); r0t.SetAsFirstSibling(); var r0 = r0t.gameObject.AddComponent<RoguelikeRoom>(); r0.displayName = "Üs";
+        var usAvlu = fightAt(r0t, "Us_Avlu", new[] { K(36f, 0f, 39.5f), K(47f, 0f, 33.5f), K(29.5f, 0f, 35.4f), K(22.5f, 0f, 27f), K(44f, 0f, 46.5f), K(26f, 0f, 47f), K(16f, 0f, 22f), K(52f, 0f, 40f) }, usStart);
+        var usPist = fightAt(r0t, "Us_Heliport", new[] { K(30f, 1.05f, 24f), K(46f, 1.05f, 24f), K(46f, 1.05f, 12f), K(38f, 1.05f, 26f) }, usStart);
+        var usOcak = fightAt(r0t, "Us_Ocak", new[] { K(60f, -2f, 33f), K(63.5f, -2f, 21.5f), K(60f, -2f, 12f), K(67f, -2f, 26f), K(68f, -2f, 15f), K(66f, -2f, 36f) }, K(56f, 0f, 20f));
+        var usKeskin = fightAt(r0t, "Us_KeskinNisanci", new[] { K(66f, 0f, 44.5f), K(58.5f, 0f, 44.5f) }, K(60f, -2f, 20f));
+        r0.groups = new[] {
+            new RoguelikeRoom.Group { encounter = usAvlu, enemy = E("Asker"), mix = new[] { E("Sicrayan"), E("Bombaci") }, counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
+            new RoguelikeRoom.Group { encounter = usPist, enemy = E("Asker"), counts = new[] { 1, 1, 2, 2, 3 }, elite = E("Komutan"), elites = new[] { 0, 0, 0, 1, 1 } },
+            new RoguelikeRoom.Group { encounter = usOcak, enemy = E("Hucumcu"), counts = new[] { 2, 2, 3, 3, 4 }, elite = E("Kosucu"), elites = new[] { 0, 0, 1, 1, 1 } },
+            new RoguelikeRoom.Group { encounter = usKeskin, enemy = E("KeskinNisanci"), counts = new[] { 0, 1, 1, 1, 2 } } };
+        // The warehouse waits behind the quarry gate; it rolls up when the base is cleared.
+        r1.gates = new[] { usGate };
+        level.rooms = new[] { r0, r1, r2 };
+        giris.SetPositionAndRotation(usStart, Quaternion.Euler(0f, 20f - 90f, 0f));
+        sb.AppendLine("giris=" + usStart.ToString("F1"));
+        foreach (var (prefab, at) in new[] { (ammoPrefab, K(20f, 0f, 10f)), (medPrefab, K(44f, 0f, 44f)), (ammoPrefab, K(40f, 1.05f, 6f)),
+                                             (ammoPrefab, K(62f, -2f, 24f)), (medPrefab, K(64f, -2f, 5f)), (medPrefab, new Vector3(8f, 0.25f, -31f)) }) {
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene); g.transform.SetParent(supplies, false);
+            var pos = at; if (Physics.Raycast(at + Vector3.up * 2f, Vector3.down, out var gh, 4f, ~0, QueryTriggerInteraction.Ignore)) pos.y = gh.point.y;
+            g.transform.position = pos; }
+
+        // Batu's walled-off yard opens: two wall pieces of its east side go (a 4 m way in from the east),
+        // and the short wall just inside them.
+        foreach (var w in GameObject.FindObjectsByType<Collider>(FindObjectsSortMode.None)
+                     .Where(c => c.name.StartsWith("AP_DVR_Ic_Duz_2m") && c.bounds.center.x > -0.3f && c.bounds.center.x < 1.1f
+                         && c.bounds.center.z > 6.5f && c.bounds.center.z < 9.3f).Select(c => c.gameObject).ToList())
+        { sb.AppendLine("avlu duvari silindi " + w.transform.position.ToString("F1")); Object.DestroyImmediate(w); }
+
+        // List 23: a wall piece turned askew stood in the hall's entrance passage.
+        foreach (var w in GameObject.FindObjectsByType<Collider>(FindObjectsSortMode.None)
+                     .Where(c => c.name.StartsWith("AP_DVR_Ic_Duz_2m") && Flat(c.bounds.center, 26.7f, 1.9f) < 0.5f && c.bounds.size.z > 3f).Select(c => c.gameObject).ToList())
+        { sb.AppendLine("egik duvar silindi " + w.name); Object.DestroyImmediate(w); }
+
+        // List 24, 25: a 2 m gap in the warehouse's south wall (x -16..-14) looked out into nothing.
+        var southPiece = GameObject.FindObjectsByType<Collider>(FindObjectsSortMode.None)
+            .FirstOrDefault(c => c.name.StartsWith("AP_DVR_Ic_Duz_2m") && Mathf.Abs(c.bounds.min.x + 18f) < 0.1f && Mathf.Abs(c.bounds.center.z + 29.05f) < 0.2f);
+        if (southPiece != null)
+        {
+            var patch = (GameObject)PrefabUtility.InstantiatePrefab(duvar2, scene); patch.transform.SetParent(southPiece.transform.parent, false);
+            patch.transform.SetPositionAndRotation(southPiece.transform.position + Vector3.right * 2f, southPiece.transform.rotation);
+            patch.name = "AP_DVR_Ic_Duz_2m_Yama";
+            sb.AppendLine("guney duvar yamasi " + patch.transform.position.ToString("F1"));
+        }
+        Physics.SyncTransforms();
+
+        // Shelves: all 11 were the same model with the same boxes. Each keeps its frame and gets its own
+        // random load (seeded, so a rebuild gives the same level); bullets pass through the gaps.
+        sb.AppendLine("raf=" + VaryShelves(scene));
 
         // Performance: the level is ~1500 separate pieces. Fixed geometry is marked for static batching
         // (fewer draw calls), and floor tiles lying on the ground stop casting shadows nobody can see.
@@ -245,9 +351,9 @@ public static class RoguelikeDenemeKurulum
 
         UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
         // The hall's gates are baked open: once they roll up, enemies walk through them both ways.
-        foreach (var g in r2.gates) g.SetActive(false);
+        foreach (var g in r1.gates.Concat(r2.gates)) g.SetActive(false);
         LevelQuickTools.BakeNavMesh();
-        foreach (var g in r2.gates) g.SetActive(true);
+        foreach (var g in r1.gates.Concat(r2.gates)) g.SetActive(true);
         // Spawn points that landed beside the walkable area move onto it (enemies need the NavMesh).
         int snapped = 0;
         foreach (var enc in Object.FindObjectsByType<Encounter>(FindObjectsSortMode.None))
