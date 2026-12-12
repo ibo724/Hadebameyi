@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ce45f6dfc956054e9fa8c59555ac059, type: 3}
+  m_Name: MSET_Depo
+  m_EditorClassIdentifier: JamKit::MusicSet
+  layers:
+  - name: Zemin
+    clip: {fileID: 8300000, guid: 502d4f22f410ddd408a735a9612a98aa, type: 3}
+    volume: 0.55
+    minLevel: 0
+    maxLevel: 3
+  - name: Gerilim
+    clip: {fileID: 8300000, guid: f0292806b617bdc44847a60a6f2a5ab6, type: 3}
+    volume: 0.6
+    minLevel: 1
+    maxLevel: 3
+  - name: Catisma
+    clip: {fileID: 8300000, guid: 208afb9fee8ec5747a5cb16de78aebbb, type: 3}
+    volume: 0.65
+    minLevel: 2
+    maxLevel: 3
+  fadeIn: 1.5
+  fadeOut: 5
+  crossfade: 2.5
+  combatStinger: {fileID: 0}
+  victoryStinger: {fileID: 0}
+  defeatStinger: {fileID: 0}
