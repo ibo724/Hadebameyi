@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ce45f6dfc956054e9fa8c59555ac059, type: 3}
+  m_Name: MSET_ArkaPlan
+  m_EditorClassIdentifier: JamKit::MusicSet
+  layers:
+  - name: Arka plan
+    clip: {fileID: 8300000, guid: 1cd513e45d60137428ec0b4d014c8f22, type: 3}
+    volume: 0.7
+    minLevel: 0
+    maxLevel: 3
+  fadeIn: 1.2
+  fadeOut: 4
+  crossfade: 2.5
+  combatStinger: {fileID: 0}
+  victoryStinger: {fileID: 0}
+  defeatStinger: {fileID: 0}

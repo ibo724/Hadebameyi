@@ -121,8 +121,8 @@ public static class RoguelikeDenemeKurulum
             if (Physics.Raycast(pos + Vector3.up * 2f, Vector3.down, out var gh, 4f, ~0, QueryTriggerInteraction.Ignore)) pos.y = gh.point.y;
             g.transform.position = pos; }
 
-        // Sound: a layered music set (calm, tension, combat) and a warehouse hum over the whole level.
-        level.music = AssetDatabase.LoadAssetAtPath<MusicSet>("Assets/_Game/Audio/Music/MSET_Depo.asset");
+        // Sound: Halil's background track (MSET_ArkaPlan) and a warehouse hum over the whole level.
+        level.music = AssetDatabase.LoadAssetAtPath<MusicSet>("Assets/_Game/Audio/Music/MSET_ArkaPlan.asset");
         var akis = Object.FindAnyObjectByType<MusicDirector>(); if (akis != null) akis.set = level.music;
         var zone = new GameObject("Ortam_Sesi"); zone.transform.SetParent(root, false); zone.transform.position = new Vector3(10f, 5f, 10f);
         var zb = zone.AddComponent<BoxCollider>(); zb.isTrigger = true; zb.size = new Vector3(140f, 30f, 140f);
