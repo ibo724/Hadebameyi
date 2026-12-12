@@ -17,6 +17,16 @@ public sealed class PlayerData : ScriptableObject
     [DisplayLabel("Kenar affı (sn)")] [Range(0f, 0.4f), Tooltip("Kenardan düştükten sonra hâlâ zıplanabilen süre (sn).")] public float coyoteTime = 0.12f;
     [DisplayLabel("Zıplama hafızası (sn)")] [Range(0f, 0.4f), Tooltip("Yere değmeden basılan zıplamanın hatırlandığı süre (sn).")] public float jumpBuffer = 0.12f;
 
+    [Header("Kayma (koşarken çömel)")]
+    [DisplayLabel("Kayma itişi")] [Range(0f, 6f), Tooltip("Koşarken çömelince hıza eklenen itiş (m/sn). 0 = kayma yok.")] public float slideBoost = 2.5f;
+    [DisplayLabel("Kayma sürtünmesi")] [Min(0.5f), Tooltip("Kayarken yavaşlama (m/sn²). Büyük değer = kısa kayma.")] public float slideFriction = 7f;
+    [DisplayLabel("Kayma bitiş hızı")] [Min(0.5f), Tooltip("Hız bunun altına inince kayma biter (m/sn).")] public float slideEndSpeed = 2.6f;
+    [DisplayLabel("Kayma en uzun süre")] [Min(0.2f), Tooltip("Kayma en çok bu kadar sürer (sn).")] public float slideMaxSeconds = 1.1f;
+    [DisplayLabel("Kayarken dönüş")] [Range(0f, 180f), Tooltip("Kayarken bakılan yöne dönme hızı (derece/sn).")] public float slideSteer = 50f;
+    [DisplayLabel("Kayma bekleme")] [Range(0f, 3f), Tooltip("İki kayma arasındaki en az süre (sn).")] public float slideCooldown = 0.6f;
+    [DisplayLabel("Kayma görüş artışı")] [Range(0f, 15f), Tooltip("Kayarken görüş açısı artışı.")] public float slideFovKick = 8f;
+    [DisplayLabel("Kayma yatışı")] [Range(0f, 10f), Tooltip("Kayarken kameranın yana yatışı (derece).")] public float slideRoll = 3f;
+
     [Header("Gövde")]
     [DisplayLabel("Boy")] [Range(1.2f, 2.4f), Tooltip("Ayaktayken boy (m).")] public float standHeight = 1.8f;
     [DisplayLabel("Çömelik boy")] [Range(0.6f, 1.6f), Tooltip("Çömelikken boy (m). Kütüphane tünelleri 1,1 m.")] public float crouchHeight = 1.0f;

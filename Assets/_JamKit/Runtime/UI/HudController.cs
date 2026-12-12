@@ -21,6 +21,8 @@ public sealed class HudController : MonoBehaviour
     public Image holdFill;
     public Image healthFill;
     public TextMeshProUGUI healthText;
+    [Tooltip("Cepteki ilk yardım çantaları (can panelinin yanında).")] public GameObject medkitRoot;
+    public TextMeshProUGUI medkitText;
     [Tooltip("Fener pili göstergesi (fener pil kullanıyorsa görünür).")] public GameObject batteryRoot;
     public Image batteryFill;
     public GameObject ammoRoot;
@@ -62,7 +64,8 @@ public sealed class HudController : MonoBehaviour
     private float toastUntil, subtitleUntil, damageUntil, hitUntil;
     private float damageAngle, pain, nextHeartbeat;
     private Transform markerTarget;
-    private string interactKey = "F";
+    private string interactKey = "F", healKey = "5";
+    private int medkitsShown = -1;
 
     private void OnEnable()
     {
@@ -84,6 +87,13 @@ public sealed class HudController : MonoBehaviour
             string display = interact.GetBindingDisplayString();
             if (!string.IsNullOrEmpty(display)) interactKey = display.Split('|')[0].Trim();
         }
+        InputAction heal = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Heal") : null;
+        if (heal != null)
+        {
+            string display = heal.GetBindingDisplayString();
+            if (!string.IsNullOrEmpty(display)) healKey = display.Split('|')[0].Trim();
+        }
+        if (medkitRoot != null) medkitRoot.SetActive(PlayerMedkits.Current != null);
         if (toastGroup != null) toastGroup.alpha = 0f;
         if (subtitleGroup != null) subtitleGroup.alpha = 0f;
         if (damageArc != null) damageArc.color = UiBuild.WithAlpha(dangerColor, 0f);
@@ -419,6 +429,18 @@ public sealed class HudController : MonoBehaviour
         if (h == null) return;
         if (h.scopeRoot != null) h.scopeRoot.alpha = on ? 1f : 0f;
         if (h.crosshair != null) h.crosshair.gameObject.SetActive(!on && GameSettings.CrosshairStyle != GameSettings.StyleOff);
+    }
+
+    /// <summary>Carried medkits next to the health bar, with the key that uses one.</summary>
+    public static void SetMedkits(int count, int max)
+    {
+        HudController h = Current;
+        if (h == null || h.medkitText == null || count == h.medkitsShown) return;
+        h.medkitsShown = count;
+        if (h.medkitRoot != null) h.medkitRoot.SetActive(true);
+        string key = $"<size=60%><color=#{ColorUtility.ToHtmlStringRGB(h.mutedColor)}>[{h.healKey}]</color></size>";
+        string number = count > 0 ? count.ToString() : $"<color=#{ColorUtility.ToHtmlStringRGB(h.mutedColor)}>0</color>";
+        h.medkitText.text = $"{key} {number}<size=60%>/{max}</size>";
     }
 
     public static void SetSlots(string text)

@@ -18,7 +18,7 @@ public static class GameInput
     private static readonly List<object> locks = new List<object>();
     private static InputActionAsset asset;
     private static InputAction move, look, jump, sprint, crouch, interact, attack, aim, reload, melee, use,
-        flashlight, next, previous, pause, scroll, leanLeft, leanRight;
+        flashlight, next, previous, pause, scroll, leanLeft, leanRight, heal;
     private static readonly InputAction[] slots = new InputAction[4];
 
     /// <summary>False while any owner holds a lock: gameplay queries then read as idle.</summary>
@@ -54,6 +54,8 @@ public static class GameInput
     public static bool MeleeReleased => Gameplay && melee.WasReleasedThisFrame();
     public static bool UsePressed => Gameplay && use.WasPressedThisFrame();
     public static bool FlashlightPressed => Gameplay && flashlight.WasPressedThisFrame();
+    /// <summary>Use a carried medkit (5).</summary>
+    public static bool HealPressed => Gameplay && heal != null && heal.WasPressedThisFrame();
     /// <summary>-1 lean left, +1 lean right, 0 upright (both held cancel out).</summary>
     public static float Lean => !Gameplay ? 0f : (leanRight != null && leanRight.IsPressed() ? 1f : 0f) - (leanLeft != null && leanLeft.IsPressed() ? 1f : 0f);
     public static bool NextPressed => Gameplay && next.WasPressedThisFrame();
@@ -126,7 +128,7 @@ public static class GameInput
         melee = map.FindAction("Melee"); use = map.FindAction("Use"); flashlight = map.FindAction("Flashlight");
         next = map.FindAction("Next"); previous = map.FindAction("Previous"); pause = map.FindAction("Pause");
         scroll = map.FindAction("Scroll");
-        leanLeft = map.FindAction("LeanLeft"); leanRight = map.FindAction("LeanRight");
+        leanLeft = map.FindAction("LeanLeft"); leanRight = map.FindAction("LeanRight"); heal = map.FindAction("Heal");
         for (int i = 0; i < slots.Length; i++) slots[i] = map.FindAction("Slot" + (i + 1));
         if (move == null || look == null || jump == null || interact == null || pause == null)
         {

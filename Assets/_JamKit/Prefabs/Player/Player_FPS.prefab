@@ -206,6 +206,7 @@ GameObject:
   - component: {fileID: 8615431372339749436}
   - component: {fileID: 8586848764617318970}
   - component: {fileID: 9059937694330591404}
+  - component: {fileID: 1267544978727306700}
   m_Layer: 12
   m_Name: Player_FPS
   m_TagString: Untagged
@@ -311,6 +312,7 @@ MonoBehaviour:
   respawnAtCheckpoint: 0
   lives: -1
   respawnDelay: 1.5
+  respawnProtection: 2
 --- !u!114 &8052364367436374009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -342,6 +344,7 @@ MonoBehaviour:
   jump: {fileID: 0}
   land: {fileID: 11400000, guid: da9cb1253a13a9844b75cb70b613638e, type: 2}
   hurt: {fileID: 11400000, guid: 63ccf45eb9834c74993e6946596cf229, type: 2}
+  footsteps: 0
   landSoundSpeed: 4
 --- !u!114 &7750669643759683884
 MonoBehaviour:
@@ -447,3 +450,20 @@ MonoBehaviour:
   hitSound: {fileID: 11400000, guid: 382ea956ebe59aa4490cf3212c388b22, type: 2}
   headshotSound: {fileID: 11400000, guid: 6bda05ae6d462ae44b177b30b315477a, type: 2}
   killSound: {fileID: 11400000, guid: 6e041ef7f4ccaaf4d8ca3853ad541b2e, type: 2}
+--- !u!114 &1267544978727306700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5080981129963487123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9989c28fb42832a40b10909ae0b63e67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: JamKit::PlayerMedkits
+  max: 3
+  healAmount: 40
+  startCount: 0
+  useCooldown: 0.5
+  useSound: {fileID: 11400000, guid: eed860be798275f43820d67600baa320, type: 2}

@@ -34,6 +34,7 @@ public static class PlayerFactory
         motor.viewCamera = camera;
         root.AddComponent<Health>();
         root.AddComponent<PlayerVitals>();
+        root.AddComponent<PlayerMedkits>();
         root.AddComponent<Interactor>().eye = camera.transform;
         root.AddComponent<PlayerAudio>();
         root.AddComponent<PlayerInventory>();

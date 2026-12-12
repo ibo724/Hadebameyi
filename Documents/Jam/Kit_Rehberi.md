@@ -61,7 +61,7 @@ Görev Zinciri'nde toplama adımının yazısına `{0}` koyarsan eldeki sayı g�
 | Yürü / bak | WASD, oklar / fare | sol çubuk / sağ çubuk |
 | Koş | Sol Shift | sol çubuğa bas |
 | Zıpla | Space | A |
-| Çömel | C ya da Sol Ctrl | B |
+| Çömel (koşarken basınca kayar) | C ya da Sol Ctrl | B |
 | Kullan (etkileşim) | F | Y |
 | Ateş / nişan | Sol / sağ fare | sağ / sol tetik |
 | Şarjör | R | X |
@@ -69,10 +69,11 @@ Görev Zinciri'nde toplama adımının yazısına `{0}` koyarsan eldeki sayı g�
 | Sola / sağa eğil | Q / E | yön sol / yön sağ |
 | El bombası / fener | G / T | yön aşağı / yön yukarı |
 | Silah seç | 1–3, tekerlek | omuz tuşları |
+| İlk yardım çantası kullan (+40 can, en çok 3 taşınır) | 5 | Select |
 | Nişanlı dürbünde nefes tut | Sol Shift | sol çubuğa bas |
 | Duraklat | Esc | Start |
 
-Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aralık'ta Q/E eğilmeye verildi; etkileşim F'ye, bomba G'ye, fener T'ye taşındı). Kod girdiyi yalnız `GameInput` sınıfından okur; eski `Input.GetKey` projede çalışmaz.
+Tuşlar `Assets/_JamKit/Settings/JamKit_Input.inputactions` dosyasında (7 Aralık'ta Q/E eğilmeye verildi; etkileşim F'ye, bomba G'ye, fener T'ye taşındı; 12 Aralık'ta 5 ilk yardıma verildi). Kod girdiyi yalnız `GameInput` sınıfından okur; eski `Input.GetKey` projede çalışmaz.
 
 ## Modüller
 

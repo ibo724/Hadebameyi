@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Player body sounds: footsteps, jump, landing, hurt. Steps and landings follow the ground surface (SurfaceAudio).</summary>
+/// <summary>Player body sounds: footsteps, jump, landing, slide, hurt. Steps and landings follow the ground surface (SurfaceAudio).</summary>
 [RequireComponent(typeof(PlayerMotor))]
 [AddComponentMenu("Hadebameyi/Oyuncu/Oyuncu Sesleri")]
 public sealed class PlayerAudio : MonoBehaviour
@@ -23,6 +23,7 @@ public sealed class PlayerAudio : MonoBehaviour
         motor.Footstep += OnFootstep;
         motor.Jumped += OnJump;
         motor.Landed += OnLand;
+        motor.Slid += OnSlide;
         if (health != null) health.Damaged += OnHurt;
     }
 
@@ -31,6 +32,7 @@ public sealed class PlayerAudio : MonoBehaviour
         motor.Footstep -= OnFootstep;
         motor.Jumped -= OnJump;
         motor.Landed -= OnLand;
+        motor.Slid -= OnSlide;
         if (health != null) health.Damaged -= OnHurt;
     }
 
@@ -43,6 +45,13 @@ public sealed class PlayerAudio : MonoBehaviour
     private void OnHurt(DamageInfo info) => AudioService.Play2D(hurt);
 
     private static SoundCue Either(SoundCue surface, SoundCue fallback) => surface != null ? surface : fallback;
+
+    /// <summary>A slide sounds like a soft landing on the ground's surface and kicks up dust.</summary>
+    private void OnSlide()
+    {
+        AudioService.Play2D(Either(SurfaceAudio.Land(motor.GroundCollider), land));
+        Vfx.Play(VfxKind.Dust, transform.position + Vector3.up * 0.05f, Vector3.up);
+    }
 
     private void OnLand(float speed)
     {

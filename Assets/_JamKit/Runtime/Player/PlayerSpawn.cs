@@ -55,6 +55,8 @@ public sealed class PlayerSpawn : MonoBehaviour
             player.Teleport(feet, yaw);
         }
         player.SetSpawn(feet, yaw);
+        // Players baked before medkits were carried get the pocket here.
+        if (!player.TryGetComponent(out PlayerMedkits _)) player.gameObject.AddComponent<PlayerMedkits>();
         KeepOnlyPlayerCamera(player);
         return player;
     }

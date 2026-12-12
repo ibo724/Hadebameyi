@@ -32,6 +32,7 @@ public static class JamKitPlayerAssets
         weapons.headshotSound = JamKitAudioSetup.Cue("Isabet_Kafa");
         weapons.killSound = JamKitAudioSetup.Cue("Oldurme");
         motor.GetComponent<Flashlight>().toggleSound = JamKitAudioSetup.Cue("Fener_Dugme");
+        motor.GetComponent<PlayerMedkits>().useSound = JamKitAudioSetup.Cue("Toplama");
         try
         {
             PrefabUtility.SaveAsPrefabAsset(motor.gameObject, PrefabPath);

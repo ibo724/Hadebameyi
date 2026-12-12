@@ -15,7 +15,7 @@ public enum PickupKind
 }
 
 /// <summary>
-/// Something to pick up: by touch or by looking at it and pressing E. Gives an item or health,
+/// Something to pick up: by touch or by looking at it and pressing E. Gives an item, a medkit or health,
 /// refuses when the player is already full, bobs and spins, plays a sound and shows a toast.
 /// Weapons and ammo extend this through the onCollected event.
 /// </summary>
@@ -25,7 +25,8 @@ public sealed class Pickup : MonoBehaviour, IInteractable
     public PickupKind kind = PickupKind.Item;
     public ItemDefinition item;
     [Min(1)] public int amount = 1;
-    [Tooltip("Can paketi miktarı.")] public float healAmount = 35f;
+    [Tooltip("Can paketi miktarı (cebe girmediğinde).")] public float healAmount = 35f;
+    [Tooltip("Can: oyuncunun cebine girer, 5 ile kullanılır (cep doluysa hemen iyileştirir). Kapalı: alınınca hemen iyileştirir.")] public bool carryMedkit = true;
     [Tooltip("Silah ya da cephane türü (cephanede boşsa elindeki silah).")] public WeaponData weapon;
     [Min(1), Tooltip("Cephane miktarı.")] public int ammo = 30;
     [Tooltip("Silah: şarjördeki mermi (-1 = silahın dolu şarjörü). Bırakılan silahlar kendi sayısını taşır.")] public int weaponMagazine = -1;
@@ -129,9 +130,16 @@ public sealed class Pickup : MonoBehaviour, IInteractable
         switch (kind)
         {
             case PickupKind.Health:
+                var kits = carryMedkit ? collector.GetComponent<PlayerMedkits>() : null;
+                if (kits != null && kits.Add(1))
+                {
+                    HudController.Toast($"+1 İLK YARDIM  ({kits.Count}/{kits.max})", 1.8f);
+                    break;
+                }
                 var health = collector.GetComponent<Health>();
-                if (health == null || !health.Heal(healAmount)) return false;
-                HudController.Toast($"+{Mathf.RoundToInt(healAmount)} CAN", 1.5f);
+                float heal = kits != null ? kits.healAmount : healAmount;
+                if (health == null || !health.Heal(heal)) return false;
+                HudController.Toast($"+{Mathf.RoundToInt(heal)} CAN", 1.5f);
                 break;
             case PickupKind.Weapon:
                 var arsenal = collector.GetComponent<PlayerWeapons>();
