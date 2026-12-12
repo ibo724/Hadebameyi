@@ -16,3 +16,4 @@ Sahne oluşturuldukça bu tabloyu güncelle.
 | (örnek) `Level01.unity` | Level designer | |
 | `BatuhanSahne1.unity` | Batuhan (level designer) | Roguelike levelinin kaynağı |
 | `Sandbox/Roguelike_Deneme.unity` | Takım lideri | Üretilir: **Tools → Hadebameyi → Roguelike → Deneme sahnesini Batu'nun levelinden kur**. Elle düzenleme; BatuhanSahne1 değişince yeniden kur. |
+| `Sandbox/Kroki_Us.unity` | Takım lideri | Halil'in krokisinden kurulan level (dere kıyısı bloklar, kuzeyde ambar, ortada heliport, doğuda ocak). Üretilir: **Tools → Hadebameyi → Level → Kroki üssünü kur**. Elle düzenleme; aracı değiştirip yeniden kur. |
