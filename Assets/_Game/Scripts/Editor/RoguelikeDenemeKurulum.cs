@@ -173,6 +173,14 @@ public static class RoguelikeDenemeKurulum
             Object.DestroyImmediate(sutun.gameObject);
         }
 
+        // A stair piece scaled up five times and turned on its side stood half sunk in the hall (list 22).
+        foreach (var mrd in GameObject.Find("Merdivenler").transform.Cast<Transform>()
+                     .Where(t => t.name.StartsWith("AP_MRD") && t.localScale.x > 3f && Flat(t.GetComponentInChildren<Renderer>().bounds.center, 32.2f, 1.6f) < 4f).ToList())
+        {
+            sb.AppendLine("merdiven silindi " + mrd.name);
+            Object.DestroyImmediate(mrd.gameObject);
+        }
+
         // Red barrels explode: each plain barrel becomes the explosive one in the same place.
         var plainBarrel = P("Assets/_JamKit/AssetPack/Prefabs/02_Siper_Endustriyel/AP_VRL_Varil.prefab");
         var bombBarrel = P("Assets/_JamKit/AssetPack/Prefabs/05_Etkilesimli_Hazir/Pref_AP_Varil_Patlayici.prefab");
