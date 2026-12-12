@@ -14,7 +14,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
 {
     [Tooltip("Sırayla açılan odalar.")] public RoguelikeRoom[] rooms = new RoguelikeRoom[0];
     public RoguelikeExit exit;
-    [Tooltip("\"Yeni silah\" kartının seçtiği silahlar.")] public WeaponData[] weaponPool = new WeaponData[0];
+    [Tooltip("Sandık üstündeki silahın (Rastgele Silah) seçtiği silahlar.")] public WeaponData[] weaponPool = new WeaponData[0];
     [Min(0f), Tooltip("Her bölümde düşman canına eklenen pay (0.1 = %10).")] public float healthPerLevel = 0.1f;
     [Min(2)] public int cardsShown = 3;
     [Tooltip("Sonraki bölüm sahnesi. Boşsa aynı sahne bir kademe zor açılır.")] public string nextScene = "";
@@ -185,21 +185,9 @@ public sealed class RoguelikeLevel : MonoBehaviour
 
     private List<RoguelikeCards.Card> DealCards()
     {
+        // No weapon card: weapons come from the enemies (they drop theirs) and from the crate in the lobby.
         var pool = new List<RoguelikeCards.Card>();
         PlayerWeapons weapons = PlayerWeapons.Current;
-        var fresh = new List<WeaponData>();
-        foreach (WeaponData w in weaponPool) if (w != null && weapons != null && !weapons.Owns(w)) fresh.Add(w);
-        if (fresh.Count > 0)
-        {
-            WeaponData w = fresh[Random.Range(0, fresh.Count)];
-            pool.Add(new RoguelikeCards.Card
-            {
-                title = "Yeni silah\n" + w.displayName,
-                description = w.displayName + " eline geçer. Ellerin doluysa elindeki silahla değişir.",
-                color = new Color(0.86f, 0.42f, 0.3f),
-                apply = () => { if (weapons != null && !weapons.Give(w)) weapons.Swap(w); },
-            });
-        }
         pool.Add(new RoguelikeCards.Card
         {
             title = "+30 mermi",
@@ -235,8 +223,6 @@ public sealed class RoguelikeLevel : MonoBehaviour
             });
 
         var dealt = new List<RoguelikeCards.Card>();
-        // A new weapon is the headline card: it is always offered while one is left.
-        if (fresh.Count > 0) { dealt.Add(pool[0]); pool.RemoveAt(0); }
         while (dealt.Count < cardsShown && pool.Count > 0)
         {
             int i = Random.Range(0, pool.Count);
