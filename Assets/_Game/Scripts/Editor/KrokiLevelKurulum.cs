@@ -436,6 +436,11 @@ public static class KrokiLevelKurulum
 
     private static void Bounds()
     {
+        // The open edges get a low wall, so the map ends at something and not at a drop into nothing.
+        WallLineLow(new Vector3(0f, 0, 0f), new Vector3(56f, 0, 0f), "Kenar_Duvari");
+        WallLineLow(new Vector3(0f, 0, 56f), new Vector3(16f, 0, 56f), "Kenar_Duvari");
+        WallLineLow(new Vector3(56f, 0, 56f), new Vector3(76f, 0, 56f), "Kenar_Duvari");
+        WallLineLow(new Vector3(76f, 0, 42f), new Vector3(76f, 0, 56f), "Kenar_Duvari");
         // Invisible walls round the map, and a kill volume below it.
         var edges = new[]
         {
