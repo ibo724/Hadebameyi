@@ -270,8 +270,8 @@ public static class JamKitWeaponAssets
                 Pierce(w, 1, 0.5f, 0.12f);
                 Spread(w, 2.6f, 0.35f, 0.32f, 3.2f, 7f);
                 w.moveSpread = 1.8f;
-                Recoil(w, 0.75f, 0.45f, 0.65f, 0.6f, 9f, 1.2f);
-                w.firstShotRecoil = 1.4f;
+                Recoil(w, 0.45f, 0.25f, 0.6f, 0.75f, 12f, 0.8f);
+                w.firstShotRecoil = 1.2f;
                 // Climbs right for the first third, swings left, then wanders back.
                 w.recoilPattern = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.15f, 0.4f), new Keyframe(0.35f, 0.9f),
                     new Keyframe(0.55f, -0.6f), new Keyframe(0.8f, -1f), new Keyframe(1f, 0.5f));
