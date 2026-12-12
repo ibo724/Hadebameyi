@@ -22,6 +22,7 @@ public sealed class MenuController : MonoBehaviour
     public CanvasGroup fade;
     public CanvasGroup titlePanel, pausePanel, settingsPanel, endPanel;
     public TextMeshProUGUI titleName, titlePrompt, endTitle, endReason, endStats;
+    [Tooltip("Duraklatma ekranında oyun modunun bilgisi (roguelike: bölüm, kartlar).")] public TextMeshProUGUI pauseInfo;
     public Selectable titleFirst, pauseFirst, settingsFirst, endFirst;
     public Slider sensitivity, fieldOfView, masterVolume, musicVolume, sfxVolume;
     public Toggle invertY, cameraShake, fullscreen, mute;
@@ -36,6 +37,8 @@ public sealed class MenuController : MonoBehaviour
     public static MenuController Current { get; private set; }
     /// <summary>Extra lines under the end screen's time (a game mode's run summary); null for none.</summary>
     public static System.Func<string> EndSummary;
+    /// <summary>Lines on the pause screen (a game mode's run so far); null for none.</summary>
+    public static System.Func<string> PauseSummary;
 
     private CanvasGroup settingsReturn;
     private bool loading, endShown;
@@ -82,6 +85,7 @@ public sealed class MenuController : MonoBehaviour
         switch (next)
         {
             case RunState.Paused:
+                if (pauseInfo != null) pauseInfo.text = PauseSummary?.Invoke() ?? "";
                 Open(pausePanel, pauseFirst);
                 break;
             case RunState.Running:
@@ -272,5 +276,6 @@ public sealed class MenuController : MonoBehaviour
         Current = null;
         ShowTitleNextLoad = false;
         EndSummary = null;
+        PauseSummary = null;
     }
 }

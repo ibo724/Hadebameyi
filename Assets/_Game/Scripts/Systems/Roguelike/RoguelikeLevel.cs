@@ -39,6 +39,13 @@ public sealed class RoguelikeLevel : MonoBehaviour
     [Range(0f, 1f), Tooltip("Elitin cephane yerine ilk yardım çantası düşürme olasılığı.")] public float eliteMedkitShare = 0.4f;
     [Tooltip("Patlayan elitin ve Zincirleme kartının patlama sesi.")] public SoundCue blastSound;
 
+    [Header("Patron")]
+    [Tooltip("Her birkaç bölümde son odaya gelen patron (Enemy_Agir).")] public EnemyBrain boss;
+    [Min(0), Tooltip("Patron bu kadar bölümde bir gelir (3 = 3., 6., 9. bölüm; 0 = hiç).")] public int bossEvery = 3;
+    [Min(1f), Tooltip("Patronun can çarpanı (bölüm başına +0,5 eklenir).")] public float bossHealth = 2.5f;
+    private EnemyBrain bossAlive;
+    private bool bossBeaten;
+
     private readonly HashSet<EnemyBrain> scaled = new HashSet<EnemyBrain>();
     private int lastAlive = -1;
     private float aliveSince;
@@ -64,12 +71,14 @@ public sealed class RoguelikeLevel : MonoBehaviour
     {
         GameLoop.StateChanged += OnRunState;
         MenuController.EndSummary = () => summary;
+        MenuController.PauseSummary = PauseLines;
     }
 
     private void OnDisable()
     {
         GameLoop.StateChanged -= OnRunState;
         if (MenuController.EndSummary != null) MenuController.EndSummary = null;
+        MenuController.PauseSummary = null;
     }
 
     private IEnumerator Start()
@@ -88,6 +97,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
         StartEvent();
         if (music != null) MusicDirector.SetMusic(music);
         string extra = Event != LevelEvent.None ? Upper(EventName(Event)) + ": " + EventText(Event) : rank;
+        if (BossLevel) extra += (extra.Length > 0 ? "\n" : "") + "<color=#C080FF>Bu bölümün son odasında PATRON var.</color>";
         HudController.Toast("BÖLÜM " + Level + " · " + Upper(TierName) + (extra.Length > 0 ? "\n<size=60%>" + extra + "</size>" : ""), Event != LevelEvent.None ? 6f : 3.5f);
         NextRoom();
     }
@@ -120,6 +130,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
                 DropRoomReward();
             }
             rooms[current].Begin(Level);
+            if (current == rooms.Length - 1 && BossLevel) SpawnBoss(rooms[current]);
             return;
         }
         HudController.Toast("Bütün odalar temizlendi. Çıkışa git.", 3.5f);
@@ -154,7 +165,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
             HudController.SetObjectiveMarker(last != null ? last.transform : null);
             if (last != null) HudController.Toast("Son düşmanın yeri işaretlendi.", 3f);
         }
-        HudController.SetObjective("Bölüm " + Level + EventTag + " · " + room.displayName + " · " + alive + " düşman");
+        HudController.SetObjective("Bölüm " + Level + EventTag + " · " + room.displayName + " · " + alive + " düşman" + BossTag);
     }
 
     private static EnemyBrain LastEnemy()
@@ -191,6 +202,11 @@ public sealed class RoguelikeLevel : MonoBehaviour
                 enemy.Health.Restore();
             }
             if (Event == LevelEvent.Bloodbath) enemy.SetBoost(this, new EnemyBrain.Boost { speed = 1f, spread = 1f, fireInterval = 1f, reaction = 1f, damage = 1.25f });
+            if (enemy == bossAlive)
+            {
+                ScaleBoss(enemy);
+                continue;
+            }
             if (Random.value < EliteChance * (Event == LevelEvent.Reinforcements ? 1.5f : 1f))
                 RoguelikeElite.Make(enemy, (RoguelikeElite.Trait)Random.Range(0, 4));
         }
@@ -214,6 +230,39 @@ public sealed class RoguelikeLevel : MonoBehaviour
         LevelEvent.Bloodbath => "düşmanlar %25 daha çok vurur. Her öldürme 5 can verir.",
         _ => "",
     };
+
+    private bool BossLevel => boss != null && bossEvery > 0 && Level % bossEvery == 0;
+
+    /// <summary>The boss joins the last room at its first spawn point: much more health, harder hitting, a purple sign.</summary>
+    private void SpawnBoss(RoguelikeRoom room)
+    {
+        Transform point = null;
+        foreach (RoguelikeRoom.Group g in room.groups)
+            if (g.encounter != null && g.encounter.spawnPoints.Length > 0) { point = g.encounter.spawnPoints[0]; break; }
+        if (point == null) return;
+        bossAlive = Instantiate(boss, point.position, point.rotation);
+        bossAlive.name = "Patron";
+        RoguelikeElite.Make(bossAlive, RoguelikeElite.Trait.Boss);
+        room.AddExtra(bossAlive);
+        HudController.Toast("PATRON GELDİ", 3f);
+    }
+
+    /// <summary>Health of the boss, scaled once the level's own scaling has run (see ScaleNewEnemies).</summary>
+    private void ScaleBoss(EnemyBrain enemy)
+    {
+        if (enemy != bossAlive || enemy.Health == null) return;
+        enemy.Health.maximum *= bossHealth + 0.5f * Level;
+        enemy.Health.Restore();
+    }
+
+    private string BossTag
+    {
+        get
+        {
+            if (bossAlive == null || bossAlive.Health == null || !bossAlive.Health.Alive) return "";
+            return " · <color=#C080FF>PATRON %" + Mathf.CeilToInt(bossAlive.Health.Normalized * 100f) + "</color>";
+        }
+    }
 
     private string EventTag
     {
@@ -255,7 +304,14 @@ public sealed class RoguelikeLevel : MonoBehaviour
         RoguelikeRun.Kills++;
         if (info.WeakPoint) RoguelikeRun.Headshots++;
         var elite = enemy.GetComponent<RoguelikeElite>();
-        if (elite != null)
+        if (enemy == bossAlive)
+        {
+            bossBeaten = true;
+            HudController.Toast("PATRON ÖLDÜRÜLDÜ · Bölüm sonunda efsane kart", 3f);
+            Drop(medkitDrop, at + Vector3.forward * 0.5f);
+            Drop(ammoDrop, at - Vector3.forward * 0.5f);
+        }
+        else if (elite != null)
         {
             RoguelikeRun.Elites++;
             elite.OnDied(blastSound);
@@ -405,7 +461,7 @@ public sealed class RoguelikeLevel : MonoBehaviour
         int count = Mathf.Min(4, cardsShown + (RoguelikePerks.Stack(RoguelikePerks.Greed) > 0 ? 1 : 0) + RoguelikeRun.ExtraCards
             + (Event == LevelEvent.Reinforcements || BlitzWon ? 1 : 0));
         var dealt = new List<RoguelikeCards.Card>();
-        foreach (RoguelikePerks.Perk perk in RoguelikePerks.Deal(count, Level, BlitzWon))
+        foreach (RoguelikePerks.Perk perk in RoguelikePerks.Deal(count, Level, BlitzWon || bossBeaten))
         {
             RoguelikePerks.Perk p = perk;
             string tier = RoguelikePerks.Tier(p);
@@ -426,6 +482,20 @@ public sealed class RoguelikeLevel : MonoBehaviour
         if (next != RunState.Lost) return;
         summary = Summary();
         RoguelikeRun.Reset();
+    }
+
+    /// <summary>The pause screen's lines: where the run is, its event, its cards and the rank.</summary>
+    private string PauseLines()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<size=120%>BÖLÜM ").Append(Level).Append(" · ").Append(Upper(TierName)).Append("</size>\n");
+        if (Event != LevelEvent.None) sb.Append(Upper(EventName(Event))).Append(": ").Append(EventText(Event)).Append('\n');
+        sb.Append(RoguelikeRun.Kills).Append(" öldürme  ·  ").Append(RoguelikeRun.Headshots).Append(" kafadan  ·  ").Append(RoguelikeRun.Elites).Append(" elit\n");
+        string cards = PickedLine();
+        sb.Append(cards.Length > 0 ? cards : "Henüz kart yok: bölüm sonunda seçersin.").Append('\n');
+        int points = RoguelikeRank.Points;
+        sb.Append("<size=85%>Rütbe: ").Append(RoguelikeRank.Name(RoguelikeRank.RankOf(points))).Append(" (").Append(points).Append(" puan)</size>");
+        return sb.ToString();
     }
 
     /// <summary>The end screen's lines: how far the run got, its tally, its cards and the best run so far.</summary>

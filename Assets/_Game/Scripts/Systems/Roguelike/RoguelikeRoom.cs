@@ -41,6 +41,7 @@ public sealed class RoguelikeRoom : MonoBehaviour
         {
             if (!Started) return false;
             foreach (Group g in groups) if (g.encounter != null && !g.encounter.Cleared) return false;
+            foreach (EnemyBrain e in extras) if (IsAlive(e)) return false;
             return true;
         }
     }
@@ -51,9 +52,20 @@ public sealed class RoguelikeRoom : MonoBehaviour
         {
             int n = 0;
             foreach (Group g in groups) if (g.encounter != null) n += g.encounter.Alive;
+            foreach (EnemyBrain e in extras) if (IsAlive(e)) n++;
             return n;
         }
     }
+
+    private readonly System.Collections.Generic.List<EnemyBrain> extras = new System.Collections.Generic.List<EnemyBrain>();
+
+    /// <summary>An enemy spawned outside the room's fights (a boss): the room is not cleared while it lives.</summary>
+    public void AddExtra(EnemyBrain enemy)
+    {
+        if (enemy != null) extras.Add(enemy);
+    }
+
+    private static bool IsAlive(EnemyBrain e) => e != null && e.State != EnemyState.Dead && (e.Health == null || e.Health.Alive);
 
     /// <summary>Total enemies this room spawns at the given level.</summary>
     public int Total(int level)

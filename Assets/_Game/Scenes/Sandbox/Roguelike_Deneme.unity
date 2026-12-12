@@ -5003,6 +5003,7 @@ MonoBehaviour:
   gates:
   - {fileID: 1551072435}
   - {fileID: 251974767}
+  reinforcementDelay: 12
 --- !u!4 &52249433
 Transform:
   m_ObjectHideFlags: 0
@@ -107497,6 +107498,11 @@ MonoBehaviour:
   ammoDrop: {fileID: 8233333785510105957, guid: 689a2705ba25d66499b23c22b407550c, type: 3}
   eliteMedkitShare: 0.4
   blastSound: {fileID: 11400000, guid: e3ca6defb2c453f4c939a275372ad409, type: 2}
+  boss: {fileID: 4616452204063100659, guid: fe2ecc9dbcf9bc3458866c98e60ac40d, type: 3}
+  bossEvery: 3
+  bossHealth: 2.5
+  eventChance: 0.5
+  blitzSeconds: 240
 --- !u!4 &1161346153
 Transform:
   m_ObjectHideFlags: 0
@@ -158286,6 +158292,7 @@ MonoBehaviour:
     elite: {fileID: 0}
     elites: 00000000
   gates: []
+  reinforcementDelay: 12
 --- !u!4 &1672145192
 Transform:
   m_ObjectHideFlags: 0
@@ -172589,6 +172596,7 @@ MonoBehaviour:
     elites: 0000000000000000010000000100000001000000
   gates:
   - {fileID: 623234902}
+  reinforcementDelay: 12
 --- !u!4 &1804218249
 Transform:
   m_ObjectHideFlags: 0

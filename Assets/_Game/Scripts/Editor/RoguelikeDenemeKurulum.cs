@@ -174,6 +174,7 @@ public static class RoguelikeDenemeKurulum
         level.medkitDrop = AssetDatabase.LoadAssetAtPath<GameObject>(DropFolder + "Pref_AP_Ilkyardim_Cantasi.prefab");
         level.ammoDrop = AssetDatabase.LoadAssetAtPath<GameObject>(DropFolder + "Pref_AP_Cephane_Sandigi.prefab");
         level.blastSound = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/_JamKit/Audio/Cues/Cue_Patlama.asset");
+        level.boss = E("Agir");
 
         // Player starts outside the warehouse's south door.
         var startRoot = GameObject.Find("LVL_Level_Baslangici").transform;

@@ -1,20 +1,24 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// An elite enemy: one trait (armoured, enraged, nimble, volatile) on top of its type, shown by a
-/// coloured glow it carries. Elites are tougher and drop supplies; the volatile one blows up a moment
+/// coloured glow and a marker over its head with the trait's name. Elites are tougher and drop supplies; the volatile one blows up a moment
 /// after it dies. The level director makes them (more of them level by level).
 /// </summary>
 [AddComponentMenu("Hadebameyi/Roguelike/Elit Düşman")]
 public sealed class RoguelikeElite : MonoBehaviour
 {
-    public enum Trait { Armored, Enraged, Nimble, Volatile }
+    /// <summary>Values are random-rolled by index (0-3): keep Boss last.</summary>
+    public enum Trait { Armored, Enraged, Nimble, Volatile, Boss }
 
     public Trait trait;
 
     private EnemyBrain brain;
     private Light glow;
+    private Transform marker;
     private float phase;
 
     public static string Name(Trait t) => t switch
@@ -22,6 +26,7 @@ public sealed class RoguelikeElite : MonoBehaviour
         Trait.Armored => "Zırhlı",
         Trait.Enraged => "Öfkeli",
         Trait.Nimble => "Çevik",
+        Trait.Boss => "Patron",
         _ => "Patlayan",
     };
 
@@ -30,6 +35,7 @@ public sealed class RoguelikeElite : MonoBehaviour
         Trait.Armored => new Color(0.45f, 0.7f, 1f),
         Trait.Enraged => new Color(1f, 0.25f, 0.2f),
         Trait.Nimble => new Color(1f, 0.85f, 0.25f),
+        Trait.Boss => new Color(0.8f, 0.4f, 1f),
         _ => new Color(1f, 0.5f, 0.1f),
     };
 
@@ -58,6 +64,13 @@ public sealed class RoguelikeElite : MonoBehaviour
                 boost.reaction = 0.8f;
                 boost.spread = 0.85f;
                 break;
+            case Trait.Boss:
+                health = 1f;   // the level director sizes a boss's health
+                boost.damage = 1.3f;
+                boost.fireInterval = 0.8f;
+                boost.reaction = 0.8f;
+                boost.spread = 0.8f;
+                break;
         }
         enemy.SetBoost(elite, boost);
         if (enemy.Health != null)
@@ -81,12 +94,53 @@ public sealed class RoguelikeElite : MonoBehaviour
         glow.intensity = 2.5f;
         glow.shadows = LightShadows.None;
         phase = Random.value * 6f;
+        AddMarker();
+    }
+
+    /// <summary>A small world-space sign over the head: a diamond in the trait's colour and its name.</summary>
+    private void AddMarker()
+    {
+        var go = new GameObject("Elit_Isaret", typeof(RectTransform));
+        marker = go.transform;
+        marker.SetParent(transform, false);
+        marker.localPosition = new Vector3(0f, 2.25f, 0f);
+        marker.localScale = Vector3.one * 0.01f;
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        ((RectTransform)marker).sizeDelta = new Vector2(200f, 80f);
+        Color tint = Tint(trait);
+        var diamond = new GameObject("Elmas", typeof(RectTransform)).GetComponent<RectTransform>();
+        diamond.SetParent(marker, false);
+        diamond.sizeDelta = new Vector2(22f, 22f);
+        diamond.anchoredPosition = new Vector2(0f, 18f);
+        diamond.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        diamond.gameObject.AddComponent<Image>().color = tint;
+        var label = new GameObject("Ad", typeof(RectTransform)).GetComponent<RectTransform>();
+        label.SetParent(marker, false);
+        label.sizeDelta = new Vector2(200f, 30f);
+        label.anchoredPosition = new Vector2(0f, -10f);
+        var text = label.gameObject.AddComponent<TextMeshProUGUI>();
+        text.text = RoguelikeLevel.Upper(Name(trait));
+        text.fontSize = 22f;
+        text.fontStyle = FontStyles.Bold;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = tint;
+        text.outlineWidth = 0.25f;
+        text.outlineColor = new Color32(10, 10, 12, 255);
+    }
+
+    private void LateUpdate()
+    {
+        if (marker == null) return;
+        Camera view = PlayerMotor.Current != null ? PlayerMotor.Current.ViewCamera : Camera.main;
+        if (view != null) marker.rotation = Quaternion.LookRotation(marker.position - view.transform.position, Vector3.up);
     }
 
     private void Update()
     {
         if (glow == null) return;
         bool dead = brain != null && brain.State == EnemyState.Dead;
+        if (dead && marker != null && marker.gameObject.activeSelf) marker.gameObject.SetActive(false);
         if (dead && trait != Trait.Volatile)
         {
             glow.enabled = false;

@@ -74,6 +74,8 @@ public static class JamKitMenuBuilder
         // Pause.
         menu.pausePanel = Panel(t, "Duraklat", true);
         Heading(menu.pausePanel.transform, "DURAKLATILDI", text);
+        // A game mode may describe the run here (MenuController.PauseSummary); empty otherwise.
+        menu.pauseInfo = UiBuild.Text(UiBuild.Rect(menu.pausePanel.transform, "Bilgi", new Vector2(0.5f, 0.69f), new Vector2(0.5f, 0.69f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1300f, 210f)), font, "", 24f, UiBuild.WithAlpha(text, 0.8f), TextAlignmentOptions.Top);
         RectTransform pauseButtons = Column(menu.pausePanel.transform, new Vector2(0.5f, 0.45f));
         menu.pauseFirst = Button(pauseButtons, "DEVAM ET", menu.OnResume);
         Button(pauseButtons, "YENİDEN BAŞLAT", menu.OnRestart);
