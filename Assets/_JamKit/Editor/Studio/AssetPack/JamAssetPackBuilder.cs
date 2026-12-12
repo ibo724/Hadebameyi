@@ -46,6 +46,8 @@ public static class JamAssetPackBuilder
         StairRamp4m,
         CoverL2x2,
         GuardBooth,
+        Van,
+        MeshExact,
         None
     }
 
@@ -95,11 +97,11 @@ public static class JamAssetPackBuilder
             Spec("02_Siper_Endustriyel", "SM_VRL_Varil", "AP_VRL_Varil", LDRoleType.AlcakSiper, SurfaceType.Metal, ColliderMode.MeshBoundsCapsuleY),
             Spec("02_Siper_Endustriyel", "SM_PLT_Palet_Yuklu", "AP_PLT_Palet_Yuklu", LDRoleType.AlcakSiper, SurfaceType.Wood, ColliderMode.MeshBoundsBox),
             Spec("02_Siper_Endustriyel", "SM_KNT_Konteyner_6m", "AP_KNT_Konteyner_6m", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
-            Spec("02_Siper_Endustriyel", "SM_RAF_Depo_3m_Y3.5", "AP_RAF_Depo_3m_Y3.5", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("02_Siper_Endustriyel", "SM_RAF_Depo_3m_Y3.5", "AP_RAF_Depo_3m_Y3.5", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshExact),
             Spec("02_Siper_Endustriyel", "SM_MKN_Jenerator", "AP_MKN_Jenerator", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("02_Siper_Endustriyel", "SM_TNK_Yatay_Tank", "AP_TNK_Yatay_Tank", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
             Spec("02_Siper_Endustriyel", "SM_FRK_Forklift", "AP_FRK_Forklift", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
-            Spec("02_Siper_Endustriyel", "SM_ARC_Kamyonet", "AP_ARC_Kamyonet", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
+            Spec("02_Siper_Endustriyel", "SM_ARC_Kamyonet", "AP_ARC_Kamyonet", LDRoleType.YuksekSiper, SurfaceType.Metal, ColliderMode.Van),
             Spec("02_Siper_Endustriyel", "SM_BRU_Boru_4m", "AP_BRU_Boru_4m", null, SurfaceType.Metal, ColliderMode.MeshBoundsBox),
 
             // 03_Ofis_Etkilesim (16)
@@ -1320,7 +1322,26 @@ public static class JamAssetPackBuilder
                 AddChildCollider(root, "Kulube_Govde", new Vector3(0f, 1.45f, 0f), new Vector3(2.24f, 2.58f, 2.24f));
                 AddChildCollider(root, "Kulube_Cati", new Vector3(0f, 2.71f, 0f), new Vector3(2.84f, 0.22f, 2.84f));
                 return;
+            case ColliderMode.Van:
+                AddVanColliders(root, b);
+                return;
+            case ColliderMode.MeshExact:
+                // Open shelves: bullets and sight pass through the gaps between the boards.
+                root.AddComponent<MeshCollider>().sharedMesh = root.GetComponent<MeshFilter>().sharedMesh;
+                return;
         }
+    }
+
+    /// <summary>
+    /// SM_ARC_Kamyonet (cab at +X): the cargo box and cab roof up to the windscreen, and the bonnet low in front,
+    /// so the bonnet can be climbed onto (one box over the whole van made it a 2.1 m wall).
+    /// </summary>
+    public static void AddVanColliders(GameObject root, Bounds b)
+    {
+        const float bonnetLength = 1.1f, bonnetHeight = 1.28f;
+        float split = b.max.x - bonnetLength;
+        AddChildCollider(root, "Kasa", new Vector3((b.min.x + split) * 0.5f, b.center.y, b.center.z), new Vector3(split - b.min.x, b.size.y, b.size.z));
+        AddChildCollider(root, "Kaput", new Vector3(split + bonnetLength * 0.5f, b.min.y + bonnetHeight * 0.5f, b.center.z), new Vector3(bonnetLength, bonnetHeight, b.size.z));
     }
 
     private static void AddStairRampCollider(GameObject root, float width, float height, float run)
