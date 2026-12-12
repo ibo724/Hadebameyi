@@ -1189,7 +1189,7 @@ public sealed class EnemyBrain : MonoBehaviour
     private void Fire(PlayerMotor target, FireMode mode, float spreadScale)
     {
         Vector3 toward = Flat(lastSeen - transform.position).normalized;
-        Vector3 from = mode == FireMode.Blind ? transform.position + Vector3.up * 1.25f + toward * 0.45f : muzzle.position;
+        Vector3 from = ShotOrigin(mode == FireMode.Blind ? transform.position + Vector3.up * 1.25f + toward * 0.45f : muzzle.position);
         Vector3 aim;
         if (mode == FireMode.Aimed)
         {
@@ -1234,6 +1234,21 @@ public sealed class EnemyBrain : MonoBehaviour
         tracer.SetPosition(1, end);
         tracer.enabled = true;
         tracerUntil = Time.time + 0.05f;
+    }
+
+    /// <summary>
+    /// Pressed against a thin wall, the muzzle pokes out through it: then the shot starts inside the body,
+    /// so it hits the wall instead of the player behind it.
+    /// </summary>
+    private Vector3 ShotOrigin(Vector3 muzzlePoint)
+    {
+        Vector3 core = new Vector3(transform.position.x, muzzlePoint.y, transform.position.z);
+        Vector3 d = muzzlePoint - core;
+        if (d.sqrMagnitude < 0.0001f) return muzzlePoint;
+        int count = Physics.RaycastNonAlloc(core, d.normalized, hits, d.magnitude, GameLayers.ShotMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+            if (!hits[i].transform.IsChildOf(transform) && !IsAlly(hits[i].collider)) return core;
+        return muzzlePoint;
     }
 
     /// <summary>

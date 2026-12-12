@@ -70,7 +70,8 @@ public static class RoguelikeDenemeKurulum
 
         // Room 1: the warehouse building, close quarters.
         var r1t = roomGo("Oda1_Bina"); var r1 = r1t.gameObject.AddComponent<RoguelikeRoom>(); r1.displayName = "Depo binası";
-        var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-12f,9f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f}, new[]{-6f,-19f} });
+        // (Batu's mannequin at -12, 9 is left out: it stands in a walled-off yard the player cannot enter.)
+        var aBina = fight(r1t, "Bina_Asker", new[] { new[]{0f,-17f}, new[]{-22f,-17f}, new[]{-3f,13f}, new[]{-25f,-11f}, new[]{-6f,16f}, new[]{-2f,-15f}, new[]{-6f,-19f} });
         var hBina = fight(r1t, "Bina_Hucumcu", new[] { new[]{-10f,13f}, new[]{-16f,6f}, new[]{-21f,-28f}, new[]{-15f,3f}, new[]{-6f,-28f} });
         r1.groups = new[] {
             new RoguelikeRoom.Group { encounter = aBina, enemy = E("Asker"), counts = new[] { 3, 4, 4, 5, 6 }, elite = E("Kalkanli"), elites = new[] { 0, 0, 1, 1, 2 } },
@@ -162,6 +163,47 @@ public static class RoguelikeDenemeKurulum
             .OrderBy(t => (new Vector2(t.position.x - 4.8f, t.position.z + 28.4f)).sqrMagnitude).First();
         sb.AppendLine("bank " + bank.position.ToString("F1")); Object.DestroyImmediate(bank.gameObject);
 
+        // Playtest fixes (Documents/Jam/Hata_Listesi.md, 5-15).
+        // A lone column stood in the way in front of the hall's inner shutter (twice: two copies in one place).
+        foreach (var sutun in GameObject.Find("Sutunlar").transform.Cast<Transform>()
+                     .Where(t => t.name.StartsWith("AP_SUT_Kare") && Flat(t.GetComponentInChildren<Renderer>().bounds.center, 41.6f, -1.7f) < 1f).ToList())
+        {
+            sb.AppendLine("sutun silindi " + sutun.name);
+            Object.DestroyImmediate(sutun.gameObject);
+        }
+
+        // Red barrels explode: each plain barrel becomes the explosive one in the same place.
+        var plainBarrel = P("Assets/_JamKit/AssetPack/Prefabs/02_Siper_Endustriyel/AP_VRL_Varil.prefab");
+        var bombBarrel = P("Assets/_JamKit/AssetPack/Prefabs/05_Etkilesimli_Hazir/Pref_AP_Varil_Patlayici.prefab");
+        int barrels = 0;
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (t == null || !PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)
+                || PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject) != plainBarrel) continue;
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(bombBarrel, scene);
+            g.transform.SetParent(t.parent, false);
+            g.transform.SetPositionAndRotation(t.position, t.rotation);
+            g.transform.localScale = t.localScale;
+            g.name = "Varil_Patlayici";
+            Object.DestroyImmediate(t.gameObject);
+            barrels++;
+        }
+        sb.AppendLine("patlayan varil=" + barrels);
+
+        // The long crate in the lobby before the hall carries a weapon, a different one every level.
+        var sandik = GameObject.Find("Siperler_Esyalar").transform.Cast<Transform>().Where(t => t.name.StartsWith("AP_KSA_Uzun"))
+            .OrderBy(t => Flat(t.GetComponentInChildren<Renderer>().bounds.center, 26.6f, 6.2f)).First();
+        var crate = sandik.GetComponentInChildren<Renderer>().bounds;
+        var silah = (GameObject)PrefabUtility.InstantiatePrefab(P("Assets/_JamKit/LevelKutuphanesi/20_Silahlar/LVL_Silah_Pompali.prefab"), scene);
+        silah.name = "Silah_Sandik_Ustu"; silah.transform.SetParent(supplies, false);
+        silah.transform.position = new Vector3(crate.center.x, crate.max.y - 0.35f, crate.center.z);
+        silah.AddComponent<RoguelikeWeaponDrop>();
+        sb.AppendLine("silah sandigi " + crate.center.ToString("F1"));
+
+        // Holes in the floor (the sky showed through beside the warehouse and under the vans): every gap
+        // enclosed by floor or walls gets a tile just under the floor's level, so it never fights the others.
+        sb.AppendLine("doldurulan zemin=" + FillFloorHoles(scene, P("Assets/_JamKit/AssetPack/Prefabs/01_Mimari/AP_ZMN_4x4_Karo.prefab")));
+
         // Performance: the level is ~1500 separate pieces. Fixed geometry is marked for static batching
         // (fewer draw calls), and floor tiles lying on the ground stop casting shadows nobody can see.
         // Moving or picked-up things (shutters, traps, supplies, the exit, the start kit) stay dynamic.
@@ -171,7 +213,8 @@ public static class RoguelikeDenemeKurulum
             if (r.gameObject.scene != scene) continue;
             Transform t = r.transform;
             if (t.IsChildOf(root) || t.root.name == "LVL_Level_Baslangici" || r.GetComponentInParent<Animator>(true) != null
-                || r.GetComponentInParent<Pickup>(true) != null || r.GetComponentInParent<Rigidbody>(true) != null) continue;
+                || r.GetComponentInParent<Pickup>(true) != null || r.GetComponentInParent<Rigidbody>(true) != null
+                || r.GetComponentInParent<ExplosiveProp>(true) != null) continue;
             var flags = GameObjectUtility.GetStaticEditorFlags(r.gameObject);
             GameObjectUtility.SetStaticEditorFlags(r.gameObject, flags | StaticEditorFlags.BatchingStatic);
             batched++;
@@ -185,15 +228,92 @@ public static class RoguelikeDenemeKurulum
         sb.AppendLine("statik=" + batched + " golgesiz zemin=" + unshadowed);
 
         UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        // The hall's gates are baked open: once they roll up, enemies walk through them both ways.
+        foreach (var g in r2.gates) g.SetActive(false);
         LevelQuickTools.BakeNavMesh();
+        foreach (var g in r2.gates) g.SetActive(true);
         // Spawn points that landed beside the walkable area move onto it (enemies need the NavMesh).
         int snapped = 0;
         foreach (var enc in Object.FindObjectsByType<Encounter>(FindObjectsSortMode.None))
             foreach (var t in enc.spawnPoints)
                 if (UnityEngine.AI.NavMesh.SamplePosition(t.position, out var nh, 3f, -1) && Vector3.Distance(nh.position, t.position) > 0.3f) { t.position = nh.position; snapped++; }
         sb.AppendLine("navmesh'e kaydirilan nokta=" + snapped);
+        // An enemy the player cannot walk to holds the level forever: warn about such points.
+        foreach (var enc in Object.FindObjectsByType<Encounter>(FindObjectsSortMode.None))
+            foreach (var t in enc.spawnPoints)
+            {
+                var path = new UnityEngine.AI.NavMeshPath();
+                UnityEngine.AI.NavMesh.CalculatePath(giris.position, t.position, -1, path);
+                if (path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                sb.AppendLine("ULASILAMAYAN nokta: " + enc.name + "/" + t.name + " " + t.position.ToString("F1"));
+            }
         UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
         sb.AppendLine("navmesh=" + AssetDatabase.LoadAssetAtPath<UnityEngine.AI.NavMeshData>("Assets/_Game/Scenes/Sandbox/Roguelike_Deneme_NavMesh.asset"));
         return sb.ToString();
+    }
+
+    private static float Flat(Vector3 p, float x, float z) => new Vector2(p.x - x, p.z - z).sqrMagnitude;
+
+    /// <summary>
+    /// Finds floor cells (0.5 m) with nothing under them that the open outside cannot reach (so they are
+    /// gaps inside the level, not its edge) and covers them with 4x4 tiles 5 mm below the floor.
+    /// (Inside the closed warehouse block this also lays some unseen tiles; they cost next to nothing.)
+    /// </summary>
+    private static int FillFloorHoles(UnityEngine.SceneManagement.Scene scene, GameObject tile)
+    {
+        const float step = 0.5f, floorY = 0.25f, sink = 0.005f;
+        var floors = Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Where(c => c.name.StartsWith("AP_ZMN")).ToList();
+        Bounds bb = floors[0].bounds;
+        foreach (var c in floors) bb.Encapsulate(c.bounds);
+        int nx = Mathf.CeilToInt(bb.size.x / step) + 3, nz = Mathf.CeilToInt(bb.size.z / step) + 3;
+        float x0 = bb.min.x - step, z0 = bb.min.z - step;
+        // Empty: no floor just under the floor's level (a ray from below a van's body still finds the gap
+        // under it). Walls: something solid at 2.5 m; they hold the flood back, and are never filled under.
+        var empty = new bool[nx, nz];
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < nz; j++)
+            {
+                float x = x0 + i * step, z = z0 + j * step;
+                bool wall = Physics.CheckBox(new Vector3(x, 2.5f, z), Vector3.one * 0.05f, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                empty[i, j] = !wall && !Physics.Raycast(new Vector3(x, floorY + 0.2f, z), Vector3.down, 1f, ~0, QueryTriggerInteraction.Ignore);
+            }
+        // Flood the open outside in from the border; what it cannot reach is a hole.
+        var outside = new bool[nx, nz];
+        var queue = new Queue<(int, int)>();
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < nz; j++)
+                if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && empty[i, j]) { outside[i, j] = true; queue.Enqueue((i, j)); }
+        while (queue.Count > 0)
+        {
+            var (i, j) = queue.Dequeue();
+            foreach (var (a, b) in new[] { (i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1) })
+            {
+                if (a < 0 || b < 0 || a >= nx || b >= nz || outside[a, b] || !empty[a, b]) continue;
+                outside[a, b] = true;
+                queue.Enqueue((a, b));
+            }
+        }
+        var parent = new GameObject("Zemin_Dolgu").transform;
+        parent.SetParent(GameObject.Find("Zemin").transform, false);
+        int placed = 0;
+        var covered = new bool[nx, nz];
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < nz; j++)
+            {
+                if (!empty[i, j] || outside[i, j] || covered[i, j]) continue;
+                // A tile centred on the cell (the tile's pivot is its corner).
+                Vector3 centre = new Vector3(x0 + i * step, floorY - sink, z0 + j * step);
+                var g = (GameObject)PrefabUtility.InstantiatePrefab(tile, scene);
+                g.name = "AP_ZMN_4x4_Karo_Dolgu";
+                g.transform.SetParent(parent, false);
+                g.transform.position = centre - new Vector3(2f, 0f, 2f);
+                placed++;
+                int r = Mathf.RoundToInt(2f / step);
+                for (int a = Mathf.Max(0, i - r); a < Mathf.Min(nx, i + r); a++)
+                    for (int b = Mathf.Max(0, j - r); b < Mathf.Min(nz, j + r); b++)
+                        covered[a, b] = true;
+            }
+        Physics.SyncTransforms();
+        return placed;
     }
 }

@@ -23,7 +23,12 @@ public sealed class RoguelikeLevel : MonoBehaviour
 
     public string TierName => tierNames == null || tierNames.Length == 0 ? "" : tierNames[Mathf.Clamp(Level - 1, 0, tierNames.Length - 1)];
 
+    [Min(0f), Tooltip("Odada tek düşman kalınca bu kadar saniye sonra yeri işaretlenir.")] public float lastEnemyMarkDelay = 20f;
+
     private readonly HashSet<EnemyBrain> scaled = new HashSet<EnemyBrain>();
+    private int lastAlive = -1;
+    private float aliveSince;
+    private EnemyBrain marked;
     private int current = -1;
     private float nextHud;
     private bool ending;
@@ -58,6 +63,9 @@ public sealed class RoguelikeLevel : MonoBehaviour
     private void NextRoom()
     {
         current++;
+        marked = null;
+        lastAlive = -1;
+        HudController.SetObjectiveMarker(null);
         if (current < rooms.Length)
         {
             if (current > 0) HudController.Toast(rooms[current - 1].displayName + " temizlendi. Kapı açıldı.", 3f);
@@ -81,7 +89,28 @@ public sealed class RoguelikeLevel : MonoBehaviour
             return;
         }
         RoguelikeRoom room = rooms[current];
-        HudController.SetObjective("Bölüm " + Level + " · " + room.displayName + " · " + room.Alive + " düşman");
+        int alive = room.Alive;
+        if (alive != lastAlive)
+        {
+            lastAlive = alive;
+            aliveSince = Time.time;
+        }
+        // The last enemy of a room gets a marker after a while: a hidden one never blocks the level.
+        EnemyBrain last = alive == 1 && Time.time - aliveSince > lastEnemyMarkDelay ? LastEnemy() : null;
+        if (last != marked)
+        {
+            marked = last;
+            HudController.SetObjectiveMarker(last != null ? last.transform : null);
+            if (last != null) HudController.Toast("Son düşmanın yeri işaretlendi.", 3f);
+        }
+        HudController.SetObjective("Bölüm " + Level + " · " + room.displayName + " · " + alive + " düşman");
+    }
+
+    private static EnemyBrain LastEnemy()
+    {
+        foreach (EnemyBrain e in EnemyBrain.All)
+            if (e != null && e.gameObject.activeInHierarchy && e.State != EnemyState.Dead) return e;
+        return null;
     }
 
     /// <summary>Health grows a little per level; the damage card works by thinning it.</summary>
