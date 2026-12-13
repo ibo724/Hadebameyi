@@ -189,7 +189,8 @@ public static class JamKitHudBuilder
         hud.slotsText = UiBuild.Text(UiBuild.Rect(t, "Yuvalar", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-52f, 132f), new Vector2(620f, 30f)),
             font, "", 18f, UiBuild.WithAlpha(text, 0.8f), TextAlignmentOptions.Right);
 
-        // Objective line (top left) and toast (top centre).
+        // Objective line (top left) and toast (top centre, below the objective so a narrow screen keeps them
+        // apart). Both panels grow downward with their text (HudController).
         RectTransform objective = UiBuild.Rect(t, "Hedef", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -40f), new Vector2(620f, 74f));
         hud.objectiveRoot = objective.gameObject;
         UiBuild.Image(objective, white, panel);
@@ -197,7 +198,7 @@ public static class JamKitHudBuilder
         UiBuild.Text(UiBuild.Rect(objective, "Baslik", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(22f, -8f), new Vector2(-30f, 22f)), font, "HEDEF", 18f, accent, TextAlignmentOptions.Left);
         hud.objectiveText = UiBuild.Text(UiBuild.Rect(objective, "Yazi", new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(22f, 6f), new Vector2(-30f, -32f)), font, "", 26f, text, TextAlignmentOptions.Left);
 
-        RectTransform toast = UiBuild.Rect(t, "Bildirim", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(760f, 56f));
+        RectTransform toast = UiBuild.Rect(t, "Bildirim", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(760f, 56f));
         hud.toastGroup = toast.gameObject.AddComponent<CanvasGroup>();
         UiBuild.Image(toast, white, panel);
         hud.toastText = UiBuild.Text(UiBuild.Rect(toast, "Yazi", Vector2.zero, Vector2.one, c, Vector2.zero, new Vector2(-24f, 0f)), font, "", 26f, text, TextAlignmentOptions.Center);

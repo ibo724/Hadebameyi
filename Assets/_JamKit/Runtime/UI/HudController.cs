@@ -57,8 +57,11 @@ public sealed class HudController : MonoBehaviour
     public Color mutedColor = new Color(0.6f, 0.6f, 0.6f);
 
     public static HudController Current { get; private set; }
+    /// <summary>Hides the HUD while a full-screen choice is up (e.g. the roguelike's card screen).</summary>
+    public static bool Hidden { get; set; }
 
     private Health health;
+    private float objectiveHeight = -1f, toastHeight = -1f;
     private RectTransform[] ticks = new RectTransform[0];
     private Vector2[] tickBase = new Vector2[0];
     private float spreadShown, hitScale = 1f;
@@ -139,7 +142,7 @@ public sealed class HudController : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         if (group != null)
         {
-            bool visible = GameLoop.Current == null || GameLoop.Current.State == RunState.Running || GameLoop.Current.State == RunState.Paused;
+            bool visible = !Hidden && (GameLoop.Current == null || GameLoop.Current.State == RunState.Running || GameLoop.Current.State == RunState.Paused);
             group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, dt * 4f);
         }
 
@@ -232,6 +235,7 @@ public sealed class HudController : MonoBehaviour
         {
             (string text, float seconds) next = toasts.Dequeue();
             toastText.text = next.text;
+            FitPanelToText(toastText, ref toastHeight, 18f);
             toastUntil = Time.unscaledTime + next.seconds;
         }
         toastGroup.alpha = Mathf.MoveTowards(toastGroup.alpha, Time.unscaledTime < toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 4f);
@@ -339,7 +343,22 @@ public sealed class HudController : MonoBehaviour
     {
         if (Current == null || Current.objectiveRoot == null) return;
         Current.objectiveRoot.SetActive(!string.IsNullOrEmpty(text));
+        if (Current.objectiveText.text == text) return;
         Current.objectiveText.text = text;
+        FitPanelToText(Current.objectiveText, ref Current.objectiveHeight, 8f);
+    }
+
+    /// <summary>
+    /// Grows a text's backing panel (pivot at its top) so the wrapped text stays inside it, never below the
+    /// height it was built with: a long objective keeps clear of its HEDEF label, a several-line toast of the sky.
+    /// </summary>
+    private static void FitPanelToText(TextMeshProUGUI label, ref float builtHeight, float padding)
+    {
+        if (label == null || !(label.transform.parent is RectTransform panel)) return;
+        if (builtHeight < 0f) builtHeight = panel.rect.height;
+        float chrome = panel.rect.height - label.rectTransform.rect.height;   // room the panel keeps around the text
+        float needed = label.GetPreferredValues(label.text, label.rectTransform.rect.width, 0f).y + chrome + padding;
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(builtHeight, needed));
     }
 
     public static void SetObjectiveMarker(Transform target) { if (Current != null) Current.markerTarget = target; }
@@ -485,5 +504,9 @@ public sealed class HudController : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => Current = null;
+    private static void ResetStatics()
+    {
+        Current = null;
+        Hidden = false;
+    }
 }

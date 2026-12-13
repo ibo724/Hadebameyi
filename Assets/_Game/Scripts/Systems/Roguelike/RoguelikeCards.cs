@@ -54,12 +54,14 @@ public sealed class RoguelikeCards : MonoBehaviour
         UiBuild.Image(UiBuild.Stretch(root, "Karartma"), null, new Color(0.03f, 0.04f, 0.05f, 0.82f), true);
         UiBuild.Text(UiBuild.Rect(root, "Baslik", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
             new Vector2(0f, -150f), new Vector2(1600f, 90f)), font, heading, 54f, Ink, TextAlignmentOptions.Center);
-        UiBuild.Text(UiBuild.Rect(root, "Ipucu", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0f, 120f), new Vector2(1600f, 50f)), font, "Tıkla ya da " + KeyList() + " tuşuna bas", 26f,
+        // The hint and the picked cards sit right under the cards (a long card list wraps there instead of
+        // running into the screen's corners).
+        UiBuild.Text(UiBuild.Rect(root, "Ipucu", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -272f), new Vector2(1600f, 40f)), font, "Tıkla ya da " + KeyList() + " tuşuna bas", 26f,
             UiBuild.WithAlpha(Ink, 0.6f), TextAlignmentOptions.Center, false);
         if (!string.IsNullOrEmpty(footer))
-            UiBuild.Text(UiBuild.Rect(root, "Kartlarin", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 60f), new Vector2(1700f, 50f)), font, footer, 22f, UiBuild.WithAlpha(Ink, 0.45f), TextAlignmentOptions.Center, false);
+            UiBuild.Text(UiBuild.Rect(root, "Kartlarin", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -322f), new Vector2(1400f, 60f)), font, footer, 22f, UiBuild.WithAlpha(Ink, 0.5f), TextAlignmentOptions.Top, false);
 
         float width = cards.Count > 3 ? 360f : 400f, height = 480f, gap = cards.Count > 3 ? 36f : 60f;
         float start = -(cards.Count - 1) * (width + gap) * 0.5f;
@@ -96,6 +98,7 @@ public sealed class RoguelikeCards : MonoBehaviour
         GameInput.SetCursorLocked(false);
         GameLoop.PauseHandledElsewhere = true;
         GameTime.SetPaused(true);
+        HudController.Hidden = true;
     }
 
     private static TMP_FontAsset FindFont()
@@ -129,6 +132,7 @@ public sealed class RoguelikeCards : MonoBehaviour
         GameTime.SetPaused(false);
         GameLoop.PauseHandledElsewhere = false;
         GameInput.PopLock(this);
+        HudController.Hidden = false;
         picked?.Invoke(cards[index]);
         Destroy(gameObject);
     }
@@ -139,5 +143,6 @@ public sealed class RoguelikeCards : MonoBehaviour
         GameTime.SetPaused(false);
         GameLoop.PauseHandledElsewhere = false;
         GameInput.PopLock(this);
+        HudController.Hidden = false;
     }
 }

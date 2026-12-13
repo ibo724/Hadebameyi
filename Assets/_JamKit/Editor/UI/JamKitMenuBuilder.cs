@@ -39,7 +39,8 @@ public static class JamKitMenuBuilder
         panel = palette != null ? palette.uiPanel : new Color(0.1f, 0.14f, 0.16f, 0.85f);
         accent = palette != null ? palette.uiAccent : new Color(0.84f, 0.7f, 0.35f);
         danger = palette != null ? palette.uiDanger : new Color(0.85f, 0.3f, 0.25f);
-        dim = UiBuild.WithAlpha(UiBuild.Darken(panel, 0.5f), 0.7f);
+        // Dark enough that the summary lines stay readable over a bright level or an enemy right in view.
+        dim = UiBuild.WithAlpha(UiBuild.Darken(panel, 0.5f), 0.82f);
         white = JamKitUiSprites.White;
         font = TMP_Settings.defaultFontAsset;
 
@@ -60,12 +61,13 @@ public static class JamKitMenuBuilder
         Transform t = root.transform;
         Vector2 c = new Vector2(0.5f, 0.5f);
 
-        // Title: game name at ~60 % height, pulsing prompt, three buttons. The live level is the backdrop.
+        // Title: game name at ~60 % height with the pulsing prompt under it on the same dark strip (a bright
+        // level behind would swallow the prompt), three buttons. The live level is the backdrop.
         menu.titlePanel = Panel(t, "Baslik", false);
         UiBuild.Image(UiBuild.Rect(menu.titlePanel.transform, "Serit", new Vector2(0f, 0.6f), new Vector2(1f, 0.6f), c, Vector2.zero, new Vector2(0f, 200f)), white, UiBuild.WithAlpha(UiBuild.Darken(panel, 0.6f), 0.65f));
-        menu.titleName = UiBuild.Text(UiBuild.Rect(menu.titlePanel.transform, "Ad", new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), c, Vector2.zero, new Vector2(1400f, 160f)), font, "HADEBAMEYİ", 120f, accent, TextAlignmentOptions.Center);
+        menu.titleName = UiBuild.Text(UiBuild.Rect(menu.titlePanel.transform, "Ad", new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), c, new Vector2(0f, 18f), new Vector2(1400f, 160f)), font, "HADEBAMEYİ", 120f, accent, TextAlignmentOptions.Center);
         menu.titleName.characterSpacing = 12f;
-        menu.titlePrompt = UiBuild.Text(UiBuild.Rect(menu.titlePanel.transform, "Istem", new Vector2(0.5f, 0.45f), new Vector2(0.5f, 0.45f), c, Vector2.zero, new Vector2(900f, 40f)), font, "", 24f, UiBuild.WithAlpha(text, 0.7f), TextAlignmentOptions.Center);
+        menu.titlePrompt = UiBuild.Text(UiBuild.Rect(menu.titlePanel.transform, "Istem", new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), c, new Vector2(0f, -74f), new Vector2(900f, 40f)), font, "", 24f, UiBuild.WithAlpha(text, 0.7f), TextAlignmentOptions.Center);
         RectTransform titleButtons = Column(menu.titlePanel.transform, new Vector2(0.5f, 0.3f));
         menu.titleFirst = Button(titleButtons, "BAŞLA", menu.OnStart);
         Button(titleButtons, "AYARLAR", menu.OnSettings);
