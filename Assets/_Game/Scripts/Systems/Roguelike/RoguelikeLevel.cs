@@ -21,8 +21,11 @@ public sealed class RoguelikeLevel : MonoBehaviour
     [Tooltip("Sonraki bölüm sahnesi. Boşsa aynı sahne bir kademe zor açılır.")] public string nextScene = "";
     [Tooltip("Bölüm başına zorluk adı (son değer sürer).")] public string[] tierNames = { "Kolay", "Orta", "Zor", "Çok zor" };
     [Tooltip("Bölüm boyunca çalan müzik seti (boşsa sahnedekiler).")] public MusicSet music;
+    [Tooltip("Play'e basınca oyun başlık ekranıyla açılır. Bölüm geçerken ve R ile yeniden denerken açılmaz.")]
+    public bool titleOnPlay = true;
 
     private static readonly System.Globalization.CultureInfo Turkish = new System.Globalization.CultureInfo("tr-TR");
+    private static bool titleShown;
 
     /// <summary>Upper case the Turkish way (i -> İ).</summary>
     public static string Upper(string text) => text.ToUpper(Turkish);
@@ -81,10 +84,27 @@ public sealed class RoguelikeLevel : MonoBehaviour
         MenuController.PauseSummary = null;
     }
 
+    private void Awake()
+    {
+        // The first load of a Play session opens on the title screen (the live level is its backdrop); a scene
+        // without the menus has no title to show and starts at once.
+        if (titleOnPlay && !titleShown && FindFirstObjectByType<MenuController>(FindObjectsInactive.Include) != null
+            && FindFirstObjectByType<GameLoop>() is GameLoop loop) loop.startImmediately = false;
+        titleShown = true;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => titleShown = false;
+
     private IEnumerator Start()
     {
         if (exit != null) exit.Reached += OnExit;
+        // The title screen starts a new run: leaving a run for the main menu gives it up.
+        bool title = GameLoop.Current != null && !GameLoop.Current.startImmediately;
+        if (title) RoguelikeRun.Reset();
         yield return null;   // the player spawns and takes its loadout first
+        // Behind the title screen the level waits: no enemies and no toast until Başla.
+        while (GameLoop.Current != null && GameLoop.Current.State == RunState.Ready) yield return null;
         string rank = "";
         if (!RoguelikeRun.Started)
         {
@@ -233,12 +253,30 @@ public sealed class RoguelikeLevel : MonoBehaviour
 
     private bool BossLevel => boss != null && bossEvery > 0 && Level % bossEvery == 0;
 
-    /// <summary>The boss joins the last room at its first spawn point: much more health, harder hitting, a purple sign.</summary>
+    /// <summary>
+    /// The boss joins the last room on its floor, at the spawn point farthest from the player (a raised sniper
+    /// perch would keep the big fight out of reach): much more health, harder hitting, a purple sign.
+    /// </summary>
     private void SpawnBoss(RoguelikeRoom room)
     {
-        Transform point = null;
+        float floor = float.MaxValue;
         foreach (RoguelikeRoom.Group g in room.groups)
-            if (g.encounter != null && g.encounter.spawnPoints.Length > 0) { point = g.encounter.spawnPoints[0]; break; }
+            if (g.encounter != null)
+                foreach (Transform p in g.encounter.spawnPoints)
+                    if (p != null) floor = Mathf.Min(floor, p.position.y);
+        Vector3 player = PlayerMotor.Current != null ? PlayerMotor.Current.transform.position : room.transform.position;
+        Transform point = null;
+        float farthest = -1f;
+        foreach (RoguelikeRoom.Group g in room.groups)
+        {
+            if (g.encounter == null) continue;
+            foreach (Transform p in g.encounter.spawnPoints)
+            {
+                if (p == null || p.position.y > floor + 1f) continue;
+                float d = (p.position - player).sqrMagnitude;
+                if (d > farthest) { farthest = d; point = p; }
+            }
+        }
         if (point == null) return;
         bossAlive = Instantiate(boss, point.position, point.rotation);
         bossAlive.name = "Patron";

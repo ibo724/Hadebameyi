@@ -1224,7 +1224,7 @@ public sealed class EnemyBrain : MonoBehaviour
             for (int i = 0; i < count; i++)
                 if (!hits[i].transform.IsChildOf(transform) && hits[i].distance < nearest) { nearest = hits[i].distance; end = hits[i].point; }
             laser.SetPosition(0, from);
-            laser.SetPosition(1, end);
+            laser.SetPosition(1, ShortOfEye(from, end));
             laser.widthMultiplier = Mathf.Lerp(0.02f, 0.045f, t / aimTime);
             t += Time.deltaTime;
             yield return null;
@@ -1278,9 +1278,26 @@ public sealed class EnemyBrain : MonoBehaviour
             if (Damage.Find(best.collider) == null) ImpactEffects.Hit(best, false); // marks only on the world, never on a body
         }
         tracer.SetPosition(0, from);
-        tracer.SetPosition(1, end);
+        tracer.SetPosition(1, ShortOfEye(from, end));
         tracer.enabled = true;
         tracerUntil = Time.time + 0.05f;
+    }
+
+    /// <summary>
+    /// A tracer or laser that ends on the player stops 1.5 m short of the camera: drawn all the way to the
+    /// eye, a few centimetres of line width fill the screen as a big wedge.
+    /// </summary>
+    private static Vector3 ShortOfEye(Vector3 from, Vector3 end)
+    {
+        const float Clear = 1.5f;
+        Camera eye = Camera.main;
+        if (eye == null) return end;
+        float toEye = Vector3.Distance(end, eye.transform.position);
+        if (toEye >= Clear) return end;
+        Vector3 line = end - from;
+        float length = line.magnitude;
+        float cut = Clear - toEye;
+        return length <= cut ? from : from + line * ((length - cut) / length);
     }
 
     /// <summary>
