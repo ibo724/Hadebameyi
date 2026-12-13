@@ -5,13 +5,14 @@ using System.IO.Compression;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
 /// <summary>
 /// One-click release builds for the jam: Windows and WebGL, scenes from Assets/_Game/Scenes
-/// (Vitrin when there are none yet), version stamped with the git hash, BUILD_INFO.json receipt
-/// and an itch.io-ready zip without *_DoNotShip folders.
+/// (Vitrin when there are none yet) or only the open scene, version stamped with the git hash,
+/// BUILD_INFO.json receipt and an itch.io-ready zip without *_DoNotShip folders.
 /// </summary>
 public static class JamKitBuild
 {
@@ -37,6 +38,20 @@ public static class JamKitBuild
     [MenuItem("Tools/Hadebameyi/Build/Windows (geliştirme: F1 hile paneli açık)")]
     public static void BuildWindowsDevMenu() => Build(BuildTarget.StandaloneWindows64, true);
 
+    /// <summary>For a game that lives in one scene, even a Sandbox one: the build opens it and has nothing else.</summary>
+    [MenuItem("Tools/Hadebameyi/Build/Windows (yayın, yalnız açık sahne)")]
+    public static void BuildWindowsOpenSceneMenu()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        string scene = EditorSceneManager.GetActiveScene().path;
+        if (string.IsNullOrEmpty(scene))
+        {
+            EditorUtility.DisplayDialog("Build", "Önce oyunun açılacağı sahneyi kaydet.", "Tamam");
+            return;
+        }
+        Build(BuildTarget.StandaloneWindows64, false, new[] { scene });
+    }
+
     /// <summary>Batch entry point for Tools/Build-Jam.ps1.</summary>
     public static void BuildFromCommandLine()
     {
@@ -47,11 +62,11 @@ public static class JamKitBuild
         if (zip == null) EditorApplication.Exit(1);
     }
 
-    /// <summary>Builds and zips. Returns the zip path, or null on failure.</summary>
-    public static string Build(BuildTarget target, bool development)
+    /// <summary>Builds and zips; the first scene opens (default: the _Game scenes). Returns the zip path, or null on failure.</summary>
+    public static string Build(BuildTarget target, bool development, string[] scenes = null)
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Play modundayken build alınamaz.");
-        string[] scenes = JamKitBuildScenes.GameScenePaths();
+        if (scenes == null || scenes.Length == 0) scenes = JamKitBuildScenes.GameScenePaths();
         if (scenes.Length == 0) scenes = new[] { VitrinBuilder.ScenePath };
         string git = GitHash();
         string version = PlayerSettings.bundleVersion + (string.IsNullOrEmpty(git) ? "" : "+" + git);

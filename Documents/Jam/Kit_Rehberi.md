@@ -341,7 +341,7 @@ Altı silah birbirinden farklı hissettirsin diye ayarlandı. Sayılar `Assets/_
 ### Test, hata ve build (A1, A14–A16)
 - **F1:** hile paneli (ölümsüzlük, uçma, zaman ölçeği, ışınlanma, düşmanları öldür, hedefi atla, kazan/kaybet). **F3:** FPS ve durum katmanı. Yalnız editörde ve geliştirme build'inde çalışır.
 - **F8:** hata bildir. Ekran görüntüsü `Documents/Jam/Hatalar/` altına kaydedilir ve `Documents/Jam/Hata_Listesi.md`'ye satır eklenir. Build'de dosyalar oyunun kayıt klasörüne yazılır.
-- **Tools → Hadebameyi → Build:** Windows (yayın), WebGL, Windows (geliştirme). `_Game/Scenes`'teki sahneleri alır (henüz yoksa Vitrin'i). Çıktı: `Builds/Jam/<Ad>_<sürüm>_<platform>.zip`, itch.io'ya yüklenmeye hazır. Unity kapalıyken: `powershell -NoProfile -File .\Tools\Build-Jam.ps1 [-WebGL]` (bu betik henüz denenmedi).
+- **Tools → Hadebameyi → Build:** Windows (yayın), WebGL, Windows (geliştirme). `_Game/Scenes`'teki sahneleri alır (henüz yoksa Vitrin'i; Sandbox'takiler girmez). **Windows (yayın, yalnız açık sahne)** yalnızca açık sahneyi alır ve oyun onunla açılır; Sandbox'taki `Roguelike_Deneme` oyununun build'i böyle alınır. Çıktı: `Builds/Jam/<Ad>_<sürüm>_<platform>.zip`, itch.io'ya yüklenmeye hazır. Unity kapalıyken: `powershell -NoProfile -File .\Tools\Build-Jam.ps1 [-WebGL]` (bu betik henüz denenmedi).
 - **Tools → Hadebameyi → Level:** NavMesh'i bake et, siper noktalarını üret, kütüphane parçalarına otomatik rol ata, **Buradan oyna (Ctrl+Shift+P)**, seçimi bölüm prefab'ı yap (`_Game/Levels`).
 
 ## Bilinen notlar
