@@ -89,9 +89,24 @@ public static class GameSettings
         AudioService.SetVolume(AudioBus.Music, MusicVolume);
         AudioService.SetVolume(AudioBus.Sfx, SfxVolume);
         AudioService.SetVolume(AudioBus.Ambient, SfxVolume);
-        if (!Application.isEditor && Screen.fullScreen != Fullscreen)
-            Screen.fullScreenMode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        if (!Application.isEditor) ApplyScreen();
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Fullscreen always runs at the monitor's native size. There is no resolution option, and Unity
+    /// otherwise reopens at whatever size it remembered (a stale 640x360 made a build look blurry).
+    /// </summary>
+    private static void ApplyScreen()
+    {
+        if (!Fullscreen)
+        {
+            if (Screen.fullScreenMode != FullScreenMode.Windowed) Screen.fullScreenMode = FullScreenMode.Windowed;
+            return;
+        }
+        int width = Display.main.systemWidth, height = Display.main.systemHeight;
+        if (Screen.fullScreenMode != FullScreenMode.FullScreenWindow || Screen.width != width || Screen.height != height)
+            Screen.SetResolution(width, height, FullScreenMode.FullScreenWindow);
     }
 
     private static void Save()
